@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -60,7 +61,7 @@ class SettingsView(QWidget):
         hdr_row.setSpacing(14)
 
         icon_box = QLabel("⚙")
-        icon_box.setStyleSheet(f"""
+        themed(icon_box, """
             background-color: {SURFACE_SAGE};
             color: {BRAND_TEAL};
             font-size: 22px;
@@ -79,10 +80,10 @@ class SettingsView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Workstation Settings")
-        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Configure NCBI credentials, rate limits, offline mode, and scientific preferences")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -106,16 +107,16 @@ class SettingsView(QWidget):
         key_row.addWidget(self.txt_api_key)
 
         btn_save_key = QPushButton("Save Key to Windows Credential Manager")
-        btn_save_key.setStyleSheet(f"""
+        themed(btn_save_key, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 12px;
                 font-weight: 600;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_save_key.clicked.connect(self._on_save_key)
@@ -224,14 +225,14 @@ class SettingsView(QWidget):
             "GeneTool is created by <b>Tafsirul Sharif Shuvo</b> (Biotechnology, BRAC University).\n"
             "View academic background, research experience, project history, and software acknowledgements."
         )
-        lbl_about_info.setStyleSheet(f"font-size: 12px; color: {TEXT_PRIMARY}; line-height: 1.4;")
+        themed(lbl_about_info, "font-size: 12px; color: {TEXT_PRIMARY}; line-height: 1.4;")
         about_layout.addWidget(lbl_about_info)
 
-        btn_about = QPushButton("ℹ  About GeneTool, Developer Profile & Credits...")
-        btn_about.setStyleSheet(f"""
+        btn_about = QPushButton("ℹ  About GeneTool, Developer Profile && Credits...")
+        themed(btn_about, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 8px 16px;
                 font-weight: 700;
@@ -239,7 +240,7 @@ class SettingsView(QWidget):
                 min-height: 32px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_about.clicked.connect(self._on_open_about)

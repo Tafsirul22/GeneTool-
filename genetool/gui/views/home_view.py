@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -66,14 +67,14 @@ class ClickableModuleRow(QFrame):
         super().__init__(parent)
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.setObjectName("moduleRow")
-        self.setStyleSheet(f"""
+        themed(self, """
             QFrame#moduleRow {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 8px;
             }}
             QFrame#moduleRow:hover {{
-                background-color: #F2F8F5;
+                background-color: {SURFACE_SUBTLE};
                 border: 1px solid {BRAND_TEAL};
             }}
             QFrame#moduleRow QLabel {{
@@ -106,9 +107,9 @@ class ClickableModuleRow(QFrame):
         text_layout = QVBoxLayout()
         text_layout.setSpacing(1)
         lbl_title = QLabel(title)
-        lbl_title.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
         lbl_desc = QLabel(description)
-        lbl_desc.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_desc, "font-size: 11px; color: {TEXT_SECONDARY};")
         text_layout.addWidget(lbl_title)
         text_layout.addWidget(lbl_desc)
         layout.addLayout(text_layout, stretch=1)
@@ -116,7 +117,7 @@ class ClickableModuleRow(QFrame):
         # Subtle launch button
         self.btn_launch = QPushButton(btn_label)
         self.btn_launch.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.btn_launch.setStyleSheet(f"""
+        themed(self.btn_launch, """
             QPushButton {{
                 background-color: {SURFACE_SAGE};
                 color: {BRAND_TEAL};
@@ -129,7 +130,7 @@ class ClickableModuleRow(QFrame):
             }}
             QPushButton:hover {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border: 1px solid {BRAND_TEAL};
             }}
         """)
@@ -166,7 +167,7 @@ class HomeScreen(QWidget):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setStyleSheet(f"background-color: {SURFACE_APP};")
+        themed(scroll, "background-color: {SURFACE_APP};")
 
         content = QWidget()
         main_layout = QVBoxLayout(content)
@@ -178,7 +179,7 @@ class HomeScreen(QWidget):
         # ====================================================================
         header_card = QFrame()
         header_card.setObjectName("homeHeaderCard")
-        header_card.setStyleSheet(f"""
+        themed(header_card, """
             QFrame#homeHeaderCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -199,18 +200,18 @@ class HomeScreen(QWidget):
         top_row.setSpacing(10)
 
         lbl_title = QLabel("GeneTool Workstation")
-        lbl_title.setStyleSheet(f"font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
+        themed(lbl_title, "font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
         lbl_ver = QLabel("v1.2")
-        lbl_ver.setStyleSheet(f"""
+        themed(lbl_ver, """
             background-color: {BRAND_TEAL};
-            color: #FFFFFF;
+            color: {TEXT_ON_DARK};
             font-size: 10px;
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 8px;
         """)
         lbl_subtitle = QLabel("Offline-First Bioinformatics Workstation")
-        lbl_subtitle.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 12px; font-weight: 500; margin-left: 8px;")
+        themed(lbl_subtitle, "color: {TEXT_SECONDARY}; font-size: 12px; font-weight: 500; margin-left: 8px;")
 
         top_row.addWidget(lbl_title)
         top_row.addWidget(lbl_ver)
@@ -219,7 +220,7 @@ class HomeScreen(QWidget):
 
         # Summary Badges
         self.lbl_stat_seqs = QLabel("📚 0 Sequences")
-        self.lbl_stat_seqs.setStyleSheet(f"""
+        themed(self.lbl_stat_seqs, """
             background-color: {BG_LIBRARY};
             color: {ACCENT_LIBRARY};
             border: 1px solid {BORDER_LIBRARY};
@@ -231,7 +232,7 @@ class HomeScreen(QWidget):
         top_row.addWidget(self.lbl_stat_seqs)
 
         self.lbl_stat_tasks = QLabel("⚡ 0 Running")
-        self.lbl_stat_tasks.setStyleSheet(f"""
+        themed(self.lbl_stat_tasks, """
             background-color: {SURFACE_SAGE};
             color: {BRAND_TEAL};
             border: 1px solid {BORDER_DEFAULT};
@@ -243,10 +244,10 @@ class HomeScreen(QWidget):
         top_row.addWidget(self.lbl_stat_tasks)
 
         lbl_online = QLabel("● Ready")
-        lbl_online.setStyleSheet(f"""
-            background-color: #E1F3EA;
+        themed(lbl_online, """
+            background-color: {SELECTION_BG};
             color: {STATUS_SUCCESS};
-            border: 1px solid #BCE8D7;
+            border: 1px solid {MINT_BG};
             font-size: 11px;
             font-weight: 700;
             padding: 3px 8px;
@@ -260,7 +261,7 @@ class HomeScreen(QWidget):
         search_box.setSpacing(8)
         self.txt_search = QLineEdit()
         self.txt_search.setPlaceholderText("🔍  Search module or jump to action (e.g. fetch NM_000546, align sequences, inspect protein, settings)...")
-        self.txt_search.setStyleSheet(f"""
+        themed(self.txt_search, """
             QLineEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -271,24 +272,24 @@ class HomeScreen(QWidget):
             }}
             QLineEdit:focus {{
                 border: 1px solid {BRAND_TEAL};
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
             }}
         """)
         self.txt_search.returnPressed.connect(self._handle_quick_search)
         search_box.addWidget(self.txt_search)
 
         btn_go = QPushButton("Go →")
-        btn_go.setStyleSheet(f"""
+        themed(btn_go, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 14px;
                 font-weight: 600;
                 font-size: 12px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_go.clicked.connect(self._handle_quick_search)
@@ -306,7 +307,7 @@ class HomeScreen(QWidget):
         # --- LEFT: Grouped Module List ---
         modules_card = QFrame()
         modules_card.setObjectName("homeModulesCard")
-        modules_card.setStyleSheet(f"""
+        themed(modules_card, """
             QFrame#homeModulesCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -473,7 +474,7 @@ class HomeScreen(QWidget):
         # Projects Card
         proj_card = QFrame()
         proj_card.setObjectName("homeProjCard")
-        proj_card.setStyleSheet(f"""
+        themed(proj_card, """
             QFrame#homeProjCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -490,12 +491,12 @@ class HomeScreen(QWidget):
         proj_layout.setSpacing(10)
 
         lbl_p_title = QLabel("Active Project")
-        lbl_p_title.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_p_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
         proj_layout.addWidget(lbl_p_title)
 
         self.lbl_active_proj = QLabel(f"📁 {self.project_dir.name}\n{self.project_dir}")
         self.lbl_active_proj.setWordWrap(True)
-        self.lbl_active_proj.setStyleSheet(f"""
+        themed(self.lbl_active_proj, """
             font-family: 'Consolas', 'Segoe UI', monospace;
             font-size: 11px;
             color: {TEXT_PRIMARY};
@@ -511,7 +512,7 @@ class HomeScreen(QWidget):
         btn_new = QPushButton("+ New Project")
         btn_new.setObjectName("secondaryBtn")
         btn_new.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        btn_new.setStyleSheet(f"""
+        themed(btn_new, """
             QPushButton {{
                 background-color: {SURFACE_CARD};
                 color: {TEXT_PRIMARY};
@@ -533,7 +534,7 @@ class HomeScreen(QWidget):
         btn_open = QPushButton("Open .gtproj")
         btn_open.setObjectName("secondaryBtn")
         btn_open.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        btn_open.setStyleSheet(f"""
+        themed(btn_open, """
             QPushButton {{
                 background-color: {SURFACE_CARD};
                 color: {TEXT_PRIMARY};
@@ -558,7 +559,7 @@ class HomeScreen(QWidget):
         # Environment & Health Card
         sys_card = QFrame()
         sys_card.setObjectName("homeSysCard")
-        sys_card.setStyleSheet(f"""
+        themed(sys_card, """
             QFrame#homeSysCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -575,14 +576,14 @@ class HomeScreen(QWidget):
         sys_layout.setSpacing(8)
 
         lbl_s_title = QLabel("Workstation Diagnostics")
-        lbl_s_title.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_s_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
         sys_layout.addWidget(lbl_s_title)
 
         ram_row = QHBoxLayout()
         lbl_ram_title = QLabel("System Memory:")
-        lbl_ram_title.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_ram_title, "font-size: 11px; color: {TEXT_SECONDARY};")
         lbl_ram_val = QLabel("Normal")
-        lbl_ram_val.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {BRAND_TEAL};")
+        themed(lbl_ram_val, "font-size: 11px; font-weight: 700; color: {BRAND_TEAL};")
         ram_row.addWidget(lbl_ram_title)
         ram_row.addStretch()
         ram_row.addWidget(lbl_ram_val)
@@ -590,9 +591,9 @@ class HomeScreen(QWidget):
 
         db_row = QHBoxLayout()
         lbl_db_title = QLabel("Storage Engine:")
-        lbl_db_title.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_db_title, "font-size: 11px; color: {TEXT_SECONDARY};")
         lbl_db_val = QLabel("SQLite + WAL")
-        lbl_db_val.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_db_val, "font-size: 11px; font-weight: 700; color: {TEXT_PRIMARY};")
         db_row.addWidget(lbl_db_title)
         db_row.addStretch()
         db_row.addWidget(lbl_db_val)
@@ -600,9 +601,9 @@ class HomeScreen(QWidget):
 
         cache_row = QHBoxLayout()
         lbl_cache_title = QLabel("Entrez / UniProt:")
-        lbl_cache_title.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_cache_title, "font-size: 11px; color: {TEXT_SECONDARY};")
         lbl_cache_val = QLabel("REST API Online")
-        lbl_cache_val.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {STATUS_SUCCESS};")
+        themed(lbl_cache_val, "font-size: 11px; font-weight: 700; color: {STATUS_SUCCESS};")
         cache_row.addWidget(lbl_cache_title)
         cache_row.addStretch()
         cache_row.addWidget(lbl_cache_val)
@@ -612,10 +613,10 @@ class HomeScreen(QWidget):
 
         # Quick action: Open Local Library
         btn_quick_lib = QPushButton("📚 Open Central Library")
-        btn_quick_lib.setStyleSheet(f"""
+        themed(btn_quick_lib, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 7px 12px;
                 font-weight: 700;
@@ -623,17 +624,17 @@ class HomeScreen(QWidget):
                 min-height: 28px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_quick_lib.clicked.connect(lambda: self.navigate_to.emit("library"))
         sys_layout.addWidget(btn_quick_lib)
 
-        btn_about = QPushButton("ℹ  About & Developer Credits")
-        btn_about.setStyleSheet(f"""
+        btn_about = QPushButton("ℹ  About && Developer Credits")
+        themed(btn_about, """
             QPushButton {{
                 background-color: {SURFACE_SAGE};
-                color: {BRAND_FOREST};
+                color: {TEXT_BRAND};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 padding: 6px 12px;
@@ -642,7 +643,7 @@ class HomeScreen(QWidget):
                 min-height: 26px;
             }}
             QPushButton:hover {{
-                background-color: #D6E8DF;
+                background-color: {BORDER_SOFT};
             }}
         """)
         btn_about.clicked.connect(self._open_about_dialog)
@@ -661,7 +662,7 @@ class HomeScreen(QWidget):
 
     def _create_section_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
-        lbl.setStyleSheet(f"""
+        themed(lbl, """
             font-size: 10px;
             font-weight: 800;
             color: {TEXT_MUTED};

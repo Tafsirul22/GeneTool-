@@ -34,6 +34,7 @@ from genetool.gui.dialogs.export_dialog import SequenceExportDialog
 from genetool.gui.dialogs.large_record_dialog import LargeRecordDialog
 from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.models import JobItemTableModel
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -83,8 +84,8 @@ class FetcherView(QWidget):
         hdr_row.setSpacing(14)
 
         icon_box = QLabel("⬇")
-        icon_box.setStyleSheet(f"""
-            background-color: #E1F3EA;
+        themed(icon_box, """
+            background-color: {SELECTION_BG};
             color: {BRAND_TEAL};
             font-size: 22px;
             font-weight: bold;
@@ -102,10 +103,10 @@ class FetcherView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Sequence Fetcher")
-        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Download sequences from NCBI Entrez and UniProt REST with zero silent substitutions")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -136,7 +137,7 @@ class FetcherView(QWidget):
         # Left Card: Input Accessions
         card_input = QFrame()
         card_input.setObjectName("inputCard")
-        card_input.setStyleSheet(f"""
+        themed(card_input, """
             QFrame#inputCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -153,7 +154,7 @@ class FetcherView(QWidget):
         left_layout.setSpacing(8)
 
         lbl_in_title = QLabel("Input Accessions")
-        lbl_in_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_in_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_in_title)
 
         self.txt_input = QPlainTextEdit()
@@ -163,7 +164,7 @@ class FetcherView(QWidget):
             "Or click 'Load File' to import .txt / .csv."
         )
         self.txt_input.setFixedHeight(95)
-        self.txt_input.setStyleSheet(f"""
+        themed(self.txt_input, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -175,7 +176,7 @@ class FetcherView(QWidget):
             }}
             QPlainTextEdit:focus {{
                 border: 1px solid {BRAND_TEAL};
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
             }}
         """)
         left_layout.addWidget(self.txt_input)
@@ -216,7 +217,7 @@ class FetcherView(QWidget):
         # Right Card: Retrieval Options & Fetch Button
         card_opts = QFrame()
         card_opts.setObjectName("optsCard")
-        card_opts.setStyleSheet(f"""
+        themed(card_opts, """
             QFrame#optsCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -233,13 +234,13 @@ class FetcherView(QWidget):
         right_layout.setSpacing(8)
 
         lbl_opt_title = QLabel("Options & Molecule Type")
-        lbl_opt_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_opt_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         right_layout.addWidget(lbl_opt_title)
 
         target_row = QHBoxLayout()
         target_row.setSpacing(6)
         lbl_tgt = QLabel("Sequence Type:")
-        lbl_tgt.setStyleSheet(f"font-size: 12px; color: {TEXT_SECONDARY}; font-weight: 600;")
+        themed(lbl_tgt, "font-size: 12px; color: {TEXT_SECONDARY}; font-weight: 600;")
         self.combo_target = QComboBox()
         self.combo_target.addItem("Auto-detect (recommended)", TargetChoice.AUTO)
         self.combo_target.addItem("Genomic DNA", TargetChoice.GENOMIC)
@@ -273,18 +274,18 @@ class FetcherView(QWidget):
         btn_action_row.addWidget(btn_parse)
 
         btn_fetch = QPushButton("⬇ Fetch Sequences")
-        btn_fetch.setStyleSheet(f"""
+        themed(btn_fetch, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
-                border: 1px solid #005644;
+                color: {TEXT_ON_DARK};
+                border: 1px solid {PRIMARY_HOVER};
                 border-radius: 6px;
                 padding: 8px 20px;
                 font-size: 13px;
                 font-weight: 700;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_fetch.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -300,7 +301,7 @@ class FetcherView(QWidget):
         # ====================================================================
         results_card = QFrame()
         results_card.setObjectName("resultsCard")
-        results_card.setStyleSheet(f"""
+        themed(results_card, """
             QFrame#resultsCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -321,11 +322,11 @@ class FetcherView(QWidget):
         res_top.setSpacing(10)
 
         self.lbl_results_hdr = QLabel("Retrieval Results")
-        self.lbl_results_hdr.setStyleSheet(f"font-size: 15px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(self.lbl_results_hdr, "font-size: 15px; font-weight: 700; color: {TEXT_PRIMARY};")
         res_top.addWidget(self.lbl_results_hdr)
 
         self.lbl_stats = QLabel("(No batch loaded)")
-        self.lbl_stats.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 12px; font-weight: 600;")
+        themed(self.lbl_stats, "color: {TEXT_MUTED}; font-size: 12px; font-weight: 600;")
         res_top.addWidget(self.lbl_stats)
         res_top.addStretch()
 
@@ -370,13 +371,13 @@ class FetcherView(QWidget):
         res_actions_1.setSpacing(8)
 
         self.btn_add_selected_lib = QPushButton("📚 Add Selected to Local Library")
-        self.btn_add_selected_lib.setStyleSheet(f"""
+        themed(self.btn_add_selected_lib, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 font-size: 12px;
-                border: 1px solid #005644;
+                border: 1px solid {PRIMARY_HOVER};
                 border-radius: 6px;
                 padding: 6px 14px;
                 min-height: 32px;
@@ -391,11 +392,11 @@ class FetcherView(QWidget):
         res_actions_1.addWidget(self.btn_add_selected_lib)
 
         self.btn_add_all_lib = QPushButton("📚 Add All Successful to Library")
-        self.btn_add_all_lib.setStyleSheet(f"""
+        themed(self.btn_add_all_lib, """
             QPushButton {{
                 background-color: {SURFACE_SAGE};
                 color: {BRAND_TEAL};
-                border: 1px solid #BCE8D7;
+                border: 1px solid {MINT_BG};
                 font-weight: 600;
                 font-size: 12px;
                 border-radius: 6px;
@@ -403,7 +404,7 @@ class FetcherView(QWidget):
                 min-height: 32px;
             }}
             QPushButton:hover {{
-                background-color: #DCEDE4;
+                background-color: {TAB_HOVER_BG};
             }}
         """)
         self.btn_add_all_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -832,7 +833,7 @@ class FetcherView(QWidget):
         box.setTextFormat(Qt.TextFormat.RichText)
         box.setText(msg + "<br>Would you like to open the Local Library now to inspect your saved records?")
         btn_open = box.addButton("📚 Open Local Library", QMessageBox.ButtonRole.AcceptRole)
-        btn_open.setStyleSheet("background-color: #006B55; color: white; font-weight: 700; padding: 6px 14px; border-radius: 6px;")
+        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 6px 14px; border-radius: 6px;")
         btn_stay = box.addButton("Stay in Fetcher", QMessageBox.ButtonRole.RejectRole)
         btn_stay.setStyleSheet("padding: 6px 14px; border-radius: 6px;")
         box.setDefaultButton(btn_open)
@@ -942,17 +943,17 @@ class FetcherView(QWidget):
     def _update_provider_pills(self, active_name: str) -> None:
         for name, btn in self.provider_btns.items():
             if name == active_name:
-                btn.setStyleSheet(f"""
+                themed(btn, """
                     background-color: {BRAND_TEAL};
-                    color: #FFFFFF;
-                    border: 1px solid #005644;
+                    color: {TEXT_ON_DARK};
+                    border: 1px solid {PRIMARY_HOVER};
                     border-radius: 14px;
                     padding: 5px 14px;
                     font-size: 11px;
                     font-weight: 700;
                 """)
             else:
-                btn.setStyleSheet(f"""
+                themed(btn, """
                     background-color: {SURFACE_SAGE};
                     color: {TEXT_PRIMARY};
                     border: 1px solid {BORDER_DEFAULT};

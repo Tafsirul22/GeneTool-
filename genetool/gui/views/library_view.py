@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from genetool.core.sequence import gc_content
 from genetool.gui.dialogs.safe_delete_dialog import SafeDeleteDialog
 from genetool.gui.models import LibraryTableModel
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -74,7 +75,7 @@ class LibraryView(QWidget):
         hdr_box.setSpacing(14)
 
         icon_box = QLabel("📚")
-        icon_box.setStyleSheet(f"""
+        themed(icon_box, """
             background-color: {BG_LIBRARY};
             color: {ACCENT_LIBRARY};
             font-size: 22px;
@@ -93,10 +94,10 @@ class LibraryView(QWidget):
         hdr_text.setSpacing(2)
 
         lbl_head = QLabel("Local Sequence Library")
-        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Browse, search and manage your offline sequence database with SHA-256 integrity verification")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
 
         hdr_text.addWidget(lbl_head)
         hdr_text.addWidget(lbl_sub)
@@ -109,7 +110,7 @@ class LibraryView(QWidget):
         # ====================================================================
         search_card = QFrame()
         search_card.setObjectName("searchCard")
-        search_card.setStyleSheet(f"""
+        themed(search_card, """
             QFrame#searchCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -151,7 +152,7 @@ class LibraryView(QWidget):
         # Top: Table Card
         table_card = QFrame()
         table_card.setObjectName("tableCard")
-        table_card.setStyleSheet(f"""
+        themed(table_card, """
             QFrame#tableCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -177,7 +178,7 @@ class LibraryView(QWidget):
         # Bottom: Record Preview & GC Donut Gauge (Matching Mockup 3)
         bottom_card = QFrame()
         bottom_card.setObjectName("detailsCard")
-        bottom_card.setStyleSheet(f"""
+        themed(bottom_card, """
             QFrame#detailsCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -197,7 +198,7 @@ class LibraryView(QWidget):
         self.bottom_tabs = QTabWidget()
         self.txt_seq_preview = QPlainTextEdit()
         self.txt_seq_preview.setReadOnly(True)
-        self.txt_seq_preview.setStyleSheet(f"""
+        themed(self.txt_seq_preview, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -211,7 +212,7 @@ class LibraryView(QWidget):
 
         self.txt_anno_preview = QPlainTextEdit()
         self.txt_anno_preview.setReadOnly(True)
-        self.txt_anno_preview.setStyleSheet(f"""
+        themed(self.txt_anno_preview, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -225,7 +226,7 @@ class LibraryView(QWidget):
 
         self.txt_meta_preview = QPlainTextEdit()
         self.txt_meta_preview.setReadOnly(True)
-        self.txt_meta_preview.setStyleSheet(f"""
+        themed(self.txt_meta_preview, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -241,18 +242,16 @@ class LibraryView(QWidget):
 
         # Right of bottom: Donut Gauge & Nucleotide Composition Card
         gauge_card = QFrame()
-        gauge_card.setStyleSheet(f"""
-            background-color: {SURFACE_APP};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 10px;
-            padding: 10px;
+        gauge_card.setObjectName("gaugeCard")
+        themed(gauge_card, """
+            QFrame#gaugeCard {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 10px; padding: 10px; }}
         """)
         g_layout = QVBoxLayout(gauge_card)
         g_layout.setContentsMargins(4, 4, 4, 4)
         g_layout.setSpacing(6)
 
         lbl_summary_title = QLabel("Composition Summary")
-        lbl_summary_title.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_summary_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
         lbl_summary_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         g_layout.addWidget(lbl_summary_title)
 
@@ -269,7 +268,7 @@ class LibraryView(QWidget):
         self.lbl_comp_g = QLabel("G: -")
         self.lbl_comp_c = QLabel("C: -")
         for lbl in (self.lbl_comp_a, self.lbl_comp_t, self.lbl_comp_g, self.lbl_comp_c):
-            lbl.setStyleSheet(f"font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
+            themed(lbl, "font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
 
         comp_grid = QGridLayout()
         comp_grid.addWidget(self.lbl_comp_a, 0, 0)
@@ -292,7 +291,7 @@ class LibraryView(QWidget):
         act_bar.setSpacing(10)
 
         btn_open = QPushButton("✓ Open in Workspace →")
-        btn_open.setStyleSheet("background-color: #006B55; color: white; font-weight: 700; padding: 8px 18px; border-radius: 6px; min-height: 32px;")
+        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 8px 18px; border-radius: 6px; min-height: 32px;")
         btn_open.clicked.connect(self._on_open_workspace)
         act_bar.addWidget(btn_open)
 

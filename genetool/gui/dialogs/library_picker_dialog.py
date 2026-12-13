@@ -3,6 +3,7 @@
 from __future__ import annotations
 from typing import List, Optional
 from PySide6.QtCore import Qt, Signal
+from genetool.gui.theme import themed
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
@@ -38,7 +39,7 @@ class LibraryPickerDialog(QDialog):
 
         # Title
         lbl_title = QLabel("📚  Local Library — Select Records")
-        lbl_title.setStyleSheet("font-size: 16px; font-weight: 700; color: #073B35;")
+        themed(lbl_title, "font-size: 16px; font-weight: 700; color: {TEXT_BRAND};")
         layout.addWidget(lbl_title)
 
         # Search bar
@@ -77,13 +78,13 @@ class LibraryPickerDialog(QDialog):
 
         # Count label
         self.lbl_count = QLabel("0 records")
-        self.lbl_count.setStyleSheet("color: #6B7280; font-size: 12px;")
+        themed(self.lbl_count, "color: {TEXT_MUTED3}; font-size: 12px;")
         layout.addWidget(self.lbl_count)
 
         # Buttons
         btn_box = QDialogButtonBox()
         btn_use = QPushButton("✓  Use Selected")
-        btn_use.setStyleSheet("background-color: #006B55; color: white; font-weight: 700; padding: 8px 20px; border-radius: 6px; min-height: 32px;")
+        themed(btn_use, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 8px 20px; border-radius: 6px; min-height: 32px;")
         btn_cancel = QPushButton("Cancel")
         btn_cancel.setStyleSheet("padding: 8px 16px; border-radius: 6px; min-height: 32px;")
         btn_box.addButton(btn_use, QDialogButtonBox.ButtonRole.AcceptRole)

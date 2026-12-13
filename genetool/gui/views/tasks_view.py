@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -119,7 +120,7 @@ class TasksView(QWidget):
         hdr_row.setSpacing(12)
 
         icon_box = QLabel("⏱")
-        icon_box.setStyleSheet(f"""
+        themed(icon_box, """
             background-color: {SURFACE_SAGE};
             color: {BRAND_TEAL};
             font-size: 20px;
@@ -138,10 +139,10 @@ class TasksView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Task Manager")
-        lbl_head.setStyleSheet(f"font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Monitor running and completed tasks, background jobs, and execution history")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 12px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 12px;")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -154,7 +155,7 @@ class TasksView(QWidget):
         # Top Card: Task Table
         top_card = QFrame()
         top_card.setObjectName("tasksTableCard")
-        top_card.setStyleSheet(f"""
+        themed(top_card, """
             QFrame#tasksTableCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -204,7 +205,7 @@ class TasksView(QWidget):
         # Bottom Card: Execution Log Console
         bot_card = QFrame()
         bot_card.setObjectName("tasksConsoleCard")
-        bot_card.setStyleSheet(f"""
+        themed(bot_card, """
             QFrame#tasksConsoleCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -216,15 +217,15 @@ class TasksView(QWidget):
         bot_layout.setSpacing(6)
 
         lbl_log_title = QLabel("Execution Log Console")
-        lbl_log_title.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY}; border: none; background: transparent;")
+        themed(lbl_log_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY}; border: none; background: transparent;")
         bot_layout.addWidget(lbl_log_title)
 
         self.txt_console = QPlainTextEdit()
         self.txt_console.setReadOnly(True)
-        self.txt_console.setStyleSheet(f"""
+        themed(self.txt_console, """
             QPlainTextEdit {{
-                background-color: #071D1A;
-                color: #A7F3D0;
+                background-color: {BRAND_FOREST_DEEPEST};
+                color: {SUCCESS_BG_SOFT};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Cascadia Mono', 'Consolas', monospace;
@@ -291,13 +292,13 @@ class TasksView(QWidget):
             pbar = QProgressBar()
             pbar.setFixedHeight(18)
             pbar.setTextVisible(True)
-            pbar.setStyleSheet(f"""
+            themed(pbar, """
                 QProgressBar {{
                     border: 1px solid {BORDER_DEFAULT};
                     border-radius: 4px;
                     text-align: center;
                     background-color: {SURFACE_SAGE};
-                    color: {BRAND_FOREST};
+                    color: {TEXT_BRAND};
                     font-size: 11px;
                     font-weight: 700;
                 }}

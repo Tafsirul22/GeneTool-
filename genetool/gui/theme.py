@@ -67,7 +67,254 @@ BORDER_WIDTH = "1px"
 # LIGHT THEME STYLESHEET (Botanical Scientific Workstation)
 # ============================================================================
 
-LIGHT_STYLE = f"""
+
+
+# ============================================================================
+# THEME TOKEN SETS
+# ----------------------------------------------------------------------------
+# One stylesheet template (_QSS_TEMPLATE) is rendered against a token set, so
+# light and dark can never drift apart. To restyle the app, change a token
+# here -- never hard-code a colour in a view's setStyleSheet() call.
+# ============================================================================
+
+LIGHT_TOKENS = {
+    # Brand
+    "BRAND_FOREST": "#0B5D4B",
+    "BRAND_TEAL": "#0F766E",
+    "BRAND_EMERALD": "#10B981",
+    # Surfaces
+    "SURFACE_APP": "#F8FBF7",
+    "SURFACE_CARD": "#FFFFFF",
+    "SURFACE_SAGE": "#EDF6F1",
+    "CARD_HOVER_BG": "#FDFFFD",
+    "HOVER_SAGE": "#E7F2EC",
+    "HOVER_SUBTLE": "#DDEBE3",
+    "ALT_ROW_BG": "#FAFCFA",
+    "SELECTION_BG": "#E1F3EA",
+    "TAB_HOVER_BG": "#DCEDE4",
+    # Borders
+    "BORDER_DEFAULT": "#D7E6DD",
+    "BORDER_STRONG": "#C0D3C9",
+    "GRID_LINE": "#EDF3F0",
+    # Text
+    "TEXT_PRIMARY": "#0F2822",
+    "TEXT_SECONDARY": "#475569",
+    "TEXT_ON_DARK": "#FFFFFF",
+    # Sidebar / navigation
+    "SIDEBAR_BORDER": "#052B26",
+    "NAV_HOVER_BG": "#0B4F47",
+    "NAV_TEXT": "#A2CDC1",
+    "NAV_SECTION_TEXT": "#6C9E93",
+    # Controls
+    "FIELD_FOCUS_BG": "#FFFFFF",
+    "PRIMARY_HOVER": "#005644",
+    "PRIMARY_PRESSED": "#004737",
+    "DISABLED_BG": "#AEC2B8",
+    "SCROLL_HANDLE": "#BDD1C6",
+    "SCROLL_HANDLE_HOVER": "#9FB8AC",
+    # Status
+    "STATUS_SUCCESS": "#10B981",
+    "STATUS_WARNING": "#F59E0B",
+    "STATUS_ERROR": "#EF4444",
+    "SUCCESS_DEEP": "#10663E",
+    "WARNING_DEEP": "#9A6214",
+    "ERROR_DEEP": "#A8333F",
+    # Dialogs
+    "DIALOG_BG": "#FFFFFF",
+    "DIALOG_TEXT": "#0F172A",
+    "DIALOG_FIELD_BG": "#F8FBF7",
+    "DIALOG_FIELD_BORDER": "#D7E6DD",
+    "DIALOG_BTN_TEXT": "#FFFFFF",
+    "DIALOG_BTN_PRESSED": "#083E32",
+    # Alert banner
+    "WARN_BANNER_BG": "#FFF3CD",
+    "WARN_BANNER_BORDER": "#FFE69C",
+    "WARN_BANNER_TEXT": "#664D03",
+    # Semantic (view-level themed() styles)
+    "MINT_BG": "#BCE8D7",
+    "MINT_SOFT": "#DCF4EA",
+    "MINT_BORDER": "#B2DDD0",
+    "WARN_BG": "#FEF3C7",
+    "WARN_BG_SOFT": "#FFF8E9",
+    "WARN_BG_TINT": "#FFFDF5",
+    "WARN_BORDER": "#F4E5C3",
+    "WARN_BORDER_SOFT": "#FDE68A",
+    "WARN_TEXT_DEEP": "#92400E",
+    "WARN_TEXT_MID": "#B45309",
+    "WARN_TEXT_AMBER": "#C47A12",
+    "WARN_BG_DEEP": "#78350F",
+    "ERROR_BG": "#FEE2E2",
+    "ERROR_TEXT_DEEP": "#991B1B",
+    "ERROR_SOFT": "#F87171",
+    "SUCCESS_BG": "#D1FAE5",
+    "SUCCESS_BG_SOFT": "#A7F3D0",
+    "SUCCESS_TEXT_DEEP": "#047857",
+    "SUCCESS_TEXT_DEEPER": "#065F46",
+    "INFO_BG": "#E0F2FE",
+    "INFO_TEXT": "#0E7490",
+    "INFO_TEXT_DEEP": "#0369A1",
+    "VIOLET_TEXT": "#4338CA",
+    "BRAND_TEAL_DEEP": "#006B55",
+    "BRAND_TEAL_BRIGHT": "#0D9488",
+    "BRAND_FOREST_DEEPEST": "#071D1A",
+    "SURFACE_SUBTLE": "#F2F8F5",
+    "SURFACE_SUBTLE2": "#E8F0EC",
+    "SURFACE_TINT": "#F4F9F6",
+    "SURFACE_TINT2": "#F0F4F2",
+    "BORDER_SOFT": "#D6E8DF",
+    "NEUTRAL_BORDER": "#E2E8F0",
+    "NEUTRAL_BG": "#F1F5F9",
+    "NEUTRAL_BORDER2": "#CBD5E1",
+    "TEXT_MUTED": "#64748B",
+    "TEXT_MUTED2": "#9CA3AF",
+    "TEXT_MUTED3": "#6B7280",
+    "TEXT_SLATE": "#334155",
+    "TEXT_BRAND": "#0B5D4B",
+    "BG_LIBRARY": "#F0FDFA",
+    "ACCENT_LIBRARY": "#0F766E",
+    "BORDER_LIBRARY": "#CCFBF1",
+    "BG_SEQUENCE": "#EFF6FF",
+    "ACCENT_SEQUENCE": "#2563EB",
+    "BORDER_SEQUENCE": "#DBEAFE",
+    "BG_PROTEIN": "#FFFBEB",
+    "ACCENT_PROTEIN": "#F59E0B",
+    "BORDER_PROTEIN": "#FEF3C7",
+    "BG_PHYLOGENY": "#F5F3FF",
+    "ACCENT_PHYLOGENY": "#7C3AED",
+    "BORDER_PHYLOGENY": "#EDE9FE",
+    "BRAND_MINT": "#DCF4EA",
+    "BRAND_SAGE": "#84CC96",
+    # Geometry
+    "RADIUS_CARD": "14px",
+    "RADIUS_CONTROL": "8px",
+    "BORDER_WIDTH": "1px",
+}
+
+DARK_TOKENS = {
+    # Brand -- lifted for contrast against dark surfaces
+    "BRAND_FOREST": "#0A332C",
+    "BRAND_TEAL": "#14A88C",
+    "BRAND_EMERALD": "#19C37D",
+    # Surfaces -- deep botanical slate
+    "SURFACE_APP": "#0C1714",
+    "SURFACE_CARD": "#14231F",
+    "SURFACE_SAGE": "#1A2E28",
+    "CARD_HOVER_BG": "#1A2C26",
+    "HOVER_SAGE": "#1E342D",
+    "HOVER_SUBTLE": "#223A32",
+    "ALT_ROW_BG": "#111E1A",
+    "SELECTION_BG": "#1B4A3C",
+    "TAB_HOVER_BG": "#1E3830",
+    # Borders
+    "BORDER_DEFAULT": "#25413A",
+    "BORDER_STRONG": "#315046",
+    "GRID_LINE": "#1E332C",
+    # Text
+    "TEXT_PRIMARY": "#E8F3ED",
+    "TEXT_SECONDARY": "#A6C3B6",
+    "TEXT_ON_DARK": "#FFFFFF",
+    # Sidebar / navigation
+    "SIDEBAR_BORDER": "#061F1A",
+    "NAV_HOVER_BG": "#13463C",
+    "NAV_TEXT": "#9FC6B9",
+    "NAV_SECTION_TEXT": "#6E968A",
+    # Controls
+    "FIELD_FOCUS_BG": "#1A2C26",
+    "PRIMARY_HOVER": "#17BE9C",
+    "PRIMARY_PRESSED": "#0E7D68",
+    "DISABLED_BG": "#2C443C",
+    "SCROLL_HANDLE": "#2E4A42",
+    "SCROLL_HANDLE_HOVER": "#3E6054",
+    # Status -- brightened so they read on dark
+    "STATUS_SUCCESS": "#34D399",
+    "STATUS_WARNING": "#FBBF24",
+    "STATUS_ERROR": "#F87171",
+    "SUCCESS_DEEP": "#6EE7B7",
+    "WARNING_DEEP": "#FCD34D",
+    "ERROR_DEEP": "#FCA5A5",
+    # Dialogs
+    "DIALOG_BG": "#14231F",
+    "DIALOG_TEXT": "#E8F3ED",
+    "DIALOG_FIELD_BG": "#0C1714",
+    "DIALOG_FIELD_BORDER": "#25413A",
+    "DIALOG_BTN_TEXT": "#FFFFFF",
+    "DIALOG_BTN_PRESSED": "#0A4A3C",
+    # Alert banner
+    "WARN_BANNER_BG": "#3A2E0B",
+    "WARN_BANNER_BORDER": "#5C4A12",
+    "WARN_BANNER_TEXT": "#FCD34D",
+    # Semantic (view-level themed() styles)
+    "MINT_BG": "#1E4A3E",
+    "MINT_SOFT": "#17382F",
+    "MINT_BORDER": "#2C6354",
+    "WARN_BG": "#3A2E0B",
+    "WARN_BG_SOFT": "#2E2509",
+    "WARN_BG_TINT": "#241C07",
+    "WARN_BORDER": "#5C4A12",
+    "WARN_BORDER_SOFT": "#6B5614",
+    "WARN_TEXT_DEEP": "#FCD34D",
+    "WARN_TEXT_MID": "#FBBF24",
+    "WARN_TEXT_AMBER": "#F6C354",
+    "WARN_BG_DEEP": "#78350F",
+    "ERROR_BG": "#3B1518",
+    "ERROR_TEXT_DEEP": "#FCA5A5",
+    "ERROR_SOFT": "#F87171",
+    "SUCCESS_BG": "#103B2C",
+    "SUCCESS_BG_SOFT": "#17543D",
+    "SUCCESS_TEXT_DEEP": "#6EE7B7",
+    "SUCCESS_TEXT_DEEPER": "#A7F3D0",
+    "INFO_BG": "#10303B",
+    "INFO_TEXT": "#67E8F9",
+    "INFO_TEXT_DEEP": "#7DD3FC",
+    "VIOLET_TEXT": "#A5B4FC",
+    "BRAND_TEAL_DEEP": "#14A88C",
+    "BRAND_TEAL_BRIGHT": "#19C3A3",
+    "BRAND_FOREST_DEEPEST": "#061512",
+    "SURFACE_SUBTLE": "#152822",
+    "SURFACE_SUBTLE2": "#1A2F28",
+    "SURFACE_TINT": "#132420",
+    "SURFACE_TINT2": "#182B25",
+    "BORDER_SOFT": "#28463E",
+    "NEUTRAL_BORDER": "#2C4038",
+    "NEUTRAL_BG": "#17251F",
+    "NEUTRAL_BORDER2": "#3A564C",
+    "TEXT_MUTED": "#8FA9A0",
+    "TEXT_MUTED2": "#7E948B",
+    "TEXT_MUTED3": "#82968D",
+    "TEXT_SLATE": "#B6CCC2",
+    "TEXT_BRAND": "#7FD9C4",
+    "BG_LIBRARY": "#0F2E2A",
+    "ACCENT_LIBRARY": "#5EEAD4",
+    "BORDER_LIBRARY": "#1C4A44",
+    "BG_SEQUENCE": "#121E33",
+    "ACCENT_SEQUENCE": "#93C5FD",
+    "BORDER_SEQUENCE": "#1E3357",
+    "BG_PROTEIN": "#2E2509",
+    "ACCENT_PROTEIN": "#FBBF24",
+    "BORDER_PROTEIN": "#5C4A12",
+    "BG_PHYLOGENY": "#221B38",
+    "ACCENT_PHYLOGENY": "#C4B5FD",
+    "BORDER_PHYLOGENY": "#3B2E63",
+    "BRAND_MINT": "#17382F",
+    "BRAND_SAGE": "#4E9E6E",
+    # Geometry
+    "RADIUS_CARD": "14px",
+    "RADIUS_CONTROL": "8px",
+    "BORDER_WIDTH": "1px",
+}
+
+
+def build_stylesheet(tokens: dict) -> str:
+    """Renders the single QSS template against a token set."""
+    return _QSS_TEMPLATE.format(**tokens)
+
+
+def tokens_for(theme_name: str) -> dict:
+    """Returns the token set for 'light' or 'dark'."""
+    return DARK_TOKENS if str(theme_name).lower() == "dark" else LIGHT_TOKENS
+
+
+_QSS_TEMPLATE = """
 /* === Global Window & Typography === */
 QMainWindow {{
     background-color: {SURFACE_APP};
@@ -84,7 +331,7 @@ QWidget {{
 /* === Sidebar Navigation (Deep Forest Green) === */
 QWidget#sidebarContainer {{
     background-color: {BRAND_FOREST};
-    border-right: 1px solid #052B26;
+    border-right: 1px solid {SIDEBAR_BORDER};
 }}
 
 QWidget#sidebarContainer QLabel {{
@@ -96,7 +343,7 @@ QPushButton.navBtn {{
     background-color: transparent;
     border: none;
     border-radius: {RADIUS_CONTROL};
-    color: #A2CDC1;
+    color: {NAV_TEXT};
     text-align: left;
     padding: 10px 14px;
     font-size: 13px;
@@ -104,7 +351,7 @@ QPushButton.navBtn {{
 }}
 
 QPushButton.navBtn:hover {{
-    background-color: #0B4F47;
+    background-color: {NAV_HOVER_BG};
     color: {TEXT_ON_DARK};
 }}
 
@@ -115,7 +362,7 @@ QPushButton.navBtn#activeNav {{
 }}
 
 QLabel#navSectionHeader {{
-    color: #6C9E93;
+    color: {NAV_SECTION_TEXT};
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -134,7 +381,7 @@ QFrame.dashboardCard, QFrame.contentCard, QFrame#projectCard {{
 
 QFrame.dashboardCard:hover {{
     border: {BORDER_WIDTH} solid {BRAND_TEAL};
-    background-color: #FDFFFD;
+    background-color: {CARD_HOVER_BG};
 }}
 
 QFrame.dashboardCard QLabel, QFrame.contentCard QLabel, QFrame#projectCard QLabel {{
@@ -165,13 +412,13 @@ QTabBar::tab {{
 }}
 
 QTabBar::tab:hover {{
-    background: #DCEDE4;
-    color: {BRAND_FOREST};
+    background: {TAB_HOVER_BG};
+    color: {TEXT_BRAND};
 }}
 
 QTabBar::tab:selected {{
     background: {SURFACE_CARD};
-    color: {BRAND_FOREST};
+    color: {TEXT_BRAND};
     border: {BORDER_WIDTH} solid {BORDER_DEFAULT};
     border-bottom: 3px solid {BRAND_TEAL};
     font-weight: 700;
@@ -182,21 +429,21 @@ QTableView, QTableWidget, QListView, QTreeView {{
     background-color: {SURFACE_CARD};
     border: {BORDER_WIDTH} solid {BORDER_DEFAULT};
     border-radius: {RADIUS_CONTROL};
-    gridline-color: #EDF3F0;
-    selection-background-color: #E1F3EA;
-    selection-color: {BRAND_FOREST};
-    alternate-background-color: #FAFCFA;
+    gridline-color: {GRID_LINE};
+    selection-background-color: {SELECTION_BG};
+    selection-color: {TEXT_BRAND};
+    alternate-background-color: {ALT_ROW_BG};
     outline: none;
 }}
 
 QTableView::item {{
     padding: 6px 10px;
-    border-bottom: 1px solid #EDF3F0;
+    border-bottom: 1px solid {GRID_LINE};
 }}
 
 QTableView::item:selected {{
-    background-color: #E1F3EA;
-    color: {BRAND_FOREST};
+    background-color: {SELECTION_BG};
+    color: {TEXT_BRAND};
     font-weight: 600;
 }}
 
@@ -216,7 +463,7 @@ QHeaderView::section {{
 QPushButton {{
     background-color: {BRAND_TEAL};
     color: {TEXT_ON_DARK};
-    border: 1px solid #005644;
+    border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
     padding: 8px 16px;
     font-size: 13px;
@@ -225,17 +472,17 @@ QPushButton {{
 }}
 
 QPushButton:hover {{
-    background-color: #005644;
+    background-color: {PRIMARY_HOVER};
 }}
 
 QPushButton:pressed {{
-    background-color: #004737;
+    background-color: {PRIMARY_PRESSED};
 }}
 
 QPushButton:disabled {{
-    background-color: #AEC2B8;
-    border-color: #AEC2B8;
-    color: #E7F2EC;
+    background-color: {DISABLED_BG};
+    border-color: {DISABLED_BG};
+    color: {HOVER_SAGE};
 }}
 
 QPushButton#secondaryBtn {{
@@ -247,48 +494,48 @@ QPushButton#secondaryBtn {{
 }}
 
 QPushButton#secondaryBtn:hover {{
-    background-color: #DDEBE3;
-    color: {BRAND_FOREST};
-    border-color: #C0D3C9;
+    background-color: {HOVER_SUBTLE};
+    color: {TEXT_BRAND};
+    border-color: {BORDER_STRONG};
 }}
 
 QPushButton#successBtn {{
     background-color: {STATUS_SUCCESS};
-    border: 1px solid #10663E;
+    border: 1px solid {SUCCESS_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
 }}
 
 QPushButton#successBtn:hover {{
-    background-color: #10663E;
+    background-color: {SUCCESS_DEEP};
 }}
 
 QPushButton#dangerBtn {{
     background-color: {STATUS_ERROR};
-    border: 1px solid #A8333F;
+    border: 1px solid {ERROR_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
 }}
 
 QPushButton#dangerBtn:hover {{
-    background-color: #A8333F;
+    background-color: {ERROR_DEEP};
 }}
 
 QPushButton#warningBtn {{
     background-color: {STATUS_WARNING};
-    border: 1px solid #9A6214;
+    border: 1px solid {WARNING_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
 }}
 
 QPushButton#warningBtn:hover {{
-    background-color: #9A6214;
+    background-color: {WARNING_DEEP};
 }}
 
 QPushButton#useLibraryBtn {{
     background-color: {BRAND_TEAL};
     color: {TEXT_ON_DARK};
-    border: 1px solid #005644;
+    border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
     padding: 6px 14px;
     font-size: 13px;
@@ -302,11 +549,11 @@ QPushButton#useLibraryBtn:hover {{
 }}
 
 QPushButton#useLibraryBtn:pressed {{
-    background-color: #004737;
+    background-color: {PRIMARY_PRESSED};
 }}
 
 /* === Form Inputs === */
-QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QComboBox {{
+QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
     background-color: {SURFACE_CARD};
     border: 1px solid {BORDER_DEFAULT};
     border-radius: {RADIUS_CONTROL};
@@ -315,9 +562,39 @@ QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QComboBox {{
     font-size: 13px;
 }}
 
-QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {{
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{
     border: 1px solid {BRAND_TEAL};
-    background-color: #FFFFFF;
+    background-color: {DIALOG_BG};
+}}
+
+/* Spin boxes reserve space for their steppers; without this the arrows
+   are drawn over the value and "20" reads as "2C". */
+QSpinBox, QDoubleSpinBox {{
+    padding-right: 24px;
+    min-width: 78px;
+}}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-origin: border;
+    width: 20px;
+    background-color: {SURFACE_SAGE};
+    border-left: 1px solid {BORDER_DEFAULT};
+}}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button {{
+    subcontrol-position: top right;
+    border-top-right-radius: {RADIUS_CONTROL};
+}}
+
+QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: {RADIUS_CONTROL};
+}}
+
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{
+    background-color: {HOVER_SAGE};
 }}
 
 QComboBox::drop-down {{
@@ -376,13 +653,13 @@ QScrollBar:vertical {{
 }}
 
 QScrollBar::handle:vertical {{
-    background: #BDD1C6;
+    background: {SCROLL_HANDLE};
     min-height: 24px;
     border-radius: 4px;
 }}
 
 QScrollBar::handle:vertical:hover {{
-    background: #9FB8AC;
+    background: {SCROLL_HANDLE_HOVER};
 }}
 
 QScrollBar:horizontal {{
@@ -394,7 +671,7 @@ QScrollBar:horizontal {{
 }}
 
 QScrollBar::handle:horizontal {{
-    background: #BDD1C6;
+    background: {SCROLL_HANDLE};
     min-width: 24px;
     border-radius: 4px;
 }}
@@ -409,27 +686,27 @@ QStatusBar {{
 
 /* === Dialogs & Message Boxes (Ensures light surface even under Windows Dark Mode) === */
 QDialog, QMessageBox {{
-    background-color: #FFFFFF;
-    color: #0F172A;
+    background-color: {DIALOG_BG};
+    color: {DIALOG_TEXT};
 }}
 
 QMessageBox QLabel, QDialog QLabel {{
     background-color: transparent;
-    color: #0F172A;
+    color: {DIALOG_TEXT};
     font-size: 13px;
     font-weight: 500;
 }}
 
 QMessageBox QTextEdit, QMessageBox QScrollArea, QDialog QTextEdit {{
-    background-color: #F8FBF7;
-    color: #0F172A;
-    border: 1px solid #D7E6DD;
+    background-color: {DIALOG_FIELD_BG};
+    color: {DIALOG_TEXT};
+    border: 1px solid {DIALOG_FIELD_BORDER};
     border-radius: 6px;
 }}
 
 QDialog QPushButton, QMessageBox QPushButton {{
     background-color: {BRAND_FOREST};
-    color: #FFFFFF;
+    color: {DIALOG_BTN_TEXT};
     border: 1px solid {BRAND_FOREST};
     border-radius: 6px;
     padding: 6px 18px;
@@ -445,304 +722,130 @@ QDialog QPushButton:hover, QMessageBox QPushButton:hover {{
 }}
 
 QDialog QPushButton:pressed, QMessageBox QPushButton:pressed {{
-    background-color: #083E32;
-}}
-"""
-
-
-# ============================================================================
-# DARK THEME STYLESHEET (Deep Botanical Slate)
-# ============================================================================
-
-DARK_STYLE = f"""
-/* === Global Window & Typography === */
-QMainWindow {{
-    background-color: #061A17;
-    color: #E6F3EE;
-    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: 13px;
+    background-color: {DIALOG_BTN_PRESSED};
 }}
 
-QWidget {{
-    font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    color: #D2E7DF;
-}}
-
-/* === Sidebar Navigation === */
-QWidget#sidebarContainer {{
-    background-color: #031310;
-    border-right: 1px solid #0C2B25;
-}}
-
-QWidget#sidebarContainer QLabel {{
-    color: #FFFFFF;
-    background: transparent;
-}}
-
-QPushButton.navBtn {{
-    background-color: transparent;
+/* === Application Shell (sidebar, top bar, alert banner) === */
+QScrollArea#sidebarScroll {{
+    background-color: {BRAND_FOREST};
     border: none;
-    border-radius: {RADIUS_CONTROL};
-    color: #7AA89B;
-    text-align: left;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 500;
+    border-right: 1px solid {SIDEBAR_BORDER};
+}}
+QScrollArea#sidebarScroll > QWidget > QWidget {{
+    background-color: {BRAND_FOREST};
 }}
 
-QPushButton.navBtn:hover {{
-    background-color: #0B2E27;
-    color: #FFFFFF;
+QLabel#brandTitle {{
+    color: {TEXT_ON_DARK};
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}}
+QLabel#brandSubtitle {{
+    color: {NAV_TEXT};
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
 }}
 
-QPushButton.navBtn#activeNav {{
-    background-color: {BRAND_EMERALD};
-    color: #FFFFFF;
-    font-weight: 600;
+QFrame#sidebarBottomBox {{
+    background-color: {SIDEBAR_BORDER};
+    border: 1px solid {NAV_HOVER_BG};
+    border-radius: 8px;
+    padding: 8px;
 }}
-
-QLabel#navSectionHeader {{
-    color: #4B786D;
+QLabel#sidebarBadge {{
+    color: {TEXT_ON_DARK};
+    background-color: {STATUS_SUCCESS};
     font-size: 11px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 10px 14px 4px 14px;
-    background: transparent;
-}}
-
-/* === Dashboard & Action Cards === */
-QFrame.dashboardCard, QFrame.contentCard, QFrame#projectCard {{
-    background-color: #0A2420;
-    border: 1px solid #143C35;
-    border-radius: {RADIUS_CARD};
-    padding: 16px;
-}}
-
-QFrame.dashboardCard:hover {{
-    border: 1px solid {BRAND_EMERALD};
-    background-color: #0E2E29;
-}}
-
-QFrame.dashboardCard QLabel, QFrame.contentCard QLabel, QFrame#projectCard QLabel {{
-    background: transparent;
-    border: none;
-    padding: 0px;
-}}
-
-/* === Tab Widget === */
-QTabWidget::pane {{
-    border: 1px solid #143C35;
-    background: #0A2420;
-    border-radius: {RADIUS_CONTROL};
-    top: -1px;
-}}
-
-QTabBar::tab {{
-    background: #081D1A;
-    border: 1px solid #143C35;
-    color: #8EB7AB;
-    padding: 8px 18px;
-    margin-right: 4px;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    font-weight: 500;
-}}
-
-QTabBar::tab:hover {{
-    background: #0E2E29;
-    color: #FFFFFF;
-}}
-
-QTabBar::tab:selected {{
-    background: #0A2420;
-    color: #34D399;
-    border-bottom: 2px solid #34D399;
-    font-weight: 600;
-}}
-
-/* === Tables & Tree Views === */
-QTableView, QTableWidget, QListView, QTreeView {{
-    background-color: #0A2420;
-    border: 1px solid #143C35;
-    border-radius: {RADIUS_CONTROL};
-    gridline-color: #0F332C;
-    selection-background-color: #0F453A;
-    selection-color: #A7F3D0;
-    alternate-background-color: #071D1A;
-    outline: none;
-}}
-
-QTableView::item {{
-    padding: 6px 10px;
-    border-bottom: 1px solid #0F332C;
-}}
-
-QTableView::item:selected {{
-    background-color: #0F453A;
-    color: #A7F3D0;
-    font-weight: 600;
-}}
-
-QHeaderView::section {{
-    background-color: #081D1A;
-    color: #A3CCC0;
-    padding: 6px 8px;
-    min-height: 28px;
-    border: none;
-    border-bottom: 2px solid #143C35;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-}}
-
-/* === Buttons === */
-QPushButton {{
-    background-color: {BRAND_TEAL};
-    color: #FFFFFF;
-    border: 1px solid #0E8F72;
-    border-radius: {RADIUS_CONTROL};
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    min-height: 32px;
-}}
-
-QPushButton:hover {{
-    background-color: #0E8F72;
-}}
-
-QPushButton:pressed {{
-    background-color: #004737;
-}}
-
-QPushButton:disabled {{
-    background-color: #1A3831;
-    border-color: #1A3831;
-    color: #4C6F66;
-}}
-
-QPushButton#secondaryBtn {{
-    background-color: #0E2924;
-    border: 1px solid #1B453D;
-    color: #CBE3DC;
-    font-weight: 500;
-    min-height: 32px;
-}}
-
-QPushButton#secondaryBtn:hover {{
-    background-color: #163B34;
-    color: #FFFFFF;
-    border-color: #265B50;
-}}
-
-QPushButton#useLibraryBtn {{
-    background-color: {BRAND_TEAL};
-    color: #FFFFFF;
-    border: 1px solid #0E8F72;
-    border-radius: {RADIUS_CONTROL};
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    min-height: 32px;
-}}
-
-QPushButton#useLibraryBtn:hover {{
-    background-color: #0E8F72;
-}}
-
-QPushButton#useLibraryBtn:pressed {{
-    background-color: #004737;
-}}
-
-/* === Form Inputs === */
-QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QComboBox {{
-    background-color: #081D1A;
-    border: 1px solid #143C35;
-    border-radius: {RADIUS_CONTROL};
-    padding: 7px 10px;
-    color: #E6F3EE;
-    font-size: 13px;
-}}
-
-QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {{
-    border: 1px solid #34D399;
-    background-color: #0A2420;
-}}
-
-QComboBox::drop-down {{
-    subcontrol-origin: padding;
-    subcontrol-position: top right;
-    width: 24px;
-    border-left: 1px solid #143C35;
-}}
-
-/* === Group Boxes === */
-QGroupBox {{
-    border: 1px solid #143C35;
-    border-radius: {RADIUS_CONTROL};
-    margin-top: 14px;
-    padding-top: 16px;
-    background-color: #0A2420;
-    font-weight: 600;
-    color: #E6F3EE;
-}}
-
-QGroupBox::title {{
-    subcontrol-origin: margin;
-    subcontrol-position: top left;
-    left: 14px;
-    padding: 0 6px;
-    background-color: #0A2420;
-    color: #A3CCC0;
-    font-size: 13px;
-    font-weight: 700;
-}}
-
-/* === Progress Bar === */
-QProgressBar {{
-    border: 1px solid #143C35;
+    padding: 4px 8px;
     border-radius: 6px;
-    text-align: center;
-    background-color: #081D1A;
-    height: 18px;
-    color: #E6F3EE;
-    font-weight: bold;
+}}
+QLabel#sidebarBadge[state="offline"] {{
+    background-color: {STATUS_WARNING};
+}}
+QLabel#sidebarProject {{
+    color: {NAV_TEXT};
     font-size: 11px;
+    font-weight: 500;
 }}
-
-QProgressBar::chunk {{
-    background-color: {BRAND_EMERALD};
-    border-radius: 5px;
+QLabel#sidebarVersion {{
+    color: {NAV_SECTION_TEXT};
+    font-size: 10px;
+    font-weight: 500;
 }}
-
-/* === Scroll Bars === */
-QScrollBar:vertical {{
-    border: none;
-    background: #081D1A;
-    width: 8px;
-    margin: 0px;
+QPushButton#aboutBtn {{
+    background-color: transparent;
+    color: {NAV_TEXT};
+    border: 1px solid {NAV_HOVER_BG};
     border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 600;
+}}
+QPushButton#aboutBtn:hover {{
+    background-color: {NAV_HOVER_BG};
+    color: {TEXT_ON_DARK};
 }}
 
-QScrollBar::handle:vertical {{
-    background: #1B453D;
-    min-height: 24px;
-    border-radius: 4px;
+QFrame#topGlobalBar {{
+    background-color: {SURFACE_CARD};
+    border-bottom: 1px solid {BORDER_DEFAULT};
+    min-height: 48px;
+    max-height: 48px;
 }}
-
-QScrollBar::handle:vertical:hover {{
-    background: #265B50;
-}}
-
-/* === Status Bar === */
-QStatusBar {{
-    background: #031310;
-    border-top: 1px solid #0C2B25;
-    color: #7AA89B;
+QLineEdit#globalSearch {{
+    background-color: {SURFACE_APP};
+    border: 1px solid {BORDER_DEFAULT};
+    border-radius: 8px;
+    padding: 5px 12px;
     font-size: 12px;
+    color: {TEXT_PRIMARY};
+}}
+QLineEdit#globalSearch:focus {{
+    border: 1px solid {BRAND_TEAL};
+    background-color: {FIELD_FOCUS_BG};
+}}
+QPushButton[class="topBarBtn"] {{
+    background: transparent;
+    border: 1px solid {BORDER_DEFAULT};
+    border-radius: 6px;
+    padding: 4px 12px;
+    color: {TEXT_SECONDARY};
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 28px;
+}}
+QPushButton[class="topBarBtn"]:hover {{
+    background: {SURFACE_SAGE};
+    color: {TEXT_BRAND};
+}}
+
+QWidget#alertBanner {{
+    background-color: {WARN_BANNER_BG};
+    border-bottom: 1px solid {WARN_BANNER_BORDER};
+}}
+QWidget#alertBanner QLabel {{
+    color: {WARN_BANNER_TEXT};
+    background: transparent;
+}}
+QWidget#alertBanner QPushButton {{
+    background: transparent;
+    border: none;
+    font-weight: bold;
+    color: {WARN_BANNER_TEXT};
+}}
+
+QLabel#statusTasks {{
+    color: {TEXT_SECONDARY};
+    font-size: 11px;
+    padding-right: 12px;
 }}
 """
+
+LIGHT_STYLE = build_stylesheet(LIGHT_TOKENS)
+DARK_STYLE = build_stylesheet(DARK_TOKENS)
 
 USE_LIBRARY_BTN_STYLE = f"""
 QPushButton#useLibraryBtn {{
@@ -811,40 +914,44 @@ QDialog QPushButton:pressed, QMessageBox QPushButton:pressed {{
 # ============================================================================
 
 def create_light_palette() -> QPalette:
-    """Builds a clean, consistent light QPalette that overrides OS-level dark mode."""
+    """Builds a light botanical QPalette from LIGHT_TOKENS."""
+    t = LIGHT_TOKENS
     palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window, QColor("#F8FBF7"))
-    palette.setColor(QPalette.ColorRole.WindowText, QColor("#0F172A"))
-    palette.setColor(QPalette.ColorRole.Base, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#F0F7F4"))
-    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.ToolTipText, QColor("#0F172A"))
-    palette.setColor(QPalette.ColorRole.Text, QColor("#0F172A"))
-    palette.setColor(QPalette.ColorRole.Button, QColor("#FFFFFF"))
-    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#0F172A"))
-    palette.setColor(QPalette.ColorRole.BrightText, QColor("#EF4444"))
-    palette.setColor(QPalette.ColorRole.Link, QColor("#0F766E"))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor("#0B5D4B"))
-    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#FFFFFF"))
+    palette.setColor(QPalette.ColorRole.Window, QColor(t["SURFACE_APP"]))
+    palette.setColor(QPalette.ColorRole.WindowText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Base, QColor(t["SURFACE_CARD"]))
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(t["ALT_ROW_BG"]))
+    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(t["SURFACE_CARD"]))
+    palette.setColor(QPalette.ColorRole.ToolTipText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Text, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Button, QColor(t["SURFACE_SAGE"]))
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.BrightText, QColor(t["STATUS_ERROR"]))
+    palette.setColor(QPalette.ColorRole.Link, QColor(t["BRAND_TEAL"]))
+    palette.setColor(QPalette.ColorRole.Highlight, QColor(t["SELECTION_BG"]))
+    palette.setColor(QPalette.ColorRole.HighlightedText, QColor(t["BRAND_FOREST"]))
+    palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(t["TEXT_SECONDARY"]))
     return palette
 
 
 def create_dark_palette() -> QPalette:
-    """Builds a dark botanical QPalette."""
+    """Builds a dark botanical QPalette from DARK_TOKENS."""
+    t = DARK_TOKENS
     palette = QPalette()
-    palette.setColor(QPalette.ColorRole.Window, QColor("#061A17"))
-    palette.setColor(QPalette.ColorRole.WindowText, QColor("#E6F3EE"))
-    palette.setColor(QPalette.ColorRole.Base, QColor("#07241F"))
-    palette.setColor(QPalette.ColorRole.AlternateBase, QColor("#0A3029"))
-    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor("#07241F"))
-    palette.setColor(QPalette.ColorRole.ToolTipText, QColor("#E6F3EE"))
-    palette.setColor(QPalette.ColorRole.Text, QColor("#E6F3EE"))
-    palette.setColor(QPalette.ColorRole.Button, QColor("#0F2D27"))
-    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#E6F3EE"))
-    palette.setColor(QPalette.ColorRole.BrightText, QColor("#F87171"))
-    palette.setColor(QPalette.ColorRole.Link, QColor("#10B981"))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor("#10B981"))
-    palette.setColor(QPalette.ColorRole.HighlightedText, QColor("#061A17"))
+    palette.setColor(QPalette.ColorRole.Window, QColor(t["SURFACE_APP"]))
+    palette.setColor(QPalette.ColorRole.WindowText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Base, QColor(t["SURFACE_CARD"]))
+    palette.setColor(QPalette.ColorRole.AlternateBase, QColor(t["ALT_ROW_BG"]))
+    palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(t["SURFACE_CARD"]))
+    palette.setColor(QPalette.ColorRole.ToolTipText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Text, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.Button, QColor(t["SURFACE_SAGE"]))
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.BrightText, QColor(t["STATUS_ERROR"]))
+    palette.setColor(QPalette.ColorRole.Link, QColor(t["BRAND_EMERALD"]))
+    palette.setColor(QPalette.ColorRole.Highlight, QColor(t["SELECTION_BG"]))
+    palette.setColor(QPalette.ColorRole.HighlightedText, QColor(t["TEXT_PRIMARY"]))
+    palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(t["TEXT_SECONDARY"]))
     return palette
 
 
@@ -970,3 +1077,53 @@ class ExonDiagramWidget(QWidget):
             p.drawText(rect, Qt.AlignmentFlag.AlignCenter, f"Exon {i+1}")
 
         p.end()
+
+
+# ============================================================================
+# RUNTIME THEME STATE
+# ----------------------------------------------------------------------------
+# A view that needs a local stylesheet registers it with themed(widget, tmpl).
+# The template uses {TOKEN} placeholders, so the widget restyles correctly when
+# the user switches theme. View code must never hard-code a colour.
+# ============================================================================
+
+import weakref as _weakref
+
+_ACTIVE_THEME = "light"
+_THEMED = []
+
+
+def active_theme() -> str:
+    return _ACTIVE_THEME
+
+
+def active_tokens() -> dict:
+    return tokens_for(_ACTIVE_THEME)
+
+
+def themed(widget, template: str):
+    """Applies a {TOKEN}-templated stylesheet and re-applies it on theme change."""
+    _THEMED.append((_weakref.ref(widget), template))
+    try:
+        widget.setStyleSheet(template.format(**active_tokens()))
+    except (KeyError, IndexError):
+        widget.setStyleSheet(template)
+    return widget
+
+
+def set_active_theme(name: str) -> None:
+    """Switches the active token set and restyles every registered widget."""
+    global _ACTIVE_THEME, _THEMED
+    _ACTIVE_THEME = "dark" if str(name).lower() == "dark" else "light"
+    tok = active_tokens()
+    alive = []
+    for ref, template in _THEMED:
+        w = ref()
+        if w is None:
+            continue
+        alive.append((ref, template))
+        try:
+            w.setStyleSheet(template.format(**tok))
+        except (KeyError, IndexError, RuntimeError):
+            pass
+    _THEMED = alive

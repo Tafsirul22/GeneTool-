@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from genetool.core.models import SequenceRecord
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_EMERALD,
     BRAND_FOREST,
@@ -65,8 +66,8 @@ class SequenceExportDialog(QDialog):
         # Header Title
         title_row = QHBoxLayout()
         icon_lbl = QLabel("📤")
-        icon_lbl.setStyleSheet(f"""
-            background-color: #E1F3EA;
+        themed(icon_lbl, """
+            background-color: {SELECTION_BG};
             color: {BRAND_TEAL};
             font-size: 20px;
             font-weight: bold;
@@ -83,9 +84,9 @@ class SequenceExportDialog(QDialog):
         hdr_v = QVBoxLayout()
         hdr_v.setSpacing(2)
         lbl_head = QLabel("Export Sequence Records")
-        lbl_head.setStyleSheet(f"font-size: 16px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_head, "font-size: 16px; font-weight: 700; color: {TEXT_PRIMARY};")
         lbl_sub = QLabel("Select export scope, destination format, and molecule separation policy.")
-        lbl_sub.setStyleSheet(f"font-size: 12px; color: {TEXT_SECONDARY};")
+        themed(lbl_sub, "font-size: 12px; color: {TEXT_SECONDARY};")
         hdr_v.addWidget(lbl_head)
         hdr_v.addWidget(lbl_sub)
         title_row.addLayout(hdr_v)
@@ -94,13 +95,16 @@ class SequenceExportDialog(QDialog):
 
         # 1. Scope Card
         card_scope = QFrame()
-        card_scope.setStyleSheet(f"background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px;")
+        card_scope.setObjectName("cardScope")
+        themed(card_scope, """
+            QFrame#cardScope {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+        """)
         v_scope = QVBoxLayout(card_scope)
         v_scope.setContentsMargins(8, 8, 8, 8)
         v_scope.setSpacing(6)
 
         lbl_sc = QLabel("1. Export Scope:")
-        lbl_sc.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_sc, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
         v_scope.addWidget(lbl_sc)
 
         self.btn_grp_scope = QButtonGroup(self)
@@ -130,13 +134,16 @@ class SequenceExportDialog(QDialog):
 
         # 2. Format Card
         card_fmt = QFrame()
-        card_fmt.setStyleSheet(f"background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px;")
+        card_fmt.setObjectName("cardFmt")
+        themed(card_fmt, """
+            QFrame#cardFmt {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+        """)
         v_fmt = QVBoxLayout(card_fmt)
         v_fmt.setContentsMargins(8, 8, 8, 8)
         v_fmt.setSpacing(6)
 
         lbl_fmt = QLabel("2. Destination Format:")
-        lbl_fmt.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_fmt, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
         v_fmt.addWidget(lbl_fmt)
 
         self.btn_grp_fmt = QButtonGroup(self)
@@ -168,7 +175,7 @@ class SequenceExportDialog(QDialog):
         v_mixed.setSpacing(6)
 
         self.lbl_mixed_warn = QLabel("⚠️ Mixed Dataset Detected:")
-        self.lbl_mixed_warn.setStyleSheet("font-weight: 700; color: #C47A12; font-size: 12px; border: none; background: transparent;")
+        themed(self.lbl_mixed_warn, "font-weight: 700; color: {WARN_TEXT_AMBER}; font-size: 12px; border: none; background: transparent;")
         v_mixed.addWidget(self.lbl_mixed_warn)
 
         self.btn_grp_mixed = QButtonGroup(self)
@@ -191,13 +198,16 @@ class SequenceExportDialog(QDialog):
 
         # 4. Destination File Path
         card_dest = QFrame()
-        card_dest.setStyleSheet(f"background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px;")
+        card_dest.setObjectName("cardDest")
+        themed(card_dest, """
+            QFrame#cardDest {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+        """)
         v_dest = QVBoxLayout(card_dest)
         v_dest.setContentsMargins(8, 8, 8, 8)
         v_dest.setSpacing(6)
 
         lbl_dst = QLabel("3. Destination Output File:")
-        lbl_dst.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_dst, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
         v_dest.addWidget(lbl_dst)
 
         row_dest = QHBoxLayout()
@@ -224,10 +234,10 @@ class SequenceExportDialog(QDialog):
         btn_row.addWidget(btn_cancel)
 
         btn_export = QPushButton("✓ Export Sequences")
-        btn_export.setStyleSheet(f"""
+        themed(btn_export, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 padding: 8px 20px;
                 border-radius: 6px;

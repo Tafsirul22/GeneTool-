@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool import __version__
 from genetool.gui.theme import DARK_STYLE, LIGHT_STYLE
 from genetool.gui.views.fetcher_view import FetcherView
 from genetool.gui.views.home_view import HomeScreen
@@ -85,17 +86,15 @@ class MainWindow(QMainWindow):
 
         # Top Non-Modal Alert Banner (for scientific warnings)
         self.alert_frame = QWidget()
-        self.alert_frame.setStyleSheet("background-color: #FFF3CD; border-bottom: 1px solid #FFE69C; padding: 6px;")
+        self.alert_frame.setObjectName("alertBanner")
         alert_layout = QHBoxLayout(self.alert_frame)
         alert_layout.setContentsMargins(15, 4, 15, 4)
 
         self.lbl_alert_text = QLabel("<b>Notice:</b> Offline mode enabled. All remote downloads are disabled.")
-        self.lbl_alert_text.setStyleSheet("color: #664D03;")
         alert_layout.addWidget(self.lbl_alert_text)
         alert_layout.addStretch()
 
         btn_dismiss_alert = QPushButton("✕")
-        btn_dismiss_alert.setStyleSheet("background: transparent; border: none; font-weight: bold; color: #664D03;")
         btn_dismiss_alert.clicked.connect(lambda: self.alert_frame.hide())
         alert_layout.addWidget(btn_dismiss_alert)
 
@@ -115,16 +114,6 @@ class MainWindow(QMainWindow):
         sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         sidebar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         sidebar_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        sidebar_scroll.setStyleSheet("""
-            QScrollArea#sidebarScroll {
-                background-color: #073B35;
-                border: none;
-                border-right: 1px solid #052B26;
-            }
-            QScrollArea#sidebarScroll QWidget {
-                background-color: #073B35;
-            }
-        """)
 
         sidebar = QWidget()
         sidebar.setObjectName("sidebarContainer")
@@ -152,10 +141,10 @@ class MainWindow(QMainWindow):
         title_col = QVBoxLayout()
         title_col.setSpacing(1)
         lbl_logo = QLabel("GeneTool")
-        lbl_logo.setStyleSheet("color: #FFFFFF; font-size: 18px; font-weight: 800; letter-spacing: -0.5px;")
+        lbl_logo.setObjectName("brandTitle")
 
         lbl_sub = QLabel("BIOINFORMATICS WORKSTATION")
-        lbl_sub.setStyleSheet("color: #DCF4EA; font-size: 9px; font-weight: 700; letter-spacing: 0.8px;")
+        lbl_sub.setObjectName("brandSubtitle")
         title_col.addWidget(lbl_logo)
         title_col.addWidget(lbl_sub)
         brand_row.addLayout(title_col)
@@ -175,10 +164,10 @@ class MainWindow(QMainWindow):
                 ("library", "📚  Local Library"),
             ]),
             ("ANALYSIS", [
-                ("tools", "🧬  Transcript & Protein"),
-                ("workspace", "🔀  Alignment & Workspace"),
+                ("tools", "🧬  Transcript && Protein"),
+                ("workspace", "🔀  Alignment && Workspace"),
                 ("phylo", "🌳  Phylogenetic Trees"),
-                ("primer_design", "🔬  Primer Design & PCR"),
+                ("primer_design", "🔬  Primer Design && PCR"),
                 ("specificity", "🎯  Primer Specificity"),
                 ("cloning", "🧪  Cloning Designer"),
             ]),
@@ -207,55 +196,31 @@ class MainWindow(QMainWindow):
 
         # Bottom System Info Box
         bottom_box = QFrame()
-        bottom_box.setStyleSheet("""
-            background-color: #052B26;
-            border: 1px solid #0E473E;
-            border-radius: 8px;
-            padding: 8px;
-        """)
+        bottom_box.setObjectName("sidebarBottomBox")
         bot_layout = QVBoxLayout(bottom_box)
         bot_layout.setContentsMargins(6, 6, 6, 6)
         bot_layout.setSpacing(6)
 
         # Status indicator pill in sidebar
         self.lbl_offline_badge = QLabel("● Local DB Connected")
-        self.lbl_offline_badge.setStyleSheet("""
-            color: #FFFFFF;
-            background-color: #10B981;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 6px;
-        """)
+        self.lbl_offline_badge.setObjectName("sidebarBadge")
+        self.lbl_offline_badge.setProperty("state", "online")
         self.lbl_offline_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(self.lbl_offline_badge)
 
         self.lbl_side_proj = QLabel(f"📁 {self.project.project_dir.name}")
-        self.lbl_side_proj.setStyleSheet("color: #DCF4EA; font-size: 11px; font-weight: 500;")
+        self.lbl_side_proj.setObjectName("sidebarProject")
         self.lbl_side_proj.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(self.lbl_side_proj)
 
-        lbl_mem = QLabel("GeneTool v1.2.0 • 64-bit")
-        lbl_mem.setStyleSheet("color: #84CC96; font-size: 10px; font-weight: 500;")
+        lbl_mem = QLabel(f"GeneTool v{__version__} • 64-bit")
+        lbl_mem.setObjectName("sidebarVersion")
         lbl_mem.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(lbl_mem)
 
-        btn_about = QPushButton("ℹ  About & Credits")
+        btn_about = QPushButton("ℹ  About && Credits")
         btn_about.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_about.setStyleSheet("""
-            QPushButton {
-                background-color: transparent;
-                color: #A2CDC1;
-                border: 1px solid #0E473E;
-                border-radius: 4px;
-                font-size: 11px;
-                padding: 4px;
-            }
-            QPushButton:hover {
-                background-color: #0E473E;
-                color: #FFFFFF;
-            }
-        """)
+        btn_about.setObjectName("aboutBtn")
         btn_about.clicked.connect(self._on_open_about_dialog)
         bot_layout.addWidget(btn_about)
 
@@ -273,14 +238,6 @@ class MainWindow(QMainWindow):
         # Top Bar (Global Search + Settings + Help)
         top_bar = QFrame()
         top_bar.setObjectName("topGlobalBar")
-        top_bar.setStyleSheet("""
-            QFrame#topGlobalBar {
-                background-color: #FFFFFF;
-                border-bottom: 1px solid #D7E6DD;
-                min-height: 48px;
-                max-height: 48px;
-            }
-        """)
         top_bar_layout = QHBoxLayout(top_bar)
         top_bar_layout.setContentsMargins(20, 6, 20, 6)
         top_bar_layout.setSpacing(12)
@@ -290,63 +247,20 @@ class MainWindow(QMainWindow):
         self.txt_global_search.setMinimumWidth(320)
         self.txt_global_search.setMaximumWidth(460)
         self.txt_global_search.setMinimumHeight(32)
-        self.txt_global_search.setStyleSheet("""
-            QLineEdit {
-                background-color: #F8FBF7;
-                border: 1px solid #D7E6DD;
-                border-radius: 8px;
-                padding: 5px 12px;
-                font-size: 12px;
-                color: #0F2822;
-            }
-            QLineEdit:focus {
-                border: 1px solid #0F766E;
-                background-color: #FFFFFF;
-            }
-        """)
+        self.txt_global_search.setObjectName("globalSearch")
         self.txt_global_search.returnPressed.connect(self._on_global_search)
         top_bar_layout.addWidget(self.txt_global_search)
         top_bar_layout.addStretch()
 
         btn_top_settings = QPushButton("⚙  Settings")
         btn_top_settings.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_top_settings.setStyleSheet("""
-            QPushButton {
-                background: transparent;
-                border: 1px solid #D7E6DD;
-                border-radius: 6px;
-                padding: 4px 12px;
-                color: #475569;
-                font-size: 12px;
-                font-weight: 600;
-                min-height: 28px;
-            }
-            QPushButton:hover {
-                background: #EDF6F1;
-                color: #0B5D4B;
-            }
-        """)
+        btn_top_settings.setProperty("class", "topBarBtn")
         btn_top_settings.clicked.connect(lambda: self.navigate_to("settings"))
         top_bar_layout.addWidget(btn_top_settings)
 
         btn_top_help = QPushButton("?  Help")
         btn_top_help.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_top_help.setStyleSheet("""
-            QPushButton {
-                background: transparent;
-                border: 1px solid #D7E6DD;
-                border-radius: 6px;
-                padding: 4px 12px;
-                color: #475569;
-                font-size: 12px;
-                font-weight: 600;
-                min-height: 28px;
-            }
-            QPushButton:hover {
-                background: #EDF6F1;
-                color: #0B5D4B;
-            }
-        """)
+        btn_top_help.setProperty("class", "topBarBtn")
         btn_top_help.clicked.connect(self._on_open_about_dialog)
         top_bar_layout.addWidget(btn_top_help)
 
@@ -403,7 +317,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         self.lbl_status_proj = QLabel(f"Project: {self.project.project_dir.name}")
         self.lbl_status_tasks = QLabel("Tasks: 0 running")
-        self.lbl_status_tasks.setStyleSheet("color: #61766D; font-size: 11px; padding-right: 12px;")
+        self.lbl_status_tasks.setObjectName("statusTasks")
         self.lbl_status_offline = QLabel("Mode: Online")
         self.status_bar.addWidget(self.lbl_status_proj)
         self.status_bar.addPermanentWidget(self.lbl_status_tasks)
@@ -492,40 +406,40 @@ class MainWindow(QMainWindow):
         normalized = "dark" if theme_name.lower() == "dark" else "light"
         if persist:
             set_setting("ui/theme", normalized)
+
+        from genetool.gui.theme import (
+            create_dark_palette,
+            create_light_palette,
+            set_active_theme,
+        )
+
+        # Switch the active token set first so every themed() widget restyles,
+        # then apply the matching global sheet and palette.
+        set_active_theme(normalized)
         if normalized == "dark":
-            from genetool.gui.theme import create_dark_palette
             app.setPalette(create_dark_palette())
             app.setStyleSheet(DARK_STYLE)
         else:
-            from genetool.gui.theme import create_light_palette
             app.setPalette(create_light_palette())
             app.setStyleSheet(LIGHT_STYLE)
+
+    def _set_badge_state(self, state: str) -> None:
+        """Switches the sidebar badge between online/offline styling via QSS property."""
+        self.lbl_offline_badge.setProperty("state", state)
+        self.lbl_offline_badge.style().unpolish(self.lbl_offline_badge)
+        self.lbl_offline_badge.style().polish(self.lbl_offline_badge)
 
     def _on_settings_changed(self) -> None:
         offline = self.view_settings.chk_offline.isChecked()
         self.fetch_pipeline.set_offline_mode(offline)
         if offline:
             self.lbl_offline_badge.setText("● OFFLINE MODE")
-            self.lbl_offline_badge.setStyleSheet("""
-                color: #FCD34D;
-                background-color: #78350F;
-                font-size: 11px;
-                font-weight: 700;
-                padding: 4px 8px;
-                border-radius: 6px;
-            """)
+            self._set_badge_state("offline")
             self.lbl_status_offline.setText("Mode: Offline (Local Only)")
             self.show_alert("Strict offline mode active. Remote network downloads are disabled.")
         else:
             self.lbl_offline_badge.setText("● ONLINE")
-            self.lbl_offline_badge.setStyleSheet("""
-                color: #34D399;
-                background-color: #064E3B;
-                font-size: 11px;
-                font-weight: 700;
-                padding: 4px 8px;
-                border-radius: 6px;
-            """)
+            self._set_badge_state("online")
             self.lbl_status_offline.setText("Mode: Online")
             self.alert_frame.hide()
 

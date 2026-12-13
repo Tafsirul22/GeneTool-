@@ -138,7 +138,7 @@ def _get_ncbi_provider(provider: Any = None) -> Any:
     if provider is not None:
         return provider
     from genetool.providers.ncbi import NCBIProvider
-    return NCBIProvider(offline_mode=False)
+    return NCBIProvider()
 
 
 def resolve_species_gene_to_accessions(

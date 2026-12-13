@@ -51,6 +51,8 @@ from genetool.core.splicing import (
 )
 from genetool.core.translation import GeneticTranslator, TranslationResult
 from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
+from genetool.gui.layout_utils import pill_strip, scrollable
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -157,7 +159,7 @@ class ToolsView(QWidget):
         hdr_row.setSpacing(14)
 
         icon_box = QLabel("🔬")
-        icon_box.setStyleSheet(f"""
+        themed(icon_box, """
             background-color: {BG_PROTEIN};
             color: {ACCENT_PROTEIN};
             font-size: 22px;
@@ -176,10 +178,10 @@ class ToolsView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Transcript & Protein Tools")
-        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Extract mature transcripts, separate CDS, validate splice junctions, translate proteins, and predict ORFs")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -189,7 +191,7 @@ class ToolsView(QWidget):
         btn_use_lib = QPushButton("📚 Use Local Library")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        btn_use_lib.setStyleSheet(f"""
+        themed(btn_use_lib, """
             QPushButton {{
                 background-color: {SURFACE_CARD};
                 color: {BRAND_TEAL};
@@ -213,19 +215,19 @@ class ToolsView(QWidget):
 
         # Tab 1: Transcript & CDS Extraction (Separate panels)
         tab_exon = self._create_transcript_extraction_tab()
-        self.tabs.addTab(tab_exon, "Transcript && CDS Extraction")
+        self.tabs.addTab(scrollable(tab_exon), "Transcript && CDS Extraction")
 
         # Tab 2: Translation Workstation
         tab_trn = self._create_translation_tab()
-        self.tabs.addTab(tab_trn, "Translation Engine")
+        self.tabs.addTab(scrollable(tab_trn), "Translation Engine")
 
         # Tab 3: ORF Finder (Prediction)
         tab_orf = self._create_orf_tab()
-        self.tabs.addTab(tab_orf, "Six-Frame ORF Prediction")
+        self.tabs.addTab(scrollable(tab_orf), "Six-Frame ORF Prediction")
 
         # Tab 4: GFF3 / GTF Mode
         tab_gff = self._create_gff_tab()
-        self.tabs.addTab(tab_gff, "GFF3 / GTF Annotation Mode")
+        self.tabs.addTab(scrollable(tab_gff), "GFF3 / GTF Annotation Mode")
 
         main_layout.addWidget(self.tabs)
         self.reload_sequences()
@@ -238,7 +240,7 @@ class ToolsView(QWidget):
         """Helper to create a 2-line stat pill card for sequence metadata."""
         pill = QFrame()
         pill.setObjectName("statPill")
-        pill.setStyleSheet(f"""
+        themed(pill, """
             QFrame#statPill {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -255,9 +257,9 @@ class ToolsView(QWidget):
         lay.setContentsMargins(8, 4, 8, 4)
         lay.setSpacing(1)
         t_lbl = QLabel(title)
-        t_lbl.setStyleSheet(f"font-size: 10px; font-weight: 700; color: {TEXT_MUTED}; letter-spacing: 0.5px; background: transparent; border: none;")
+        themed(t_lbl, "font-size: 10px; font-weight: 700; color: {TEXT_MUTED}; letter-spacing: 0.5px; background: transparent; border: none;")
         v_lbl = QLabel(default_val)
-        v_lbl.setStyleSheet(f"font-size: 12px; font-weight: 700; color: {TEXT_PRIMARY}; background: transparent; border: none;")
+        themed(v_lbl, "font-size: 12px; font-weight: 700; color: {TEXT_PRIMARY}; background: transparent; border: none;")
         lay.addWidget(t_lbl)
         lay.addWidget(v_lbl)
         pill.t_lbl = t_lbl
@@ -273,7 +275,7 @@ class ToolsView(QWidget):
         # Left Column: Controls & Feature Selector Card (Matching Reference Layout)
         left_card = QFrame()
         left_card.setObjectName("toolsLeftCard")
-        left_card.setStyleSheet(f"""
+        themed(left_card, """
             QFrame#toolsLeftCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -291,11 +293,11 @@ class ToolsView(QWidget):
 
         # Card 1: Input Sequence & Annotation Source
         lbl_in_title = QLabel("Input Sequence & Annotation Source")
-        lbl_in_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_in_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_in_title)
 
         lbl_seq = QLabel("Reference Sequence:")
-        lbl_seq.setStyleSheet(f"font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY}; margin-top: 2px;")
+        themed(lbl_seq, "font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY}; margin-top: 2px;")
         self.exon_combo_rec = QComboBox()
         self.exon_combo_rec.setMinimumHeight(32)
         self.exon_combo_rec.currentIndexChanged.connect(self._on_exon_rec_changed)
@@ -303,7 +305,7 @@ class ToolsView(QWidget):
         left_layout.addWidget(self.exon_combo_rec)
 
         lbl_src = QLabel("Annotation Source:")
-        lbl_src.setStyleSheet(f"font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY}; margin-top: 4px;")
+        themed(lbl_src, "font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY}; margin-top: 4px;")
         self.exon_combo_source = QComboBox()
         self.exon_combo_source.setMinimumHeight(32)
         self.exon_combo_source.addItem("GenBank Features (Embedded)", "genbank")
@@ -316,7 +318,7 @@ class ToolsView(QWidget):
         # Record details card
         self.rec_details_card = QFrame()
         self.rec_details_card.setObjectName("recDetailsCard")
-        self.rec_details_card.setStyleSheet(f"""
+        themed(self.rec_details_card, """
             QFrame#recDetailsCard {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -332,20 +334,20 @@ class ToolsView(QWidget):
         rd_layout = QVBoxLayout(self.rec_details_card)
         rd_layout.setContentsMargins(6, 4, 6, 4)
         self.lbl_rec_details = QLabel("Organism: - | Length: - bp | Features: -")
-        self.lbl_rec_details.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_rec_details, "font-size: 11px; color: {TEXT_SECONDARY};")
         rd_layout.addWidget(self.lbl_rec_details)
         left_layout.addWidget(self.rec_details_card)
 
         # Card 2: Select Gene / Transcript Isoform
         lbl_select_gene = QLabel("Select Gene / Transcript Isoform")
-        lbl_select_gene.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY}; margin-top: 4px;")
+        themed(lbl_select_gene, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY}; margin-top: 4px;")
         left_layout.addWidget(lbl_select_gene)
 
         # Search filter
         self.txt_filter_isoforms = QLineEdit()
         self.txt_filter_isoforms.setPlaceholderText("🔍  Filter transcripts or genes...")
         self.txt_filter_isoforms.setMinimumHeight(30)
-        self.txt_filter_isoforms.setStyleSheet(f"""
+        themed(self.txt_filter_isoforms, """
             QLineEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -356,7 +358,7 @@ class ToolsView(QWidget):
             }}
             QLineEdit:focus {{
                 border: 1px solid {BRAND_TEAL};
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
             }}
         """)
         self.txt_filter_isoforms.textChanged.connect(self._on_filter_genes_changed)
@@ -382,7 +384,7 @@ class ToolsView(QWidget):
         # Selected Isoform Summary Box (Mint background card)
         self.summary_box = QFrame()
         self.summary_box.setObjectName("summaryBox")
-        self.summary_box.setStyleSheet(f"""
+        themed(self.summary_box, """
             QFrame#summaryBox {{
                 background-color: {SURFACE_SAGE};
                 border: 1px solid {BORDER_DEFAULT};
@@ -400,19 +402,19 @@ class ToolsView(QWidget):
         sb_layout.setContentsMargins(8, 6, 8, 6)
         sb_layout.setSpacing(4)
         self.lbl_summary_title = QLabel("Selected: -")
-        self.lbl_summary_title.setStyleSheet(f"font-size: 12px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(self.lbl_summary_title, "font-size: 12px; font-weight: 700; color: {TEXT_BRAND};")
         self.lbl_summary_sub = QLabel("No isoform selected")
-        self.lbl_summary_sub.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_summary_sub, "font-size: 11px; color: {TEXT_SECONDARY};")
         sb_layout.addWidget(self.lbl_summary_title)
         sb_layout.addWidget(self.lbl_summary_sub)
         left_layout.addWidget(self.summary_box)
 
         # Primary Action Button (Prominent Emerald/Teal)
         btn_extract = QPushButton("▶  Extract Spliced Sequences (mRNA && CDS)")
-        btn_extract.setStyleSheet(f"""
+        themed(btn_extract, """
             QPushButton {{
                 background-color: {BRAND_FOREST};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 8px;
                 padding: 10px 16px;
                 font-weight: 700;
@@ -423,7 +425,7 @@ class ToolsView(QWidget):
                 background-color: {BRAND_EMERALD};
             }}
             QPushButton:pressed {{
-                background-color: #073B35;
+                background-color: {BRAND_FOREST};
             }}
         """)
         btn_extract.clicked.connect(self._on_extract_spliced)
@@ -451,7 +453,7 @@ class ToolsView(QWidget):
         # Right Column: Results Subtabs (Mature mRNA, CDS, Splice Validation)
         right_card = QFrame()
         right_card.setObjectName("toolsRightCard")
-        right_card.setStyleSheet(f"""
+        themed(right_card, """
             QFrame#toolsRightCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -479,7 +481,7 @@ class ToolsView(QWidget):
 
         # Subtab 3: Splice Boundary Validation
         tab_splice = self._create_splice_validation_subtab()
-        self.extract_subtabs.addTab(tab_splice, "Splice Boundary Validation")
+        self.extract_subtabs.addTab(tab_splice, "Splice Junctions")
 
         right_layout.addWidget(self.extract_subtabs)
         layout.addWidget(right_card, stretch=3)
@@ -495,7 +497,7 @@ class ToolsView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(8)
         lbl_card_title = QLabel("Mature mRNA")
-        lbl_card_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_card_title, "font-size: 14px; font-weight: 700; color: {TEXT_BRAND};")
         hdr_row.addWidget(lbl_card_title)
         hdr_row.addStretch()
 
@@ -538,7 +540,7 @@ class ToolsView(QWidget):
         stats_row.addWidget(self.pill_mrna_len)
         stats_row.addWidget(self.pill_mrna_exons)
         stats_row.addWidget(self.pill_mrna_strand)
-        layout.addLayout(stats_row)
+        layout.addWidget(pill_strip(stats_row))
 
         # Labels for backward compatibility
         self.lbl_tx_id = QLabel()
@@ -548,7 +550,7 @@ class ToolsView(QWidget):
 
         # Exon Structure Diagram
         lbl_diag = QLabel("Exon Structure Diagram (Proportional 5' → 3' Exons):")
-        lbl_diag.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
+        themed(lbl_diag, "font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
         layout.addWidget(lbl_diag)
 
         self.exon_diagram = ExonDiagramWidget()
@@ -556,13 +558,13 @@ class ToolsView(QWidget):
 
         # Sequence Display
         lbl_seq_title = QLabel("Spliced Sequence (5' → 3', Monospace 60 bp/line):")
-        lbl_seq_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
+        themed(lbl_seq_title, "font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
         layout.addWidget(lbl_seq_title)
 
         self.txt_mature_mrna = QPlainTextEdit()
         self.txt_mature_mrna.setReadOnly(True)
         self.txt_mature_mrna.setPlaceholderText("Extracted spliced mature mRNA sequence will appear here...")
-        self.txt_mature_mrna.setStyleSheet(f"""
+        themed(self.txt_mature_mrna, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -578,7 +580,7 @@ class ToolsView(QWidget):
 
         # Sequence Stats Footer
         self.lbl_mrna_stats_footer = QLabel("GC Content: -%  |  A: -  |  C: -  |  G: -  |  T/U: -  |  Length: - bp")
-        self.lbl_mrna_stats_footer.setStyleSheet(f"""
+        themed(self.lbl_mrna_stats_footer, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -592,7 +594,7 @@ class ToolsView(QWidget):
         # Bottom Card: "Sequence Information & Annotations" (2 Columns)
         info_card = QFrame()
         info_card.setObjectName("mrnaInfoCard")
-        info_card.setStyleSheet(f"""
+        themed(info_card, """
             QFrame#mrnaInfoCard {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -612,7 +614,7 @@ class ToolsView(QWidget):
         # Left Column: Exon Coordinates
         exon_col = QVBoxLayout()
         lbl_ec_title = QLabel("Exon Coordinates (Genomic Boundaries)")
-        lbl_ec_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_ec_title, "font-size: 11px; font-weight: 700; color: {TEXT_BRAND};")
         exon_col.addWidget(lbl_ec_title)
 
         self.table_mrna_exons = QTableWidget(0, 4)
@@ -628,11 +630,11 @@ class ToolsView(QWidget):
         # Right Column: CDS Properties
         cds_col = QVBoxLayout()
         lbl_cp_title = QLabel("Coding Sequence (CDS) & Translation Properties")
-        lbl_cp_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_cp_title, "font-size: 11px; font-weight: 700; color: {TEXT_BRAND};")
         cds_col.addWidget(lbl_cp_title)
 
         self.lbl_mrna_cds_props = QLabel("Select an isoform and extract to view CDS and translation properties.")
-        self.lbl_mrna_cds_props.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY}; line-height: 1.4;")
+        themed(self.lbl_mrna_cds_props, "font-size: 11px; color: {TEXT_SECONDARY}; line-height: 1.4;")
         self.lbl_mrna_cds_props.setWordWrap(True)
         cds_col.addWidget(self.lbl_mrna_cds_props)
         cds_col.addStretch()
@@ -651,7 +653,7 @@ class ToolsView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(8)
         lbl_card_title = QLabel("Coding Sequence")
-        lbl_card_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_card_title, "font-size: 14px; font-weight: 700; color: {TEXT_BRAND};")
         hdr_row.addWidget(lbl_card_title)
         hdr_row.addStretch()
 
@@ -700,7 +702,7 @@ class ToolsView(QWidget):
         stats_row.addWidget(self.pill_cds_len)
         stats_row.addWidget(self.pill_cds_codons)
         stats_row.addWidget(self.pill_cds_complete)
-        layout.addLayout(stats_row)
+        layout.addWidget(pill_strip(stats_row))
 
         # Backward compatibility labels
         self.lbl_cds_id = QLabel()
@@ -710,13 +712,13 @@ class ToolsView(QWidget):
 
         # Sequence Display
         lbl_seq_title = QLabel("Coding Sequence (5' → 3' Reading Frame, Monospace 60 bp/line):")
-        lbl_seq_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
+        themed(lbl_seq_title, "font-size: 11px; font-weight: 700; color: {TEXT_MUTED};")
         layout.addWidget(lbl_seq_title)
 
         self.txt_cds_seq = QPlainTextEdit()
         self.txt_cds_seq.setReadOnly(True)
         self.txt_cds_seq.setPlaceholderText("Extracted coding sequence (CDS) will appear here...")
-        self.txt_cds_seq.setStyleSheet(f"""
+        themed(self.txt_cds_seq, """
             QPlainTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -731,7 +733,7 @@ class ToolsView(QWidget):
 
         # Sequence Stats Footer
         self.lbl_cds_stats_footer = QLabel("GC Content: -%  |  A: -  |  C: -  |  G: -  |  T: -  |  Length: - bp")
-        self.lbl_cds_stats_footer.setStyleSheet(f"""
+        themed(self.lbl_cds_stats_footer, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -745,7 +747,7 @@ class ToolsView(QWidget):
         # Bottom Card: CDS Properties (2 Columns)
         info_card = QFrame()
         info_card.setObjectName("cdsInfoCard")
-        info_card.setStyleSheet(f"""
+        themed(info_card, """
             QFrame#cdsInfoCard {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -764,19 +766,19 @@ class ToolsView(QWidget):
 
         left_col = QVBoxLayout()
         lbl_trans_title = QLabel("Translation & Reading Frame Properties")
-        lbl_trans_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_trans_title, "font-size: 11px; font-weight: 700; color: {TEXT_BRAND};")
         left_col.addWidget(lbl_trans_title)
         self.lbl_cds_frame_props = QLabel("Reading frame: Frame +1 | Table: 1 (Standard) | Initiation Codon: -")
-        self.lbl_cds_frame_props.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_cds_frame_props, "font-size: 11px; color: {TEXT_SECONDARY};")
         left_col.addWidget(self.lbl_cds_frame_props)
         info_layout.addLayout(left_col, stretch=1)
 
         right_col = QVBoxLayout()
         lbl_pep_title = QLabel("Predicted Peptide")
-        lbl_pep_title.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {BRAND_FOREST};")
+        themed(lbl_pep_title, "font-size: 11px; font-weight: 700; color: {TEXT_BRAND};")
         right_col.addWidget(lbl_pep_title)
         self.lbl_cds_pep_props = QLabel("Peptide: - aa | Molecular Weight: - kDa")
-        self.lbl_cds_pep_props.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_cds_pep_props, "font-size: 11px; color: {TEXT_SECONDARY};")
         right_col.addWidget(self.lbl_cds_pep_props)
         info_layout.addLayout(right_col, stretch=1)
 
@@ -791,9 +793,9 @@ class ToolsView(QWidget):
 
         # Status summary banner
         self.lbl_splice_banner = QLabel("Select a multi-exon transcript and click 'Validate Splice Sites'.")
-        self.lbl_splice_banner.setStyleSheet(f"""
+        themed(self.lbl_splice_banner, """
             background-color: {SURFACE_SAGE};
-            color: {BRAND_FOREST};
+            color: {TEXT_BRAND};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 8px;
             padding: 8px 12px;
@@ -817,7 +819,7 @@ class ToolsView(QWidget):
         # Detailed Report Area
         self.txt_splice_report = QPlainTextEdit()
         self.txt_splice_report.setReadOnly(True)
-        self.txt_splice_report.setStyleSheet(f"""
+        themed(self.txt_splice_report, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -857,17 +859,15 @@ class ToolsView(QWidget):
 
         # Left: Translation Parameters Card
         left_card = QFrame()
-        left_card.setStyleSheet(f"""
-            background-color: {SURFACE_CARD};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 12px;
-            padding: 12px;
+        left_card.setObjectName("leftCard")
+        themed(left_card, """
+            QFrame#leftCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 12px; }}
         """)
         left_layout = QVBoxLayout(left_card)
         left_layout.setSpacing(10)
 
         lbl_trn_params = QLabel("Input mRNA / CDS & Options")
-        lbl_trn_params.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_trn_params, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_trn_params)
 
         form = QFormLayout()
@@ -909,10 +909,10 @@ class ToolsView(QWidget):
         left_layout.addLayout(form)
 
         btn_run_trn = QPushButton("▶ Translate to Protein")
-        btn_run_trn.setStyleSheet(f"""
+        themed(btn_run_trn, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 16px;
                 font-weight: 700;
@@ -920,7 +920,7 @@ class ToolsView(QWidget):
                 min-height: 34px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_run_trn.clicked.connect(self._on_execute_translation)
@@ -931,17 +931,15 @@ class ToolsView(QWidget):
 
         # Right: Translation Result Card
         right_card = QFrame()
-        right_card.setStyleSheet(f"""
-            background-color: {SURFACE_CARD};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 12px;
-            padding: 14px;
+        right_card.setObjectName("rightCard")
+        themed(right_card, """
+            QFrame#rightCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 14px; }}
         """)
         right_layout = QVBoxLayout(right_card)
         right_layout.setSpacing(10)
 
         lbl_res_title = QLabel("Translation Result")
-        lbl_res_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_res_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         right_layout.addWidget(lbl_res_title)
 
         # Result metrics
@@ -952,7 +950,7 @@ class ToolsView(QWidget):
         self.lbl_prot_stop = QLabel("Stop Codon: -")
         self.lbl_prot_internal = QLabel("Internal Stops: None")
         for l in (self.lbl_prot_id, self.lbl_prot_len, self.lbl_prot_mw, self.lbl_prot_start, self.lbl_prot_stop, self.lbl_prot_internal):
-            l.setStyleSheet(f"font-size: 12px; color: {TEXT_SECONDARY};")
+            themed(l, "font-size: 12px; color: {TEXT_SECONDARY};")
 
         grid_prot = QGridLayout()
         grid_prot.addWidget(self.lbl_prot_id, 0, 0)
@@ -965,7 +963,7 @@ class ToolsView(QWidget):
 
         self.txt_trn_out = QPlainTextEdit()
         self.txt_trn_out.setReadOnly(True)
-        self.txt_trn_out.setStyleSheet(f"""
+        themed(self.txt_trn_out, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -983,17 +981,17 @@ class ToolsView(QWidget):
         btn_row_prot.addWidget(btn_copy_prot)
 
         btn_save_prot = QPushButton("💾 Add Protein to Local Library")
-        btn_save_prot.setStyleSheet(f"""
+        themed(btn_save_prot, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 12px;
                 font-weight: 700;
                 font-size: 11px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_save_prot.clicked.connect(self._on_save_prot_to_library)
@@ -1047,17 +1045,17 @@ class ToolsView(QWidget):
         ctrl_row.addWidget(self.orf_chk_circular)
 
         btn_find_orf = QPushButton("▶ Predict ORFs (PREDICTED)")
-        btn_find_orf.setStyleSheet(f"""
+        themed(btn_find_orf, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 14px;
                 font-weight: 700;
                 min-height: 28px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_find_orf.clicked.connect(self._on_execute_orf_search)
@@ -1082,23 +1080,21 @@ class ToolsView(QWidget):
 
         # ORF Detail Card
         detail_card = QFrame()
-        detail_card.setStyleSheet(f"""
-            background-color: {SURFACE_CARD};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 8px;
-            padding: 10px;
+        detail_card.setObjectName("detailCard")
+        themed(detail_card, """
+            QFrame#detailCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
         """)
         d_layout = QVBoxLayout(detail_card)
         d_layout.setSpacing(6)
 
         self.lbl_orf_info = QLabel("Select an ORF from the table to inspect predicted protein translation.")
-        self.lbl_orf_info.setStyleSheet(f"font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY};")
+        themed(self.lbl_orf_info, "font-size: 12px; font-weight: 600; color: {TEXT_PRIMARY};")
         d_layout.addWidget(self.lbl_orf_info)
 
         self.txt_orf_prot = QPlainTextEdit()
         self.txt_orf_prot.setReadOnly(True)
         self.txt_orf_prot.setPlaceholderText("Predicted ORF protein translation will appear here...")
-        self.txt_orf_prot.setStyleSheet(f"""
+        themed(self.txt_orf_prot, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -1117,17 +1113,17 @@ class ToolsView(QWidget):
         orf_btn_bar.addWidget(btn_copy_orf)
 
         btn_save_orf = QPushButton("💾 Add Selected ORF to Local Library")
-        btn_save_orf.setStyleSheet(f"""
+        themed(btn_save_orf, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 5px 12px;
                 font-weight: 700;
                 font-size: 11px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_save_orf.clicked.connect(self._on_save_selected_orf_to_library)
@@ -1175,17 +1171,17 @@ class ToolsView(QWidget):
         btn_load_gff.clicked.connect(self._on_load_gff_file)
         top_row.addWidget(btn_load_gff)
 
-        btn_run_gff = QPushButton("▶ Parse & Validate Boundaries")
-        btn_run_gff.setStyleSheet(f"""
+        btn_run_gff = QPushButton("▶ Parse && Validate Boundaries")
+        themed(btn_run_gff, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 14px;
                 font-weight: 700;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_run_gff.clicked.connect(self._on_execute_gff_extract)
@@ -1565,11 +1561,11 @@ class ToolsView(QWidget):
     def _display_splice_report(self, report: SpliceValidationReport) -> None:
         self.lbl_splice_banner.setText(f"{report.summary_text}")
         if report.overall_status == "VALIDATED_CANONICAL":
-            self.lbl_splice_banner.setStyleSheet(f"background-color: #E1F3EA; color: {BRAND_TEAL}; border: 1px solid #BCE8D7; border-radius: 8px; padding: 8px 12px; font-weight: 700;")
+            themed(self.lbl_splice_banner, "background-color: {SELECTION_BG}; color: {BRAND_TEAL}; border: 1px solid {MINT_BG}; border-radius: 8px; padding: 8px 12px; font-weight: 700;")
         elif report.overall_status == "VALIDATED_NON_CANONICAL":
-            self.lbl_splice_banner.setStyleSheet(f"background-color: #FFF8E9; color: {STATUS_WARNING}; border: 1px solid #F4E5C3; border-radius: 8px; padding: 8px 12px; font-weight: 700;")
+            themed(self.lbl_splice_banner, "background-color: {WARN_BG_SOFT}; color: {STATUS_WARNING}; border: 1px solid {WARN_BORDER}; border-radius: 8px; padding: 8px 12px; font-weight: 700;")
         else:
-            self.lbl_splice_banner.setStyleSheet(f"background-color: {SURFACE_SAGE}; color: {BRAND_FOREST}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 8px 12px; font-weight: 600;")
+            themed(self.lbl_splice_banner, "background-color: {SURFACE_SAGE}; color: {TEXT_BRAND}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 8px 12px; font-weight: 600;")
 
         self.table_junctions.setRowCount(len(report.junctions))
         for row, j in enumerate(report.junctions):

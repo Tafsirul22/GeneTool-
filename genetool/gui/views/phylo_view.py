@@ -45,6 +45,7 @@ from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.workers import AlignmentWorker
 from genetool.services.library_service import LibraryService
 from genetool.services.task_manager import AppTaskManager, TaskProgress, TaskState
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -90,7 +91,7 @@ class PhyloView(QWidget):
         hdr_row.setSpacing(14)
 
         icon_box = QLabel("🌳")
-        icon_box.setStyleSheet(f"""
+        themed(icon_box, """
             background-color: {BG_PHYLOGENY};
             color: {ACCENT_PHYLOGENY};
             font-size: 22px;
@@ -109,10 +110,10 @@ class PhyloView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Phylogenetic Analysis & Alignment")
-        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Build and visualize evolutionary trees with Neighbor-Joining, UPGMA, Bootstrap, and Felsenstein ML")
-        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -163,7 +164,7 @@ class PhyloView(QWidget):
         # Left: Sequences selection card
         left_card = QFrame()
         left_card.setObjectName("phyloLeftCard")
-        left_card.setStyleSheet(f"""
+        themed(left_card, """
             QFrame#phyloLeftCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -180,14 +181,14 @@ class PhyloView(QWidget):
         left_layout.setSpacing(8)
 
         lbl_seq_title = QLabel("Input Sequences")
-        lbl_seq_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_seq_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_seq_title)
 
         # Sequence Type Filter
         filter_box = QHBoxLayout()
         filter_box.setSpacing(6)
         lbl_filt = QLabel("Filter:")
-        lbl_filt.setStyleSheet(f"font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
+        themed(lbl_filt, "font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
         self.combo_seq_type = QComboBox()
         self.combo_seq_type.addItems(["All Types", "DNA / RNA only", "Protein only"])
         self.combo_seq_type.currentTextChanged.connect(self._filter_sequence_list)
@@ -198,7 +199,7 @@ class PhyloView(QWidget):
         self.seq_list = QListWidget()
         self.seq_list.setObjectName("phyloSeqList")
         self.seq_list.setSelectionMode(QListWidget.SelectionMode.MultiSelection)
-        self.seq_list.setStyleSheet(f"""
+        themed(self.seq_list, """
             QListWidget#phyloSeqList {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -207,12 +208,12 @@ class PhyloView(QWidget):
             }}
             QListWidget#phyloSeqList::item {{
                 padding: 6px 8px;
-                border-bottom: 1px solid #F0F4F2;
+                border-bottom: 1px solid {SURFACE_TINT2};
                 border-radius: 4px;
             }}
             QListWidget#phyloSeqList::item:selected {{
-                background-color: #E1F3EA;
-                color: {BRAND_FOREST};
+                background-color: {SELECTION_BG};
+                color: {TEXT_BRAND};
                 font-weight: 600;
             }}
         """)
@@ -246,10 +247,10 @@ class PhyloView(QWidget):
         left_layout.addLayout(form)
 
         self.btn_run_align = QPushButton("▶ Run Alignment")
-        self.btn_run_align.setStyleSheet(f"""
+        themed(self.btn_run_align, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 16px;
                 font-weight: 700;
@@ -257,11 +258,11 @@ class PhyloView(QWidget):
                 min-height: 34px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
             QPushButton:disabled {{
-                background-color: #AEC2B8;
-                color: #FFFFFF;
+                background-color: {DISABLED_BG};
+                color: {TEXT_ON_DARK};
             }}
         """)
         self.btn_run_align.clicked.connect(self._on_run_alignment)
@@ -269,7 +270,7 @@ class PhyloView(QWidget):
 
         # Progress reporting
         self.lbl_align_status = QLabel("")
-        self.lbl_align_status.setStyleSheet(f"font-size: 11px; font-weight: 600; color: {BRAND_TEAL};")
+        themed(self.lbl_align_status, "font-size: 11px; font-weight: 600; color: {BRAND_TEAL};")
         self.lbl_align_status.hide()
         left_layout.addWidget(self.lbl_align_status)
 
@@ -278,7 +279,7 @@ class PhyloView(QWidget):
         self.prog_align.setRange(0, 100)
         self.prog_align.setValue(0)
         self.prog_align.setTextVisible(False)
-        self.prog_align.setStyleSheet(f"""
+        themed(self.prog_align, """
             QProgressBar {{
                 background-color: {SURFACE_SAGE};
                 border: 1px solid {BORDER_DEFAULT};
@@ -297,7 +298,7 @@ class PhyloView(QWidget):
         # Right: Aligned text view & Conservation
         right_card = QFrame()
         right_card.setObjectName("phyloRightCard")
-        right_card.setStyleSheet(f"""
+        themed(right_card, """
             QFrame#phyloRightCard {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -334,7 +335,7 @@ class PhyloView(QWidget):
         tv_layout = QVBoxLayout(tab_view)
         self.txt_alignment = QPlainTextEdit()
         self.txt_alignment.setReadOnly(True)
-        self.txt_alignment.setStyleSheet(f"""
+        themed(self.txt_alignment, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -360,7 +361,7 @@ class PhyloView(QWidget):
         tc_layout = QVBoxLayout(tab_cons)
         self.txt_consensus = QPlainTextEdit()
         self.txt_consensus.setReadOnly(True)
-        self.txt_consensus.setStyleSheet(f"""
+        themed(self.txt_consensus, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -376,7 +377,7 @@ class PhyloView(QWidget):
         tcv_layout = QVBoxLayout(tab_conserv)
         self.txt_conservation = QPlainTextEdit()
         self.txt_conservation.setReadOnly(True)
-        self.txt_conservation.setStyleSheet(f"""
+        themed(self.txt_conservation, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
@@ -387,7 +388,7 @@ class PhyloView(QWidget):
         """)
         self.txt_conservation.setPlainText("Conservation scores and site statistics will appear here after alignment.")
         tcv_layout.addWidget(self.txt_conservation)
-        self.aln_subtabs.addTab(tab_conserv, "Conservation & Metrics")
+        self.aln_subtabs.addTab(tab_conserv, "Conservation && Metrics")
 
         right_layout.addWidget(self.aln_subtabs)
 
@@ -408,16 +409,16 @@ class PhyloView(QWidget):
         btn_bar.addWidget(btn_save_lib)
 
         btn_send_tree = QPushButton("Build Tree from Alignment →")
-        btn_send_tree.setStyleSheet(f"""
+        themed(btn_send_tree, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 6px 14px;
                 font-weight: 600;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_send_tree.clicked.connect(self._on_send_to_tree_tab)
@@ -438,17 +439,15 @@ class PhyloView(QWidget):
 
         # Left: Tree Configuration Card (Mockup 8)
         left_card = QFrame()
-        left_card.setStyleSheet(f"""
-            background-color: {SURFACE_CARD};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 12px;
-            padding: 12px;
+        left_card.setObjectName("leftCard")
+        themed(left_card, """
+            QFrame#leftCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 12px; }}
         """)
         left_layout = QVBoxLayout(left_card)
         left_layout.setSpacing(10)
 
         lbl_t_title = QLabel("Tree Reconstruction Parameters")
-        lbl_t_title.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_t_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_t_title)
 
         form = QFormLayout()
@@ -485,17 +484,17 @@ class PhyloView(QWidget):
         left_layout.addLayout(boot_form)
 
         btn_build = QPushButton("Build Tree")
-        btn_build.setStyleSheet(f"""
+        themed(btn_build, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 18px;
                 font-size: 13px;
                 font-weight: 700;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_build.clicked.connect(self._on_build_tree_from_phylo_tab)
@@ -506,11 +505,9 @@ class PhyloView(QWidget):
 
         # Right: Tree Viewer & Subtabs
         right_card = QFrame()
-        right_card.setStyleSheet(f"""
-            background-color: {SURFACE_CARD};
-            border: 1px solid {BORDER_DEFAULT};
-            border-radius: 12px;
-            padding: 12px;
+        right_card.setObjectName("rightCard")
+        themed(right_card, """
+            QFrame#rightCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 12px; }}
         """)
         right_layout = QVBoxLayout(right_card)
         right_layout.setContentsMargins(0, 0, 0, 0)
@@ -527,7 +524,7 @@ class PhyloView(QWidget):
         td_layout = QVBoxLayout(tab_data)
         self.txt_tree_data = QPlainTextEdit()
         self.txt_tree_data.setReadOnly(True)
-        self.txt_tree_data.setStyleSheet(f"""
+        themed(self.txt_tree_data, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             font-family: 'Cascadia Mono', 'Consolas', monospace;
@@ -573,7 +570,7 @@ class PhyloView(QWidget):
 
         self.txt_ml_report = QPlainTextEdit()
         self.txt_ml_report.setReadOnly(True)
-        self.txt_ml_report.setStyleSheet(f"""
+        themed(self.txt_ml_report, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;

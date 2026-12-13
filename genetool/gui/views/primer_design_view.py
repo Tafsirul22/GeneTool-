@@ -45,6 +45,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from genetool.gui.layout_utils import scrollable, select_tab
+from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BORDER_DEFAULT,
     BRAND_EMERALD,
@@ -213,7 +215,7 @@ class PrimerDesignView(QWidget):
 
         # 1. Header Card
         header_card = QFrame()
-        header_card.setStyleSheet(f"""
+        themed(header_card, """
             QFrame {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -229,9 +231,9 @@ class PrimerDesignView(QWidget):
         title_box = QVBoxLayout()
         title_box.setSpacing(2)
         lbl_title = QLabel("🔬  Primer Design & In-Silico PCR Suite")
-        lbl_title.setStyleSheet(f"font-size: 16px; font-weight: 800; color: {TEXT_PRIMARY};")
+        themed(lbl_title, "font-size: 16px; font-weight: 800; color: {TEXT_PRIMARY};")
         lbl_sub = QLabel("Thermodynamic Primer3 design, OLC IPCRESS simulation, multi-genome cohorts, and probe evaluation")
-        lbl_sub.setStyleSheet(f"font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_sub, "font-size: 11px; color: {TEXT_SECONDARY};")
         title_box.addWidget(lbl_title)
         title_box.addWidget(lbl_sub)
         hdr_layout.addLayout(title_box)
@@ -240,7 +242,7 @@ class PrimerDesignView(QWidget):
 
         # Status pills
         self.lbl_pill_primer3 = QLabel("Primer3: Checking...")
-        self.lbl_pill_primer3.setStyleSheet(f"""
+        themed(self.lbl_pill_primer3, """
             background-color: {BRAND_MINT};
             color: {BRAND_FOREST};
             font-size: 11px;
@@ -268,14 +270,14 @@ class PrimerDesignView(QWidget):
         self.tabs.setUsesScrollButtons(True)
         if self.tabs.tabBar():
             self.tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
-        self.tabs.setStyleSheet(f"""
+        themed(self.tabs, """
             QTabWidget::pane {{
                 border: 1px solid {BORDER_DEFAULT};
                 background: {SURFACE_CARD};
                 border-radius: 8px;
             }}
             QTabBar::tab {{
-                background: #E8F0EC;
+                background: {SURFACE_SUBTLE2};
                 color: {TEXT_SECONDARY};
                 padding: 7px 11px;
                 font-weight: 600;
@@ -286,15 +288,15 @@ class PrimerDesignView(QWidget):
             }}
             QTabBar::tab:selected {{
                 background: {SURFACE_CARD};
-                color: {BRAND_FOREST};
+                color: {TEXT_BRAND};
                 border-top: 2px solid {BRAND_TEAL};
                 font-weight: 700;
             }}
             QTabBar::tab:hover:!selected {{
-                background: #DCF4EA;
+                background: {MINT_SOFT};
             }}
             QTabBar QToolButton {{
-                background-color: #E8F0EC;
+                background-color: {SURFACE_SUBTLE2};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 4px;
                 margin: 1px;
@@ -302,7 +304,7 @@ class PrimerDesignView(QWidget):
             }}
             QTabBar QToolButton:hover {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
             }}
         """)
 
@@ -316,14 +318,14 @@ class PrimerDesignView(QWidget):
         self.tab_diag = self._create_tab_diagnostics()
         self.tab_science = self._create_tab_science()
 
-        self.tabs.addTab(self.tab_design, "🎯  Primer Design")
-        self.tabs.addTab(self.tab_eval, "🔍  Evaluation")
-        self.tabs.addTab(self.tab_insilico, "🧪  In-Silico PCR")
-        self.tabs.addTab(self.tab_cohort, "👥  Cohorts")
-        self.tabs.addTab(self.tab_probe, "🧬  Probe Binding")
-        self.tabs.addTab(self.tab_reports, "📑  Reports")
-        self.tabs.addTab(self.tab_diag, "⚙  Diagnostics")
-        self.tabs.addTab(self.tab_science, "📚  Guidance")
+        self.tabs.addTab(scrollable(self.tab_design), "🎯  Primer Design")
+        self.tabs.addTab(scrollable(self.tab_eval), "🔍  Evaluation")
+        self.tabs.addTab(scrollable(self.tab_insilico), "🧪  In-Silico PCR")
+        self.tabs.addTab(scrollable(self.tab_cohort), "👥  Cohorts")
+        self.tabs.addTab(scrollable(self.tab_probe), "🧬  Probe Binding")
+        self.tabs.addTab(scrollable(self.tab_reports), "📑  Reports")
+        self.tabs.addTab(scrollable(self.tab_diag), "⚙  Diagnostics")
+        self.tabs.addTab(scrollable(self.tab_science), "📚  Guidance")
 
         self.tabs.setTabToolTip(0, "Automated oligonucleotide design via Primer3 nearest-neighbor thermodynamics")
         self.tabs.setTabToolTip(1, "Individual and primer-pair biophysical stability and dimerization evaluation")
@@ -348,7 +350,7 @@ class PrimerDesignView(QWidget):
         # Upper splitter: Left = Sequence & Parameters, Right = Candidate Table
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setHandleWidth(8)
-        splitter.setStyleSheet(f"""
+        themed(splitter, """
             QSplitter::handle:horizontal {{
                 background-color: {BORDER_DEFAULT};
                 border-radius: 3px;
@@ -366,22 +368,22 @@ class PrimerDesignView(QWidget):
         left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         left_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         left_scroll.setMinimumWidth(380)
-        left_scroll.setStyleSheet(f"""
+        themed(left_scroll, """
             QScrollArea {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 8px;
             }}
             QScrollArea > QWidget > QWidget {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
             }}
             QScrollBar:vertical {{
-                background: #F1F5F3;
+                background: {SURFACE_SUBTLE};
                 width: 9px;
                 border-radius: 4px;
             }}
             QScrollBar::handle:vertical {{
-                background: #B2DDD0;
+                background: {MINT_BORDER};
                 min-height: 28px;
                 border-radius: 4px;
             }}
@@ -406,13 +408,13 @@ class PrimerDesignView(QWidget):
 
         # Template Sequence Input
         lbl_seq = QLabel("Target DNA Template Sequence (5' → 3'):")
-        lbl_seq.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px; background: transparent;")
+        themed(lbl_seq, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px; background: transparent;")
         left_layout.addWidget(lbl_seq)
 
         self.txt_template = QTextEdit()
         self.txt_template.setPlaceholderText("Paste target DNA sequence in plain text or FASTA format (e.g. >gene_1\nATGCGATCG...)...")
         self.txt_template.setFont(QFont("Consolas", 10))
-        self.txt_template.setStyleSheet(f"""
+        themed(self.txt_template, """
             QTextEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -422,7 +424,7 @@ class PrimerDesignView(QWidget):
             }}
             QTextEdit:focus {{
                 border: 1px solid {BRAND_TEAL};
-                background: #FFFFFF;
+                background: {SURFACE_CARD};
             }}
         """)
         self.txt_template.setMinimumHeight(70)
@@ -434,9 +436,9 @@ class PrimerDesignView(QWidget):
         btn_box.setSpacing(6)
         btn_load_file = QPushButton("📁 Load FASTA")
         btn_load_file.setMinimumHeight(28)
-        btn_load_file.setStyleSheet(f"""
+        themed(btn_load_file, """
             QPushButton {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 5px;
                 padding: 4px 8px;
@@ -445,7 +447,7 @@ class PrimerDesignView(QWidget):
                 color: {TEXT_PRIMARY};
             }}
             QPushButton:hover {{
-                background-color: #DCF4EA;
+                background-color: {MINT_SOFT};
                 border-color: {BRAND_TEAL};
             }}
         """)
@@ -454,9 +456,9 @@ class PrimerDesignView(QWidget):
 
         btn_load_lib = QPushButton("📚 Local Library")
         btn_load_lib.setMinimumHeight(28)
-        btn_load_lib.setStyleSheet(f"""
+        themed(btn_load_lib, """
             QPushButton {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 5px;
                 padding: 4px 8px;
@@ -465,7 +467,7 @@ class PrimerDesignView(QWidget):
                 color: {TEXT_PRIMARY};
             }}
             QPushButton:hover {{
-                background-color: #DCF4EA;
+                background-color: {MINT_SOFT};
                 border-color: {BRAND_TEAL};
             }}
         """)
@@ -474,9 +476,9 @@ class PrimerDesignView(QWidget):
 
         btn_demo = QPushButton("💡 Load Demo")
         btn_demo.setMinimumHeight(28)
-        btn_demo.setStyleSheet(f"""
+        themed(btn_demo, """
             QPushButton {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 5px;
                 padding: 4px 8px;
@@ -485,7 +487,7 @@ class PrimerDesignView(QWidget):
                 color: {TEXT_PRIMARY};
             }}
             QPushButton:hover {{
-                background-color: #DCF4EA;
+                background-color: {MINT_SOFT};
                 border-color: {BRAND_TEAL};
             }}
         """)
@@ -495,12 +497,12 @@ class PrimerDesignView(QWidget):
 
         # Parameter Accordion / GroupBox
         params_group = QGroupBox("Primer3 Biophysical Parameters")
-        params_group.setStyleSheet(f"""
+        themed(params_group, """
             QGroupBox {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 font-weight: 700;
                 font-size: 11px;
-                color: {BRAND_FOREST};
+                color: {TEXT_BRAND};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 margin-top: 6px;
@@ -513,10 +515,10 @@ class PrimerDesignView(QWidget):
                 subcontrol-origin: margin;
                 left: 10px;
                 padding: 0 4px;
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
             }}
             QSpinBox, QDoubleSpinBox {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 4px;
                 padding: 2px 4px;
@@ -529,7 +531,7 @@ class PrimerDesignView(QWidget):
                 border: 1px solid {BRAND_TEAL};
             }}
             QLineEdit {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 4px;
                 padding: 2px 6px;
@@ -552,22 +554,22 @@ class PrimerDesignView(QWidget):
 
         # 1. Primer Size
         lbl_size = QLabel("Primer Size (bp):")
-        lbl_size.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_size, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_size, 0, 0)
         size_box = QHBoxLayout()
         size_box.setSpacing(4)
         lbl_smin = QLabel("Min:")
-        lbl_smin.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_smin, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_size_min = QSpinBox()
         self.spin_size_min.setRange(10, 60)
         self.spin_size_min.setValue(18)
         lbl_sopt = QLabel("Opt:")
-        lbl_sopt.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_sopt, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_size_opt = QSpinBox()
         self.spin_size_opt.setRange(10, 60)
         self.spin_size_opt.setValue(20)
         lbl_smax = QLabel("Max:")
-        lbl_smax.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_smax, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_size_max = QSpinBox()
         self.spin_size_max.setRange(10, 60)
         self.spin_size_max.setValue(25)
@@ -581,24 +583,24 @@ class PrimerDesignView(QWidget):
 
         # 2. Melting Temp (Tm)
         lbl_tm = QLabel("Melting Temp (°C):")
-        lbl_tm.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_tm, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_tm, 1, 0)
         tm_box = QHBoxLayout()
         tm_box.setSpacing(4)
         lbl_tmin = QLabel("Min:")
-        lbl_tmin.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_tmin, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_tm_min = QDoubleSpinBox()
         self.spin_tm_min.setRange(30.0, 90.0)
         self.spin_tm_min.setDecimals(1)
         self.spin_tm_min.setValue(57.0)
         lbl_topt = QLabel("Opt:")
-        lbl_topt.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_topt, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_tm_opt = QDoubleSpinBox()
         self.spin_tm_opt.setRange(30.0, 90.0)
         self.spin_tm_opt.setDecimals(1)
         self.spin_tm_opt.setValue(60.0)
         lbl_tmax = QLabel("Max:")
-        lbl_tmax.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_tmax, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_tm_max = QDoubleSpinBox()
         self.spin_tm_max.setRange(30.0, 90.0)
         self.spin_tm_max.setDecimals(1)
@@ -613,19 +615,19 @@ class PrimerDesignView(QWidget):
 
         # 3. Product Size Range
         lbl_prod = QLabel("Product Size (bp):")
-        lbl_prod.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_prod, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_prod, 2, 0)
         prod_box = QHBoxLayout()
         prod_box.setSpacing(4)
         lbl_pmin = QLabel("Min:")
-        lbl_pmin.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_pmin, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_prod_min = QSpinBox()
         self.spin_prod_min.setRange(30, 20000)
         self.spin_prod_min.setValue(100)
         lbl_pto = QLabel("to")
-        lbl_pto.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_pto, "font-size: 10px; color: {TEXT_MUTED};")
         lbl_pmax = QLabel("Max:")
-        lbl_pmax.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_pmax, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_prod_max = QSpinBox()
         self.spin_prod_max.setRange(30, 20000)
         self.spin_prod_max.setValue(500)
@@ -638,22 +640,22 @@ class PrimerDesignView(QWidget):
 
         # 4. GC% & Max Tm Diff
         lbl_gc = QLabel("GC% & Max ΔTm:")
-        lbl_gc.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_gc, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_gc, 3, 0)
         gc_box = QHBoxLayout()
         gc_box.setSpacing(4)
         lbl_gmin = QLabel("Min:")
-        lbl_gmin.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_gmin, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_gc_min = QDoubleSpinBox()
         self.spin_gc_min.setDecimals(1)
         self.spin_gc_min.setValue(30.0)
         lbl_gmax = QLabel("Max:")
-        lbl_gmax.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_gmax, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_gc_max = QDoubleSpinBox()
         self.spin_gc_max.setDecimals(1)
         self.spin_gc_max.setValue(70.0)
         lbl_dtm = QLabel("ΔTm:")
-        lbl_dtm.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_dtm, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_tm_diff = QDoubleSpinBox()
         self.spin_tm_diff.setDecimals(1)
         self.spin_tm_diff.setValue(2.0)
@@ -668,24 +670,24 @@ class PrimerDesignView(QWidget):
 
         # 5. Salt Concentrations
         lbl_salt = QLabel("Salts (Na / Mg / dNTP):")
-        lbl_salt.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_salt, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_salt, 4, 0)
         salt_box = QHBoxLayout()
         salt_box.setSpacing(4)
         lbl_na = QLabel("Na:")
-        lbl_na.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_na, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_mono = QDoubleSpinBox()
         self.spin_mono.setDecimals(1)
         self.spin_mono.setValue(50.0)
         self.spin_mono.setSuffix("mM")
         lbl_mg = QLabel("Mg:")
-        lbl_mg.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_mg, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_diva = QDoubleSpinBox()
         self.spin_diva.setDecimals(1)
         self.spin_diva.setValue(1.5)
         self.spin_diva.setSuffix("mM")
         lbl_dntp = QLabel("dNTP:")
-        lbl_dntp.setStyleSheet(f"font-size: 10px; color: {TEXT_MUTED};")
+        themed(lbl_dntp, "font-size: 10px; color: {TEXT_MUTED};")
         self.spin_dntp = QDoubleSpinBox()
         self.spin_dntp.setDecimals(2)
         self.spin_dntp.setValue(0.6)
@@ -700,7 +702,7 @@ class PrimerDesignView(QWidget):
 
         # 6. Target Region
         lbl_tgt = QLabel("Target Region:")
-        lbl_tgt.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_tgt, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_tgt, 5, 0)
         self.txt_target_region = QLineEdit()
         self.txt_target_region.setPlaceholderText("start,length e.g. 100,50")
@@ -708,7 +710,7 @@ class PrimerDesignView(QWidget):
 
         # 7. Excluded Regions
         lbl_excl = QLabel("Excluded Regions:")
-        lbl_excl.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_excl, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_excl, 6, 0)
         self.txt_excluded_regions = QLineEdit()
         self.txt_excluded_regions.setPlaceholderText("e.g. 50,20 200,30")
@@ -716,7 +718,7 @@ class PrimerDesignView(QWidget):
 
         # 8. Candidates to return
         lbl_ret = QLabel("Candidates to Return:")
-        lbl_ret.setStyleSheet(f"font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_ret, "font-size: 11px; color: {TEXT_PRIMARY};")
         grid.addWidget(lbl_ret, 7, 0)
         self.spin_num_return = QSpinBox()
         self.spin_num_return.setRange(1, 20)
@@ -730,20 +732,20 @@ class PrimerDesignView(QWidget):
         self.btn_design = QPushButton("🚀  Design Primers with Primer3")
         self.btn_design.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_design.setMinimumHeight(38)
-        self.btn_design.setStyleSheet(f"""
+        themed(self.btn_design, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-size: 13px;
                 font-weight: 700;
                 padding: 9px;
                 border-radius: 6px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
             QPushButton:disabled {{
-                background-color: #9CA3AF;
+                background-color: {TEXT_MUTED2};
             }}
         """)
         self.btn_design.clicked.connect(self._on_run_primer3_design)
@@ -760,7 +762,7 @@ class PrimerDesignView(QWidget):
         right_layout.setSpacing(8)
 
         lbl_results = QLabel("Candidate Primer Pairs (Sorted by Primer3 Penalty Score):")
-        lbl_results.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
+        themed(lbl_results, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
         right_layout.addWidget(lbl_results)
 
         self.table_candidates = QTableWidget()
@@ -774,27 +776,27 @@ class PrimerDesignView(QWidget):
         self.table_candidates.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table_candidates.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.table_candidates.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.table_candidates.setStyleSheet(f"""
+        themed(self.table_candidates, """
             QTableWidget {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                gridline-color: #EEF3F0;
+                gridline-color: {GRID_LINE};
                 font-size: 11px;
             }}
             QHeaderView::section {{
-                background-color: #E1F3EA;
-                color: {BRAND_FOREST};
+                background-color: {SELECTION_BG};
+                color: {TEXT_BRAND};
                 font-weight: 700;
                 font-size: 11px;
                 padding: 6px 4px;
                 border: none;
-                border-right: 1px solid #D7E6DD;
-                border-bottom: 1px solid #D7E6DD;
+                border-right: 1px solid {DIALOG_FIELD_BORDER};
+                border-bottom: 1px solid {DIALOG_FIELD_BORDER};
             }}
             QTableWidget::item:selected {{
-                background-color: #DCF4EA;
-                color: {BRAND_FOREST};
+                background-color: {MINT_SOFT};
+                color: {TEXT_BRAND};
             }}
         """)
 
@@ -893,7 +895,7 @@ class PrimerDesignView(QWidget):
 
         # Inputs Card
         in_card = QFrame()
-        in_card.setStyleSheet(f"""
+        themed(in_card, """
             QFrame {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -923,16 +925,16 @@ class PrimerDesignView(QWidget):
         in_layout.addWidget(self.txt_eval_probe, 2, 1)
 
         btn_eval = QPushButton("🔬  Compute Biophysical Thermodynamics")
-        btn_eval.setStyleSheet(f"""
+        themed(btn_eval, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 padding: 8px;
                 border-radius: 6px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_eval.clicked.connect(self._on_run_primer_evaluation)
@@ -944,9 +946,9 @@ class PrimerDesignView(QWidget):
         self.eval_output_card = QTextEdit()
         self.eval_output_card.setReadOnly(True)
         self.eval_output_card.setFont(QFont("Consolas", 10))
-        self.eval_output_card.setStyleSheet(f"""
+        themed(self.eval_output_card, """
             QTextEdit {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 8px;
                 padding: 12px;
@@ -967,7 +969,7 @@ class PrimerDesignView(QWidget):
 
         # Config Card
         cfg_card = QFrame()
-        cfg_card.setStyleSheet(f"""
+        themed(cfg_card, """
             QFrame {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1032,17 +1034,17 @@ class PrimerDesignView(QWidget):
 
         self.btn_run_pcr = QPushButton("🧪  Run In-Silico PCR Simulation")
         self.btn_run_pcr.setMinimumHeight(34)
-        self.btn_run_pcr.setStyleSheet(f"""
+        themed(self.btn_run_pcr, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 padding: 8px;
                 border-radius: 6px;
                 font-size: 12px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         self.btn_run_pcr.clicked.connect(self._on_run_insilico_pcr)
@@ -1052,7 +1054,7 @@ class PrimerDesignView(QWidget):
 
         # Products Table
         lbl_hits = QLabel("Predicted In-Silico PCR Amplicons:")
-        lbl_hits.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
+        themed(lbl_hits, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
         layout.addWidget(lbl_hits)
 
         self.table_pcr_hits = QTableWidget()
@@ -1064,23 +1066,23 @@ class PrimerDesignView(QWidget):
         self.table_pcr_hits.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table_pcr_hits.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.table_pcr_hits.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.table_pcr_hits.setStyleSheet(f"""
+        themed(self.table_pcr_hits, """
             QTableWidget {{
-                background-color: #FFFFFF;
+                background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                gridline-color: #EEF3F0;
+                gridline-color: {GRID_LINE};
                 font-size: 11px;
             }}
             QHeaderView::section {{
-                background-color: #E1F3EA;
-                color: {BRAND_FOREST};
+                background-color: {SELECTION_BG};
+                color: {TEXT_BRAND};
                 font-weight: 700;
                 font-size: 11px;
                 padding: 6px 4px;
                 border: none;
-                border-right: 1px solid #D7E6DD;
-                border-bottom: 1px solid #D7E6DD;
+                border-right: 1px solid {DIALOG_FIELD_BORDER};
+                border-bottom: 1px solid {DIALOG_FIELD_BORDER};
             }}
         """)
         hdr_pcr = self.table_pcr_hits.horizontalHeader()
@@ -1097,7 +1099,7 @@ class PrimerDesignView(QWidget):
 
         # Amplicon Sequence Viewer
         lbl_amp = QLabel("Amplicon Sequence Inspector (5'→3'):")
-        lbl_amp.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 11px;")
+        themed(lbl_amp, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 11px;")
         layout.addWidget(lbl_amp)
 
         self.txt_amplicon_view = QTextEdit()
@@ -1119,7 +1121,7 @@ class PrimerDesignView(QWidget):
 
         # Cohort Folder Setup
         setup_card = QFrame()
-        setup_card.setStyleSheet(f"""
+        themed(setup_card, """
             QFrame {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1150,16 +1152,16 @@ class PrimerDesignView(QWidget):
 
         # Run button & progress
         self.btn_run_cohort = QPushButton("👥  Run Multi-Genome Cohort Screening")
-        self.btn_run_cohort.setStyleSheet(f"""
+        themed(self.btn_run_cohort, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 padding: 9px;
                 border-radius: 6px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         self.btn_run_cohort.clicked.connect(self._on_run_cohort_screening)
@@ -1173,7 +1175,7 @@ class PrimerDesignView(QWidget):
 
         # Cohort Summary Table
         lbl_sum = QLabel("Cohort Screening Analytical Metrics:")
-        lbl_sum.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
+        themed(lbl_sum, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
         layout.addWidget(lbl_sum)
 
         self.table_cohort_summary = QTableWidget()
@@ -1197,7 +1199,7 @@ class PrimerDesignView(QWidget):
         layout.setSpacing(10)
 
         p_card = QFrame()
-        p_card.setStyleSheet(f"""
+        themed(p_card, """
             QFrame {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1226,16 +1228,16 @@ class PrimerDesignView(QWidget):
         grid.addWidget(self.txt_probe_target, 2, 1)
 
         btn_eval_probe = QPushButton("🧬  Evaluate Probe Hybridization")
-        btn_eval_probe.setStyleSheet(f"""
+        themed(btn_eval_probe, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
-                color: #FFFFFF;
+                color: {TEXT_ON_DARK};
                 font-weight: 700;
                 padding: 8px;
                 border-radius: 6px;
             }}
             QPushButton:hover {{
-                background-color: #005644;
+                background-color: {PRIMARY_HOVER};
             }}
         """)
         btn_eval_probe.clicked.connect(self._on_evaluate_probe)
@@ -1284,7 +1286,7 @@ class PrimerDesignView(QWidget):
 
         # Report Preview
         lbl_prev = QLabel("Report Preview:")
-        lbl_prev.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
+        themed(lbl_prev, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 12px;")
         layout.addWidget(lbl_prev)
 
         self.txt_report_preview = QTextEdit()
@@ -1304,11 +1306,11 @@ class PrimerDesignView(QWidget):
         layout.setSpacing(10)
 
         lbl_desc = QLabel("Computational Engines & External Dependency Health Status:")
-        lbl_desc.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px;")
+        themed(lbl_desc, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px;")
         layout.addWidget(lbl_desc)
 
         diag_card = QFrame()
-        diag_card.setStyleSheet(f"""
+        themed(diag_card, """
             QFrame {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1347,7 +1349,7 @@ class PrimerDesignView(QWidget):
 
         # Diagnostic Log
         lbl_log = QLabel("Engine Diagnostic Log:")
-        lbl_log.setStyleSheet(f"font-weight: 700; color: {TEXT_PRIMARY}; font-size: 11px;")
+        themed(lbl_log, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 11px;")
         layout.addWidget(lbl_log)
 
         self.txt_diag_log = QTextEdit()
@@ -1384,7 +1386,7 @@ class PrimerDesignView(QWidget):
         """)
         d_layout = QVBoxLayout(disclaimer)
         lbl_d_title = QLabel("⚠️ Scientific Disclaimer: Computational Prediction vs. Empirical Validation")
-        lbl_d_title.setStyleSheet("font-weight: 800; color: #92400E; font-size: 12px;")
+        themed(lbl_d_title, "font-weight: 800; color: {WARN_TEXT_DEEP}; font-size: 12px;")
         lbl_d_body = QLabel(
             "Computational primer design and in-silico PCR predictions evaluate theoretical thermodynamic stability "
             "and sequence complementarity under idealized salt and temperature conditions. Actual PCR amplification "
@@ -1392,14 +1394,14 @@ class PrimerDesignView(QWidget):
             "and experimental conditions, and must be empirically validated on the bench."
         )
         lbl_d_body.setWordWrap(True)
-        lbl_d_body.setStyleSheet("color: #78350F; font-size: 11px;")
+        themed(lbl_d_body, "color: {WARN_BG_DEEP}; font-size: 11px;")
         d_layout.addWidget(lbl_d_title)
         d_layout.addWidget(lbl_d_body)
         c_layout.addWidget(disclaimer)
 
         # DeepMind Science Principles
         principles_card = QFrame()
-        principles_card.setStyleSheet(f"""
+        themed(principles_card, """
             QFrame {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1411,7 +1413,7 @@ class PrimerDesignView(QWidget):
         p_layout.setSpacing(8)
 
         lbl_p_title = QLabel("🔬 Grounded DeepMind Science Guidance & Quality Checks")
-        lbl_p_title.setStyleSheet(f"font-weight: 800; color: {BRAND_FOREST}; font-size: 13px;")
+        themed(lbl_p_title, "font-weight: 800; color: {TEXT_BRAND}; font-size: 13px;")
         p_layout.addWidget(lbl_p_title)
 
         guidance_text = (
@@ -1432,14 +1434,14 @@ class PrimerDesignView(QWidget):
         lbl_p_body = QLabel(guidance_text)
         lbl_p_body.setTextFormat(Qt.TextFormat.RichText)
         lbl_p_body.setWordWrap(True)
-        lbl_p_body.setStyleSheet(f"color: {TEXT_PRIMARY}; font-size: 11px; line-height: 1.4;")
+        themed(lbl_p_body, "color: {TEXT_PRIMARY}; font-size: 11px; line-height: 1.4;")
         p_layout.addWidget(lbl_p_body)
 
         c_layout.addWidget(principles_card)
 
         # Citations
         citations_card = QFrame()
-        citations_card.setStyleSheet(f"""
+        themed(citations_card, """
             QFrame {{
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
@@ -1449,7 +1451,7 @@ class PrimerDesignView(QWidget):
         """)
         cits_layout = QVBoxLayout(citations_card)
         lbl_c_title = QLabel("📚 Authoritative Literature References & Citations")
-        lbl_c_title.setStyleSheet(f"font-weight: 800; color: {BRAND_FOREST}; font-size: 13px;")
+        themed(lbl_c_title, "font-weight: 800; color: {TEXT_BRAND}; font-size: 13px;")
         cits_layout.addWidget(lbl_c_title)
 
         for cit in ScienceMethodologyAssistant.get_citations():
@@ -1689,7 +1691,7 @@ class PrimerDesignView(QWidget):
             self.txt_pcr_pair_name.setText(f"Pair_{c.pair_rank}")
             self.txt_pcr_fwd.setText(c.forward.sequence)
             self.txt_pcr_rev.setText(c.reverse.sequence)
-            self.tabs.setCurrentWidget(self.tab_insilico)
+            select_tab(self.tabs, self.tab_insilico)
 
     def _on_send_selected_to_eval(self):
         row = self.table_candidates.currentRow()
@@ -1697,7 +1699,7 @@ class PrimerDesignView(QWidget):
             c = self.current_candidates[row]
             self.txt_eval_fwd.setText(c.forward.sequence)
             self.txt_eval_rev.setText(c.reverse.sequence)
-            self.tabs.setCurrentWidget(self.tab_eval)
+            select_tab(self.tabs, self.tab_eval)
             self._on_run_primer_evaluation()
 
     def _on_save_selected_to_library(self):
