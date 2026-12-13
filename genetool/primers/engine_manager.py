@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from genetool.primers.models import EngineDependencyInfo
+from genetool.storage.settings import get_engine_custom_paths, set_engine_custom_path
 
 logger = logging.getLogger(__name__)
 
@@ -25,14 +26,28 @@ class EngineManager:
     """Manages availability detection, diagnostics, and testing of bioinformatics engines."""
 
     _custom_paths: Dict[str, str] = {}
+    _paths_loaded: bool = False
+
+    @classmethod
+    def _ensure_paths_loaded(cls) -> None:
+        if not cls._paths_loaded:
+            cls._custom_paths.update(get_engine_custom_paths())
+            cls._paths_loaded = True
 
     @classmethod
     def set_custom_path(cls, engine_id: str, path: str) -> None:
-        """Configures a user-specified path to an external executable."""
-        cls._custom_paths[engine_id] = path.strip()
+        """Configures and persists a user-specified path to an external executable."""
+        cls._ensure_paths_loaded()
+        cleaned = path.strip()
+        if cleaned:
+            cls._custom_paths[engine_id] = cleaned
+        else:
+            cls._custom_paths.pop(engine_id, None)
+        set_engine_custom_path(engine_id, cleaned)
 
     @classmethod
     def get_custom_path(cls, engine_id: str) -> Optional[str]:
+        cls._ensure_paths_loaded()
         return cls._custom_paths.get(engine_id)
 
     @classmethod
@@ -55,7 +70,7 @@ class EngineManager:
             from genetool.primers import ensure_primer3_bindings
             primer3 = ensure_primer3_bindings()
             if primer3 and hasattr(primer3, "design_primers"):
-                v = getattr(primer3, "__version__", "unknown")
+                v = str(getattr(primer3, "__version__", "unknown")).lstrip("vV")
                 return EngineDependencyInfo(
                     name="Primer3 (primer3-py)",
                     engine_type="primer3",
@@ -70,8 +85,8 @@ class EngineManager:
                     ),
                     can_test=True,
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("primer3-py bindings unavailable, falling back to CLI check: %s", e)
 
         # Check external binary
         custom = cls.get_custom_path("primer3")

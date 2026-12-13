@@ -8,16 +8,13 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 from genetool.gui.main_window import MainWindow
+from genetool.storage.logging_config import setup_logging
 
 logger = logging.getLogger(__name__)
 
 
 def main() -> int:
-    # Ensure high DPI attributes
-    if hasattr(Qt.ApplicationAttribute, "AA_EnableHighDpiScaling"):
-        QApplication.setAttribute(Qt.ApplicationAttribute.AA_EnableHighDpiScaling, True)
-    if hasattr(Qt.ApplicationAttribute, "AA_UseHighDpiPixmaps"):
-        QApplication.setAttribute(Qt.ApplicationAttribute.AA_UseHighDpiPixmaps, True)
+    setup_logging()
 
     app = QApplication(sys.argv)
     app.setApplicationName("GeneTool Workstation")

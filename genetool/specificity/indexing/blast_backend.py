@@ -170,8 +170,9 @@ class BlastSearchBackend(BaseSearchBackend):
         if uncompressed_ref and uncompressed_ref.exists():
             try:
                 uncompressed_ref.unlink()
-            except Exception:
-                pass
+            except Exception as e:
+                # Harmless temp file cleanup failure on Windows file lock
+                logger.debug("Failed to remove temporary uncompressed reference %s: %s", uncompressed_ref, e)
 
         if proc.returncode != 0:
             raise RuntimeError(f"makeblastdb failed ({proc.returncode}): {proc.stderr}\n{proc.stdout}")
@@ -353,8 +354,9 @@ class BlastSearchBackend(BaseSearchBackend):
             if query_path.exists():
                 try:
                     query_path.unlink()
-                except Exception:
-                    pass
+                except Exception as e:
+                    # Harmless temp file cleanup failure
+                    logger.debug("Failed to remove temporary BLAST query %s: %s", query_path, e)
 
         if progress_callback:
             progress_callback(100.0, f"Discovered {len(hits)} candidate primer binding sites.")

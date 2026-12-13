@@ -189,8 +189,9 @@ class PanelImporter:
                 sniffer = csv.Sniffer()
                 dialect = sniffer.sniff(sample)
                 delimiter = dialect.delimiter
-            except Exception:
-                pass
+            except Exception as e:
+                # Harmless fallback to extension-derived delimiter when Sniffer cannot infer dialect
+                logger.debug("CSV Sniffer fallback to default delimiter for %s: %s", path.name, e)
 
             reader = csv.DictReader(f, delimiter=delimiter)
             if not reader.fieldnames:

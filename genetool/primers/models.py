@@ -387,6 +387,8 @@ class InSilicoPcrParameters:
     custom_ipcress_path: Optional[str] = None
     evaluate_probe: bool = False
     probe_min_identity: float = 90.0
+    max_binding_sites_per_primer: int = 10000
+    max_products: int = 10000
 
     # Aliases
     min_amplicon_size: Optional[int] = None

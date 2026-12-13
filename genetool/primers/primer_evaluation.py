@@ -216,8 +216,8 @@ class PrimerEvaluator:
                 pair_warnings.append(
                     f"Strong primer-primer cross dimer predicted (Tm = {heterodimer_tm:.1f}°C; risk of primer-dimer artifacts)."
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Heterodimer calculation failed: %s", e)
 
         # Probe compatibility evaluation
         if p_eval:

@@ -159,8 +159,8 @@ class UcscCacheManager:
             if row:
                 try:
                     return json.loads(row["data_json"])
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.warning("Corrupt UCSC track cache JSON for %s/%s: %s", genome, track, e)
         return None
 
     def put_track(self, genome: str, track: str, chrom: str, start: int, end: int, data: Any) -> None:
@@ -186,8 +186,8 @@ class UcscCacheManager:
             if row:
                 try:
                     return json.loads(row["data_json"])
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.warning("Corrupt UCSC metadata cache JSON for %s: %s", key, e)
         return None
 
     def put_metadata(self, endpoint: str, params_str: str, data: Dict[str, Any]) -> None:

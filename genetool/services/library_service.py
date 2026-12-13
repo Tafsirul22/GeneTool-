@@ -48,8 +48,9 @@ class LibraryService:
         for cb in self._listeners:
             try:
                 cb()
-            except Exception:
-                pass
+            except Exception as e:
+                # Listener UI may have been closed/destroyed
+                logger.warning("LibraryService listener callback failed: %s", e)
 
     def add_record(self, record: SequenceRecord, raw_bytes: Optional[bytes] = None) -> None:
         self.manager.add_record(record, raw_bytes)

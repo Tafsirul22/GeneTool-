@@ -3,6 +3,7 @@ Styled with the botanical scientific design system (Deep Forest Green, Deep Teal
 """
 
 from __future__ import annotations
+import logging
 from pathlib import Path
 from typing import List, Optional
 from PySide6.QtCore import Qt, Signal
@@ -746,8 +747,9 @@ class FetcherView(QWidget):
                 rec = LibraryService().get_record(c)
                 if rec and rec.sequence:
                     return rec
-            except Exception:
-                pass
+            except Exception as e:
+                # Harmless fallback when record is not yet in central library
+                logging.getLogger(__name__).debug("LibraryService lookup failed for %s: %s", c, e)
         return None
 
     def _on_add_selected_to_library(self) -> None:
@@ -798,8 +800,9 @@ class FetcherView(QWidget):
             existing = None
             try:
                 existing = svc.get_record(check_key)
-            except Exception:
-                pass
+            except Exception as e:
+                # Record may not exist yet in Local Library before insertion
+                logging.getLogger(__name__).debug("LibraryService existence check failed for %s: %s", check_key, e)
 
             if existing:
                 already_count += 1

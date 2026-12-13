@@ -37,6 +37,12 @@ from genetool.services.task_manager import AppTaskManager, TaskProgress
 from genetool.storage.library import LibraryManager
 from genetool.storage.paths import get_default_projects_dir
 from genetool.storage.project import Project
+from genetool.storage.settings import (
+    get_setting,
+    load_window_geometry,
+    save_window_geometry,
+    set_setting,
+)
 
 
 class MainWindow(QMainWindow):
@@ -63,7 +69,12 @@ class MainWindow(QMainWindow):
         self.fetch_pipeline = FetchPipeline(self.project, self.library)
 
         self._init_ui()
-        self._apply_theme("light")
+        saved_theme = str(get_setting("ui/theme", "light"))
+        self._apply_theme(saved_theme, persist=False)
+        saved_geom = load_window_geometry()
+        if saved_geom is not None:
+            self.restoreGeometry(saved_geom)
+        self._on_settings_changed()
 
     def _init_ui(self) -> None:
         central_widget = QWidget()
@@ -462,11 +473,18 @@ class MainWindow(QMainWindow):
         self.lbl_alert_text.setText(f"<b>Warning:</b> {message}")
         self.alert_frame.show()
 
-    def _apply_theme(self, theme_name: str) -> None:
+    def closeEvent(self, event) -> None:
+        save_window_geometry(self.saveGeometry())
+        super().closeEvent(event)
+
+    def _apply_theme(self, theme_name: str, persist: bool = True) -> None:
         app = QApplication.instance()
         if not app:
             return
-        if theme_name.lower() == "dark":
+        normalized = "dark" if theme_name.lower() == "dark" else "light"
+        if persist:
+            set_setting("ui/theme", normalized)
+        if normalized == "dark":
             from genetool.gui.theme import create_dark_palette
             app.setPalette(create_dark_palette())
             app.setStyleSheet(DARK_STYLE)

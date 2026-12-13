@@ -1621,8 +1621,9 @@ class ToolsView(QWidget):
                         QMessageBox.StandardButton.Yes
                     )
                     return (btn == QMessageBox.StandardButton.Yes)
-        except Exception:
-            pass
+        except Exception as e:
+            # Non-fatal duplicate check; allow save if library index check fails
+            logging.getLogger(__name__).warning("Duplicate accession check failed for %s: %s", accession_version, e)
         return True
 
     def _on_save_mrna_to_library(self) -> None:

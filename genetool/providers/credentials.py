@@ -40,8 +40,9 @@ def set_ncbi_api_key(api_key: Optional[str]) -> bool:
         else:
             try:
                 keyring.delete_password(SERVICE_NAME, USERNAME)
-            except Exception:
-                pass
+            except Exception as e:
+                # Harmless if no stored password existed to delete
+                logger.debug("Keyring delete_password skipped: %s", e)
         return True
     except Exception as e:
         logger.debug(f"Keyring store error: {e}")

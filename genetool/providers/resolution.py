@@ -182,8 +182,8 @@ class ResolutionPolicy:
             links = self.ncbi.esearch("protein", f"{mrna_acc}[Nucleotide Accession]")
             if len(links) == 1:
                 return self.ncbi.fetch_record(links[0], TargetChoice.PROTEIN)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("NCBI elink protein lookup failed for %s: %s", mrna_acc, e)
 
         return FetchResult(
             success=False,

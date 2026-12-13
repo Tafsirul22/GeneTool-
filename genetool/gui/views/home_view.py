@@ -1,6 +1,7 @@
 """Home screen dashboard with compact grouped module list and botanical scientific styling."""
 
 from __future__ import annotations
+import logging
 from pathlib import Path
 from typing import Callable, Optional
 from PySide6.QtCore import Qt, Signal, QEvent
@@ -155,8 +156,8 @@ class HomeScreen(QWidget):
         self._init_ui()
         try:
             LibraryService().add_listener(self._refresh_stats)
-        except Exception:
-            pass
+        except Exception as e:
+            logging.getLogger(__name__).warning("Failed to attach LibraryService listener: %s", e)
 
     def _init_ui(self) -> None:
         outer_layout = QVBoxLayout(self)
@@ -663,14 +664,16 @@ class HomeScreen(QWidget):
         try:
             cnt = LibraryService().count_records()
             self.lbl_stat_seqs.setText(f"📚 {cnt} Stored Sequence{'s' if cnt != 1 else ''}")
-        except Exception:
-            pass
+        except Exception as e:
+            # Harmless during early startup before library initialization
+            logging.getLogger(__name__).debug("Failed to refresh library count: %s", e)
 
         try:
             running = len(AppTaskManager().get_running())
             self.lbl_stat_tasks.setText(f"⚡ {running} Active Task{'s' if running != 1 else ''}")
-        except Exception:
-            pass
+        except Exception as e:
+            # Harmless during early startup before task manager initialization
+            logging.getLogger(__name__).debug("Failed to refresh task count: %s", e)
 
     def _handle_quick_search(self) -> None:
         query = self.txt_search.text().strip().lower()

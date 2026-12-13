@@ -9,6 +9,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
     QFormLayout,
     QFrame,
     QGroupBox,
@@ -16,6 +17,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
@@ -33,7 +35,9 @@ from genetool.gui.theme import (
     TEXT_SECONDARY,
 )
 from genetool.providers.credentials import get_ncbi_api_key, set_ncbi_api_key
+from genetool.storage.logging_config import get_log_file_path
 from genetool.storage.paths import get_appdata_dir, get_default_projects_dir, get_global_library_dir
+from genetool.storage.settings import get_setting, set_setting
 
 
 class SettingsView(QWidget):
@@ -128,7 +132,10 @@ class SettingsView(QWidget):
         self._update_rate_limit_label()
         form_ncbi.addRow("Active Rate Limit:", self.lbl_rate_limit)
 
-        self.txt_email = QLineEdit("genetool@desktop.local")
+        self.txt_email = QLineEdit(str(get_setting("ncbi/contact_email", "genetool@desktop.local")))
+        self.txt_email.editingFinished.connect(
+            lambda: set_setting("ncbi/contact_email", self.txt_email.text().strip() or "genetool@desktop.local")
+        )
         form_ncbi.addRow("Contact Email (sent to NCBI):", self.txt_email)
         layout.addWidget(grp_ncbi)
 
@@ -137,13 +144,21 @@ class SettingsView(QWidget):
         form_net = QFormLayout(grp_net)
 
         self.chk_offline = QCheckBox("Enable Strict Offline Mode (Disables all remote network calls)")
+        self.chk_offline.blockSignals(True)
+        self.chk_offline.setChecked(bool(get_setting("network/offline_mode", False, bool)))
+        self.chk_offline.blockSignals(False)
         self.chk_offline.toggled.connect(self._on_offline_toggled)
         form_net.addRow("", self.chk_offline)
 
         self.spin_threshold = QSpinBox()
         self.spin_threshold.setRange(1, 1000)
-        self.spin_threshold.setValue(50)
+        self.spin_threshold.blockSignals(True)
+        self.spin_threshold.setValue(int(get_setting("network/large_record_threshold_mb", 50, int)))
+        self.spin_threshold.blockSignals(False)
         self.spin_threshold.setSuffix(" MB")
+        self.spin_threshold.valueChanged.connect(
+            lambda val: set_setting("network/large_record_threshold_mb", int(val))
+        )
         form_net.addRow("Large Record Guard Threshold:", self.spin_threshold)
         layout.addWidget(grp_net)
 
@@ -153,16 +168,27 @@ class SettingsView(QWidget):
 
         self.combo_theme = QComboBox()
         self.combo_theme.addItems(["Botanical Light (Scientific Workstation)", "Botanical Dark (Deep Slate)"])
+        saved_theme = str(get_setting("ui/theme", "light")).lower()
+        self.combo_theme.blockSignals(True)
+        self.combo_theme.setCurrentIndex(1 if saved_theme == "dark" else 0)
+        self.combo_theme.blockSignals(False)
         self.combo_theme.currentIndexChanged.connect(self._on_theme_selection_changed)
         form_pref.addRow("Theme:", self.combo_theme)
 
         self.combo_rna_pref = QComboBox()
         self.combo_rna_pref.addItems(["T (DNA Thymine format)", "U (RNA Uracil format)"])
+        saved_rna_idx = int(get_setting("ui/rna_display_index", 0, int))
+        self.combo_rna_pref.blockSignals(True)
+        self.combo_rna_pref.setCurrentIndex(1 if saved_rna_idx == 1 else 0)
+        self.combo_rna_pref.blockSignals(False)
+        self.combo_rna_pref.currentIndexChanged.connect(
+            lambda idx: set_setting("ui/rna_display_index", int(idx))
+        )
         form_pref.addRow("Transcript Display Preference:", self.combo_rna_pref)
         layout.addWidget(grp_pref)
 
-        # 4. Storage Locations Information
-        grp_paths = QGroupBox("Workstation Directories (Windows 11)")
+        # 4. Storage Locations & Application Logs
+        grp_paths = QGroupBox("Workstation Directories & Diagnostics (Windows 11)")
         form_paths = QFormLayout(grp_paths)
 
         lbl_appdata = QLabel(str(get_appdata_dir()))
@@ -176,6 +202,17 @@ class SettingsView(QWidget):
         lbl_proj = QLabel(str(get_default_projects_dir()))
         lbl_proj.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         form_paths.addRow("Default Projects Directory:", lbl_proj)
+
+        log_row = QHBoxLayout()
+        lbl_log = QLabel(str(get_log_file_path()))
+        lbl_log.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        log_row.addWidget(lbl_log, stretch=1)
+
+        self.btn_show_log = QPushButton("Show log")
+        self.btn_show_log.setObjectName("secondaryBtn")
+        self.btn_show_log.clicked.connect(self._on_show_log)
+        log_row.addWidget(self.btn_show_log)
+        form_paths.addRow("Application Log:", log_row)
         layout.addWidget(grp_paths)
 
         # 5. About & Developer Credits
@@ -243,9 +280,37 @@ class SettingsView(QWidget):
         self.settings_changed.emit()
 
     def _on_offline_toggled(self, checked: bool) -> None:
+        set_setting("network/offline_mode", bool(checked))
         self.settings_changed.emit()
 
     def _on_theme_selection_changed(self, idx: int) -> None:
+        theme_name = "dark" if idx == 1 else "light"
+        set_setting("ui/theme", theme_name)
         if self.on_theme_changed:
-            theme_name = "dark" if idx == 1 else "light"
             self.on_theme_changed(theme_name)
+
+    def _on_show_log(self) -> None:
+        log_path = get_log_file_path()
+        dlg = QDialog(self)
+        dlg.setWindowTitle("GeneTool Application Log")
+        dlg.resize(780, 480)
+        vbox = QVBoxLayout(dlg)
+        lbl = QLabel(f"Log file: {log_path}")
+        lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        vbox.addWidget(lbl)
+
+        txt = QPlainTextEdit()
+        txt.setReadOnly(True)
+        if log_path.exists():
+            content = log_path.read_text(encoding="utf-8", errors="replace")
+            # Show last 400 lines
+            lines = content.splitlines()[-400:]
+            txt.setPlainText("\n".join(lines))
+        else:
+            txt.setPlainText("No log entries recorded yet.")
+        vbox.addWidget(txt)
+
+        btn_close = QPushButton("Close")
+        btn_close.clicked.connect(dlg.accept)
+        vbox.addWidget(btn_close, alignment=Qt.AlignmentFlag.AlignRight)
+        dlg.exec()

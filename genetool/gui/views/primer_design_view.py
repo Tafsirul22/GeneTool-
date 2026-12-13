@@ -1477,8 +1477,8 @@ class PrimerDesignView(QWidget):
 
         # Primer3
         if diag.primer3_available:
-            self.lbl_pill_primer3.setText(f"Primer3: Ready (v{diag.primer3_version})")
-            self.lbl_diag_primer3.setText(f"✅ Ready (v{diag.primer3_version})")
+            self.lbl_pill_primer3.setText(f"Primer3: Ready ({diag.primer3_version})")
+            self.lbl_diag_primer3.setText(f"✅ Ready ({diag.primer3_version})")
         else:
             self.lbl_pill_primer3.setText("Primer3: Missing")
             self.lbl_diag_primer3.setText("❌ Not Available")
@@ -1588,8 +1588,12 @@ class PrimerDesignView(QWidget):
                 parts = [int(p.strip()) for p in target_str.split(",")]
                 if len(parts) == 2:
                     params.target_regions = [(parts[0], parts[1])]
-            except Exception:
-                pass
+                else:
+                    raise ValueError("Expected 'start,length'")
+            except Exception as e:
+                logging.getLogger(__name__).warning("Invalid target region '%s': %s", target_str, e)
+                QMessageBox.warning(self, "Invalid Target Region", f"Could not parse Target Region '{target_str}'. Use 'start,length'.")
+                return
 
         excl_str = self.txt_excluded_regions.text().strip()
         if excl_str:
@@ -1599,10 +1603,14 @@ class PrimerDesignView(QWidget):
                     parts = [int(p.strip()) for p in chunk.split(",")]
                     if len(parts) == 2:
                         excl_list.append((parts[0], parts[1]))
+                    else:
+                        raise ValueError("Expected 'start,length'")
                 if excl_list:
                     params.excluded_regions = excl_list
-            except Exception:
-                pass
+            except Exception as e:
+                logging.getLogger(__name__).warning("Invalid excluded regions '%s': %s", excl_str, e)
+                QMessageBox.warning(self, "Invalid Excluded Regions", f"Could not parse Excluded Regions '{excl_str}'. Use 'start,length'.")
+                return
 
         self.btn_design.setEnabled(False)
         self.btn_design.setText("Designing Primers...")
@@ -1855,6 +1863,14 @@ class PrimerDesignView(QWidget):
         self.current_pcr_products = products
         self.table_pcr_hits.setRowCount(0)
 
+        pcr_warnings = getattr(products, "warnings", []) or getattr(self.pcr_runner, "last_warnings", [])
+        if pcr_warnings:
+            QMessageBox.warning(
+                self,
+                "In-Silico PCR Warnings",
+                "\n".join(pcr_warnings),
+            )
+
         if not products:
             QMessageBox.information(
                 self, "In-Silico PCR Results",
@@ -2070,8 +2086,8 @@ class PrimerDesignView(QWidget):
             try:
                 with open(path, "r", encoding="utf-8") as f:
                     self.txt_report_preview.setText(f.read())
-            except Exception:
-                pass
+            except Exception as e:
+                logging.getLogger(__name__).warning("Failed to load report preview from %s: %s", path, e)
             QMessageBox.information(self, "Exported", f"Report saved to {path}")
 
     # -------------------------------------------------------------------------

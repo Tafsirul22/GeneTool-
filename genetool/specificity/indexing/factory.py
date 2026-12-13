@@ -6,13 +6,19 @@ from typing import Dict, List, Optional, Tuple
 
 from genetool.specificity.indexing.base import BaseSearchBackend
 from genetool.specificity.indexing.blast_backend import BlastSearchBackend
-from genetool.specificity.indexing.kmer_backend import KmerSearchBackend
+from genetool.specificity.indexing.kmer_backend import (
+    KmerSearchBackend,
+    MAX_KMER_REFERENCE_BP,
+)
+from genetool.specificity.models import ReferenceGenomeMetadata
 
 logger = logging.getLogger(__name__)
 
 
 class SearchBackendFactory:
     """Manages available sequence search engines and selects optimal backend."""
+
+    LARGE_REFERENCE_BP_THRESHOLD = MAX_KMER_REFERENCE_BP
 
     @staticmethod
     def get_available_backends() -> List[Dict[str, str]]:
@@ -47,23 +53,48 @@ class SearchBackendFactory:
 
         return backends_info
 
-    @staticmethod
-    def create_backend(backend_type: str = "auto") -> BaseSearchBackend:
-        """Instantiates selected backend. 'auto' selects BLAST+ if available, else Kmer."""
+    @classmethod
+    def create_backend(
+        cls,
+        backend_type: str = "auto",
+        reference_meta: Optional[ReferenceGenomeMetadata] = None,
+    ) -> BaseSearchBackend:
+        """Instantiates selected backend.
+
+        'auto' selects BLAST+ whenever available (and always requires it for
+        references exceeding LARGE_REFERENCE_BP_THRESHOLD). Never silently
+        degrades when an explicit backend is unavailable or the reference is
+        too large for the native K-mer backend.
+        """
+        is_large = bool(
+            reference_meta is not None
+            and (getattr(reference_meta, "total_bp", 0) or 0) > cls.LARGE_REFERENCE_BP_THRESHOLD
+        )
+
         if backend_type == "blastn":
             blast = BlastSearchBackend()
             avail, msg = blast.is_available()
             if not avail:
-                logger.warning(f"BLAST+ requested but not available ({msg}). Falling back to Native K-mer.")
-                return KmerSearchBackend()
+                raise RuntimeError(f"NCBI BLAST+ backend requested but unavailable: {msg}")
             return blast
 
         if backend_type == "kmer":
-            return KmerSearchBackend()
+            kmer = KmerSearchBackend()
+            if reference_meta is not None:
+                KmerSearchBackend.estimate_and_check_capacity(reference_meta)
+            return kmer
 
-        # "auto" mode: prefer BLAST+ if available, else Native K-mer
+        # "auto" mode: prefer BLAST+ if available
         blast = BlastSearchBackend()
-        avail, _ = blast.is_available()
+        avail, msg = blast.is_available()
         if avail:
             return blast
+
+        if is_large:
+            raise RuntimeError(
+                f"Reference '{reference_meta.name}' ({reference_meta.total_bp:,} bp) is too large "
+                f"for the Native K-mer backend, and NCBI BLAST+ is not available ({msg}). "
+                "Please install NCBI BLAST+ to screen large genomes."
+            )
+
         return KmerSearchBackend()

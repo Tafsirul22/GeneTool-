@@ -187,8 +187,8 @@ class FetchPipeline:
                     if svc._manager is None:
                         svc.initialize(self.library)
                     svc.add_record(rec)
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.warning("Failed to sync fetched record %s to LibraryService: %s", rec.accession_version, e)
 
                 item.status = JobStatus.COMPLETED
                 item.source = "remote"

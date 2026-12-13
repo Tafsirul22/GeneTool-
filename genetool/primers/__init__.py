@@ -43,8 +43,10 @@ def ensure_primer3_bindings():
                 for attr in dir(p3_bindings):
                     if not attr.startswith("_"):
                         setattr(primer3, attr, getattr(p3_bindings, attr))
-            except Exception:
-                pass
+            except Exception as e:
+                # Harmless if primer3.bindings is absent in CLI-only environment
+                import logging
+                logging.getLogger(__name__).debug("Failed to bridge primer3.bindings: %s", e)
         return primer3
     except Exception:
         return None
