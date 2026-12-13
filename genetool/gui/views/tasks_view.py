@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -88,7 +89,7 @@ def create_status_badge(state: TaskState) -> QWidget:
         color: {fg};
         border: 1px solid {border};
         border-radius: 10px;
-        padding: 3px 8px;
+        padding: 4px 8px;
         font-size: 11px;
         font-weight: 700;
     """)
@@ -119,13 +120,13 @@ class TasksView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(12)
 
-        icon_box = QLabel("⏱")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("bolt", role="brand").pixmap(16, 16))
         themed(icon_box, """
             background-color: {SURFACE_SAGE};
             color: {BRAND_TEAL};
-            font-size: 20px;
-            font-weight: bold;
-            padding: 6px;
+            font-size: {TEXT_LG};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 8px;
             min-width: 24px;
             max-width: 24px;
@@ -139,10 +140,10 @@ class TasksView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Task Manager")
-        themed(lbl_head, "font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Monitor running and completed tasks, background jobs, and execution history")
-        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 12px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: {TEXT_SM};")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -217,7 +218,7 @@ class TasksView(QWidget):
         bot_layout.setSpacing(6)
 
         lbl_log_title = QLabel("Execution Log Console")
-        themed(lbl_log_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY}; border: none; background: transparent;")
+        themed(lbl_log_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; border: none; background: transparent;")
         bot_layout.addWidget(lbl_log_title)
 
         self.txt_console = QPlainTextEdit()
@@ -229,8 +230,8 @@ class TasksView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Cascadia Mono', 'Consolas', monospace;
-                font-size: 11px;
-                padding: 8px;
+                font-size: {TEXT_XS};
+                padding: {SPACE_2};
             }}
         """)
         bot_layout.addWidget(self.txt_console)
@@ -244,13 +245,13 @@ class TasksView(QWidget):
         act_bar = QHBoxLayout()
         act_bar.setSpacing(10)
 
-        btn_refresh = QPushButton("🔄 Refresh Tasks")
+        btn_refresh = icon_button("Refresh Tasks", "refresh")
         btn_refresh.setObjectName("secondaryBtn")
         btn_refresh.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_refresh.clicked.connect(self.refresh_tasks)
         act_bar.addWidget(btn_refresh)
 
-        btn_cancel = QPushButton("⏹ Cancel Selected Task")
+        btn_cancel = icon_button("Cancel Selected Task", "stop")
         btn_cancel.setObjectName("dangerBtn")
         btn_cancel.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_cancel.clicked.connect(self._on_cancel_task)
@@ -299,8 +300,8 @@ class TasksView(QWidget):
                     text-align: center;
                     background-color: {SURFACE_SAGE};
                     color: {TEXT_BRAND};
-                    font-size: 11px;
-                    font-weight: 700;
+                    font-size: {TEXT_XS};
+                    font-weight: {WEIGHT_STRONG};
                 }}
                 QProgressBar::chunk {{
                     background-color: {BRAND_EMERALD};

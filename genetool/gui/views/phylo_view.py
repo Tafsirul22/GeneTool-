@@ -45,6 +45,7 @@ from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.workers import AlignmentWorker
 from genetool.services.library_service import LibraryService
 from genetool.services.task_manager import AppTaskManager, TaskProgress, TaskState
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -90,13 +91,13 @@ class PhyloView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(14)
 
-        icon_box = QLabel("🌳")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("tree", role="brand").pixmap(16, 16))
         themed(icon_box, """
             background-color: {BG_PHYLOGENY};
             color: {ACCENT_PHYLOGENY};
-            font-size: 22px;
-            font-weight: bold;
-            padding: 8px;
+            font-size: {TEXT_XL};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 10px;
             min-width: 26px;
             max-width: 26px;
@@ -110,23 +111,23 @@ class PhyloView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Phylogenetic Analysis & Alignment")
-        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: {TEXT_XL}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Build and visualize evolutionary trees with Neighbor-Joining, UPGMA, Bootstrap, and Felsenstein ML")
-        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: {TEXT_BASE};")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
         hdr_row.addLayout(title_box)
         hdr_row.addStretch()
 
-        self.btn_species_gene = QPushButton("🌿 Species + Gene Mode...")
+        self.btn_species_gene = icon_button("Species + Gene", "tree")
         self.btn_species_gene.setObjectName("secondaryBtn")
         self.btn_species_gene.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_species_gene.clicked.connect(self._on_species_gene_mode)
         hdr_row.addWidget(self.btn_species_gene)
 
-        btn_use_lib = QPushButton("📚 Use Local Library")
+        btn_use_lib = icon_button("Use Local Library", "library")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -169,7 +170,7 @@ class PhyloView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 12px;
+                padding: {SPACE_3};
             }}
             QFrame#phyloLeftCard QLabel {{
                 background: transparent;
@@ -181,14 +182,14 @@ class PhyloView(QWidget):
         left_layout.setSpacing(8)
 
         lbl_seq_title = QLabel("Input Sequences")
-        themed(lbl_seq_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_seq_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_seq_title)
 
         # Sequence Type Filter
         filter_box = QHBoxLayout()
         filter_box.setSpacing(6)
         lbl_filt = QLabel("Filter:")
-        themed(lbl_filt, "font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
+        themed(lbl_filt, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_SECONDARY};")
         self.combo_seq_type = QComboBox()
         self.combo_seq_type.addItems(["All Types", "DNA / RNA only", "Protein only"])
         self.combo_seq_type.currentTextChanged.connect(self._filter_sequence_list)
@@ -204,17 +205,17 @@ class PhyloView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 8px;
-                padding: 4px;
+                padding: {SPACE_1};
             }}
             QListWidget#phyloSeqList::item {{
-                padding: 6px 8px;
+                padding: {SPACE_2} {SPACE_2};
                 border-bottom: 1px solid {SURFACE_TINT2};
                 border-radius: 4px;
             }}
             QListWidget#phyloSeqList::item:selected {{
                 background-color: {SELECTION_BG};
                 color: {TEXT_BRAND};
-                font-weight: 600;
+                font-weight: {WEIGHT_MEDIUM};
             }}
         """)
         left_layout.addWidget(self.seq_list)
@@ -246,15 +247,15 @@ class PhyloView(QWidget):
         form.addRow("Gap Penalty:", self.spin_gap_open)
         left_layout.addLayout(form)
 
-        self.btn_run_align = QPushButton("▶ Run Alignment")
+        self.btn_run_align = icon_button("Run Alignment", "play", role="on-dark")
         themed(self.btn_run_align, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 16px;
-                font-weight: 700;
-                font-size: 13px;
+                font-weight: {WEIGHT_STRONG};
+                font-size: {TEXT_BASE};
                 min-height: 34px;
             }}
             QPushButton:hover {{
@@ -270,7 +271,7 @@ class PhyloView(QWidget):
 
         # Progress reporting
         self.lbl_align_status = QLabel("")
-        themed(self.lbl_align_status, "font-size: 11px; font-weight: 600; color: {BRAND_TEAL};")
+        themed(self.lbl_align_status, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {BRAND_TEAL};")
         self.lbl_align_status.hide()
         left_layout.addWidget(self.lbl_align_status)
 
@@ -303,7 +304,7 @@ class PhyloView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 12px;
+                padding: {SPACE_3};
             }}
             QFrame#phyloRightCard QLabel {{
                 background: transparent;
@@ -340,8 +341,8 @@ class PhyloView(QWidget):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            font-size: 12px;
-            padding: 10px;
+            font-size: {TEXT_SM};
+            padding: {SPACE_3};
             color: {TEXT_PRIMARY};
         """)
         self.txt_alignment.setPlainText(
@@ -351,7 +352,7 @@ class PhyloView(QWidget):
             "2. Choose an alignment engine (Progressive Guide-Tree, Codon-Aware, or external MAFFT/MUSCLE).\n"
             "3. Click '▶ Run Alignment' to compute the multiple sequence alignment.\n"
             "4. Inspect consensus, conservation metrics, or export aligned FASTA/Clustal.\n"
-            "5. Click 'Build Tree from Alignment →' to reconstruct phylogenetic trees."
+            "5. Click 'Build Tree' to reconstruct phylogenetic trees."
         )
         tv_layout.addWidget(self.txt_alignment)
         self.aln_subtabs.addTab(tab_view, "Alignment View")
@@ -366,8 +367,8 @@ class PhyloView(QWidget):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            font-size: 12px;
-            padding: 10px;
+            font-size: {TEXT_SM};
+            padding: {SPACE_3};
         """)
         tc_layout.addWidget(self.txt_consensus)
         self.aln_subtabs.addTab(tab_cons, "Consensus")
@@ -382,8 +383,8 @@ class PhyloView(QWidget):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            font-size: 12px;
-            padding: 10px;
+            font-size: {TEXT_SM};
+            padding: {SPACE_3};
             color: {TEXT_PRIMARY};
         """)
         self.txt_conservation.setPlainText("Conservation scores and site statistics will appear here after alignment.")
@@ -393,29 +394,29 @@ class PhyloView(QWidget):
         right_layout.addWidget(self.aln_subtabs)
 
         btn_bar = QHBoxLayout()
-        btn_export_fasta = QPushButton("Export Aligned FASTA...")
+        btn_export_fasta = icon_button("Export FASTA", "upload")
         btn_export_fasta.setObjectName("secondaryBtn")
         btn_export_fasta.clicked.connect(self._on_export_aligned_fasta)
         btn_bar.addWidget(btn_export_fasta)
 
-        btn_export_clustal = QPushButton("Export Clustal Format...")
+        btn_export_clustal = icon_button("Export Clustal", "upload")
         btn_export_clustal.setObjectName("secondaryBtn")
         btn_export_clustal.clicked.connect(self._on_export_clustal)
         btn_bar.addWidget(btn_export_clustal)
 
-        btn_save_lib = QPushButton("💾 Save to Library")
+        btn_save_lib = icon_button("Save to Library", "save", role="on-dark")
         btn_save_lib.setObjectName("secondaryBtn")
         btn_save_lib.clicked.connect(self._on_save_alignment_to_library)
         btn_bar.addWidget(btn_save_lib)
 
-        btn_send_tree = QPushButton("Build Tree from Alignment →")
+        btn_send_tree = icon_button("Build Tree", "tree", role="on-dark")
         themed(btn_send_tree, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 6px 14px;
-                font-weight: 600;
+                padding: {SPACE_2} {SPACE_4};
+                font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
                 background-color: {PRIMARY_HOVER};
@@ -441,13 +442,13 @@ class PhyloView(QWidget):
         left_card = QFrame()
         left_card.setObjectName("leftCard")
         themed(left_card, """
-            QFrame#leftCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 12px; }}
+            QFrame#leftCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: {SPACE_3}; }}
         """)
         left_layout = QVBoxLayout(left_card)
         left_layout.setSpacing(10)
 
         lbl_t_title = QLabel("Tree Reconstruction Parameters")
-        themed(lbl_t_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_t_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_t_title)
 
         form = QFormLayout()
@@ -490,8 +491,8 @@ class PhyloView(QWidget):
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 18px;
-                font-size: 13px;
-                font-weight: 700;
+                font-size: {TEXT_BASE};
+                font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{
                 background-color: {PRIMARY_HOVER};
@@ -507,7 +508,7 @@ class PhyloView(QWidget):
         right_card = QFrame()
         right_card.setObjectName("rightCard")
         themed(right_card, """
-            QFrame#rightCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: 12px; }}
+            QFrame#rightCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 12px; padding: {SPACE_3}; }}
         """)
         right_layout = QVBoxLayout(right_card)
         right_layout.setContentsMargins(0, 0, 0, 0)
@@ -528,7 +529,7 @@ class PhyloView(QWidget):
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            padding: 8px;
+            padding: {SPACE_2};
         """)
         td_layout.addWidget(self.txt_tree_data)
         self.phylo_subtabs.addTab(tab_data, "Tree Data (Newick)")
@@ -575,8 +576,8 @@ class PhyloView(QWidget):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            font-size: 12px;
-            padding: 10px;
+            font-size: {TEXT_SM};
+            padding: {SPACE_3};
         """)
         layout.addWidget(self.txt_ml_report)
         return widget

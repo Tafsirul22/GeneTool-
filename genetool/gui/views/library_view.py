@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from genetool.core.sequence import gc_content
 from genetool.gui.dialogs.safe_delete_dialog import SafeDeleteDialog
 from genetool.gui.models import LibraryTableModel
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -74,13 +75,13 @@ class LibraryView(QWidget):
         hdr_box = QHBoxLayout()
         hdr_box.setSpacing(14)
 
-        icon_box = QLabel("📚")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("library", role="brand").pixmap(16, 16))
         themed(icon_box, """
             background-color: {BG_LIBRARY};
             color: {ACCENT_LIBRARY};
-            font-size: 22px;
-            font-weight: bold;
-            padding: 8px;
+            font-size: {TEXT_XL};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 10px;
             min-width: 26px;
             max-width: 26px;
@@ -94,10 +95,10 @@ class LibraryView(QWidget):
         hdr_text.setSpacing(2)
 
         lbl_head = QLabel("Local Sequence Library")
-        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: {TEXT_XL}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Browse, search and manage your offline sequence database with SHA-256 integrity verification")
-        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: {TEXT_BASE};")
 
         hdr_text.addWidget(lbl_head)
         hdr_text.addWidget(lbl_sub)
@@ -115,7 +116,7 @@ class LibraryView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 10px;
-                padding: 8px 12px;
+                padding: {SPACE_2} {SPACE_3};
             }}
             QFrame#searchCard QLabel {{
                 background: transparent;
@@ -127,7 +128,8 @@ class LibraryView(QWidget):
         search_layout.setSpacing(10)
 
         self.txt_search = QLineEdit()
-        self.txt_search.setPlaceholderText("🔍  Search by accession, organism, description, or keyword...")
+        self.txt_search.setPlaceholderText("Search by accession, organism, description, or keyword...")
+        self.txt_search.addAction(icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition)
         self.txt_search.textChanged.connect(self._on_search_changed)
         search_layout.addWidget(self.txt_search, stretch=3)
 
@@ -137,7 +139,7 @@ class LibraryView(QWidget):
         self.combo_mol.currentTextChanged.connect(self._on_search_changed)
         search_layout.addWidget(self.combo_mol)
 
-        btn_reload = QPushButton("🔄 Reload")
+        btn_reload = icon_button("Reload", "refresh")
         btn_reload.setObjectName("secondaryBtn")
         btn_reload.clicked.connect(self.refresh_table)
         search_layout.addWidget(btn_reload)
@@ -157,7 +159,7 @@ class LibraryView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 10px;
+                padding: {SPACE_3};
             }}
         """)
         t_layout = QVBoxLayout(table_card)
@@ -183,7 +185,7 @@ class LibraryView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 14px;
+                padding: {SPACE_4};
             }}
             QFrame#detailsCard QLabel {{
                 background: transparent;
@@ -204,7 +206,7 @@ class LibraryView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Cascadia Mono', 'Consolas', monospace;
-                font-size: 12px;
+                font-size: {TEXT_SM};
                 color: {TEXT_PRIMARY};
             }}
         """)
@@ -218,7 +220,7 @@ class LibraryView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Segoe UI', sans-serif;
-                font-size: 12px;
+                font-size: {TEXT_SM};
                 color: {TEXT_PRIMARY};
             }}
         """)
@@ -232,7 +234,7 @@ class LibraryView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Segoe UI', sans-serif;
-                font-size: 12px;
+                font-size: {TEXT_SM};
                 color: {TEXT_PRIMARY};
             }}
         """)
@@ -244,14 +246,14 @@ class LibraryView(QWidget):
         gauge_card = QFrame()
         gauge_card.setObjectName("gaugeCard")
         themed(gauge_card, """
-            QFrame#gaugeCard {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 10px; padding: 10px; }}
+            QFrame#gaugeCard {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 10px; padding: {SPACE_3}; }}
         """)
         g_layout = QVBoxLayout(gauge_card)
         g_layout.setContentsMargins(4, 4, 4, 4)
         g_layout.setSpacing(6)
 
         lbl_summary_title = QLabel("Composition Summary")
-        themed(lbl_summary_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_summary_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_summary_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         g_layout.addWidget(lbl_summary_title)
 
@@ -268,7 +270,7 @@ class LibraryView(QWidget):
         self.lbl_comp_g = QLabel("G: -")
         self.lbl_comp_c = QLabel("C: -")
         for lbl in (self.lbl_comp_a, self.lbl_comp_t, self.lbl_comp_g, self.lbl_comp_c):
-            themed(lbl, "font-size: 11px; font-weight: 600; color: {TEXT_SECONDARY};")
+            themed(lbl, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_SECONDARY};")
 
         comp_grid = QGridLayout()
         comp_grid.addWidget(self.lbl_comp_a, 0, 0)
@@ -290,17 +292,17 @@ class LibraryView(QWidget):
         act_bar = QHBoxLayout()
         act_bar.setSpacing(10)
 
-        btn_open = QPushButton("✓ Open in Workspace →")
-        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 8px 18px; border-radius: 6px; min-height: 32px;")
+        btn_open = icon_button("Open in Workspace →", "check")
+        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
         btn_open.clicked.connect(self._on_open_workspace)
         act_bar.addWidget(btn_open)
 
-        btn_send_tools = QPushButton("📤 Send to Tools →")
+        btn_send_tools = icon_button("Send to Tools →", "upload")
         btn_send_tools.setObjectName("secondaryBtn")
         btn_send_tools.clicked.connect(self._on_send_to_tools)
         act_bar.addWidget(btn_send_tools)
 
-        btn_send_phylo = QPushButton("📊 Send to Phylogenetics →")
+        btn_send_phylo = icon_button("Send to Phylogenetics →", "chart")
         btn_send_phylo.setObjectName("secondaryBtn")
         btn_send_phylo.clicked.connect(self._on_send_to_phylo)
         act_bar.addWidget(btn_send_phylo)

@@ -31,6 +31,7 @@ from genetool.core.models import Feature, MoleculeType, SequenceRecord
 from genetool.core.sequence import gc_content, reverse_complement, validate_iupac
 from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.models import FeatureTableModel
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -84,13 +85,13 @@ class WorkspaceView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(14)
 
-        icon_box = QLabel("🧬")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("align", role="brand").pixmap(16, 16))
         themed(icon_box, """
             background-color: {BG_SEQUENCE};
             color: {ACCENT_SEQUENCE};
-            font-size: 22px;
-            font-weight: bold;
-            padding: 8px;
+            font-size: {TEXT_XL};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 10px;
             min-width: 26px;
             max-width: 26px;
@@ -104,10 +105,10 @@ class WorkspaceView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Sequence Workspace")
-        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: {TEXT_XL}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Inspect, edit, and analyze your sequence records with 0-based exact derivations")
-        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: {TEXT_BASE};")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -123,17 +124,17 @@ class WorkspaceView(QWidget):
         btn_add.clicked.connect(self._on_add_sequence)
         tb_layout.addWidget(btn_add)
 
-        btn_save = QPushButton("💾 Save Record")
+        btn_save = icon_button("Save Record", "save")
         btn_save.setObjectName("secondaryBtn")
         btn_save.clicked.connect(self._on_save_record)
         tb_layout.addWidget(btn_save)
 
-        btn_validate = QPushButton("✓ Validate IUPAC")
+        btn_validate = icon_button("Validate IUPAC", "check")
         btn_validate.setObjectName("secondaryBtn")
         btn_validate.clicked.connect(self._on_validate_seq)
         tb_layout.addWidget(btn_validate)
 
-        btn_use_lib = QPushButton("📚 Use Local Library")
+        btn_use_lib = icon_button("Use Local Library", "library")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -161,7 +162,7 @@ class WorkspaceView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 10px;
+                padding: {SPACE_3};
             }}
             QFrame#workspaceSeqCard QLabel {{
                 background: transparent;
@@ -174,7 +175,7 @@ class WorkspaceView(QWidget):
         s_layout.setSpacing(8)
 
         lbl_seq_title = QLabel("Available Sequences")
-        themed(lbl_seq_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_seq_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         s_layout.addWidget(lbl_seq_title)
 
         self.table_seqs = QTableWidget()
@@ -198,19 +199,19 @@ class WorkspaceView(QWidget):
                 gridline-color: transparent;
             }}
             QTableWidget#workspaceSeqTable::item {{
-                padding: 4px 6px;
+                padding: {SPACE_1} {SPACE_2};
                 border-bottom: 1px solid {GRID_LINE};
             }}
             QTableWidget#workspaceSeqTable::item:selected {{
                 background-color: {SELECTION_BG};
                 color: {TEXT_BRAND};
-                font-weight: 600;
+                font-weight: {WEIGHT_MEDIUM};
             }}
         """)
         self.table_seqs.itemSelectionChanged.connect(self._on_table_row_changed)
         s_layout.addWidget(self.table_seqs)
 
-        btn_refresh_list = QPushButton("🔄 Refresh Sequences")
+        btn_refresh_list = icon_button("Refresh Sequences", "refresh")
         btn_refresh_list.setObjectName("secondaryBtn")
         btn_refresh_list.clicked.connect(self.reload_record_list)
         s_layout.addWidget(btn_refresh_list)
@@ -225,7 +226,7 @@ class WorkspaceView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 12px;
+                padding: {SPACE_3};
             }}
             QFrame#workspaceStatsCard QLabel {{
                 background: transparent;
@@ -238,7 +239,7 @@ class WorkspaceView(QWidget):
         st_layout.setSpacing(8)
 
         lbl_stat_title = QLabel("Sequence Statistics")
-        themed(lbl_stat_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_stat_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         st_layout.addWidget(lbl_stat_title)
 
         # Circular Gauge
@@ -286,9 +287,9 @@ class WorkspaceView(QWidget):
         themed(self.lbl_val_pill, """
             color: {STATUS_SUCCESS};
             background-color: {SELECTION_BG};
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 10px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_1} {SPACE_3};
             border-radius: 8px;
             border: 1px solid {MINT_BG};
             min-height: 20px;
@@ -307,7 +308,7 @@ class WorkspaceView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 12px;
+                padding: {SPACE_3};
             }}
             QFrame#workspaceRightCard QLabel {{
                 background: transparent;
@@ -342,7 +343,7 @@ class WorkspaceView(QWidget):
         self.btn_rev_comp.clicked.connect(self._on_toggle_rev_comp)
         ed_tools.addWidget(self.btn_rev_comp)
 
-        btn_copy = QPushButton("📋 Copy Sequence")
+        btn_copy = icon_button("Copy Sequence", "clipboard", role="on-dark")
         btn_copy.setObjectName("secondaryBtn")
         btn_copy.clicked.connect(self._on_copy_seq)
         ed_tools.addWidget(btn_copy)
@@ -353,8 +354,8 @@ class WorkspaceView(QWidget):
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 6px 14px;
-                font-weight: 600;
+                padding: {SPACE_2} {SPACE_4};
+                font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
                 background-color: {PRIMARY_HOVER};
@@ -374,9 +375,9 @@ class WorkspaceView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Cascadia Mono', 'Consolas', monospace;
-                font-size: 13px;
+                font-size: {TEXT_BASE};
                 line-height: 1.5;
-                padding: 10px;
+                padding: {SPACE_3};
                 color: {TEXT_PRIMARY};
             }}
         """)
@@ -407,8 +408,8 @@ class WorkspaceView(QWidget):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Consolas', monospace;
-            font-size: 12px;
-            padding: 10px;
+            font-size: {TEXT_SM};
+            padding: {SPACE_3};
         """)
         tst_layout.addWidget(self.txt_detailed_stats)
         self.editor_tabs.addTab(tab_st, "Detailed Statistics")
@@ -521,10 +522,10 @@ class WorkspaceView(QWidget):
             valid, unknown = validate_iupac(seq, record.molecule_type)
             if valid:
                 self.lbl_val_pill.setText("● Validated: IUPAC Standard")
-                themed(self.lbl_val_pill, "color: {STATUS_SUCCESS}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; min-height: 20px;")
+                themed(self.lbl_val_pill, "color: {STATUS_SUCCESS}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")
             else:
                 self.lbl_val_pill.setText(f"● Warning: {len(unknown)} Issues")
-                themed(self.lbl_val_pill, "color: {STATUS_WARNING}; background-color: {BORDER_PROTEIN}; border: 1px solid {WARN_BORDER_SOFT}; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; min-height: 20px;")
+                themed(self.lbl_val_pill, "color: {STATUS_WARNING}; background-color: {BORDER_PROTEIN}; border: 1px solid {WARN_BORDER_SOFT}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")
         else:
             self.workspace_gauge.set_gc(0.0)
             self.lbl_stat_len.setText(f"Length: {len(seq):,} aa")
@@ -534,7 +535,7 @@ class WorkspaceView(QWidget):
             self.lbl_stat_g.setText("G: N/A")
             self.lbl_stat_c.setText("C: N/A")
             self.lbl_val_pill.setText("● Validated: Amino Acid Sequence")
-            themed(self.lbl_val_pill, "color: {BRAND_TEAL}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; min-height: 20px;")
+            themed(self.lbl_val_pill, "color: {BRAND_TEAL}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")
 
     def _format_and_display_sequence(self, raw_seq: str) -> None:
         seq = raw_seq

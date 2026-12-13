@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BORDER_DEFAULT,
@@ -108,13 +109,14 @@ class CloningDesignerView(QWidget):
         # Header
         hdr = QHBoxLayout()
         hdr.setSpacing(12)
-        icon_box = QLabel("🧬")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("flask", role="brand").pixmap(16, 16))
         icon_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
         themed(icon_box, """
             background-color: {BRAND_MINT};
-            color: {BRAND_FOREST};
-            font-size: 20px;
-            font-weight: bold;
+            color: {TEXT_BRAND};
+            font-size: {TEXT_LG};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 10px;
             min-width: 40px;
             max-width: 40px;
@@ -126,12 +128,12 @@ class CloningDesignerView(QWidget):
         title_col = QVBoxLayout()
         title_col.setSpacing(2)
         lbl_title = QLabel("Computational Cloning Designer")
-        themed(lbl_title, "font-size: 21px; font-weight: 800; color: {TEXT_PRIMARY};")
+        themed(lbl_title, "font-size: {TEXT_XL}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_sub = QLabel(
             "CDS retrieval, restriction & overlap enzyme screening, primer design, "
             "construct simulation, and DOCX/figure/CSV reporting"
         )
-        themed(lbl_sub, "font-size: 12px; color: {TEXT_SECONDARY};")
+        themed(lbl_sub, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY};")
         title_col.addWidget(lbl_title)
         title_col.addWidget(lbl_sub)
         hdr.addLayout(title_col, stretch=1)
@@ -178,7 +180,7 @@ class CloningDesignerView(QWidget):
 
         # Bottom wizard navigation
         nav_row = QHBoxLayout()
-        self.btn_prev = QPushButton("← Previous")
+        self.btn_prev = icon_button("Previous", "arrow-left", role="on-dark")
         self.btn_prev.setObjectName("secondaryBtn")
         self.btn_prev.clicked.connect(self._on_prev)
         nav_row.addWidget(self.btn_prev)
@@ -191,22 +193,22 @@ class CloningDesignerView(QWidget):
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 7px 16px;
-                font-weight: 700;
+                padding: {SPACE_2} {SPACE_4};
+                font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{ background-color: {BRAND_FOREST}; }}
         """)
         self.btn_next.clicked.connect(self._on_next)
         nav_row.addWidget(self.btn_next)
 
-        self.btn_run = QPushButton("▶ Run Cloning Design")
+        self.btn_run = icon_button("Run Cloning Design", "play", role="on-dark")
         themed(self.btn_run, """
             QPushButton {{
                 background-color: {BRAND_FOREST};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 7px 18px;
-                font-weight: 700;
+                padding: {SPACE_2} {SPACE_5};
+                font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{ background-color: {BRAND_TEAL}; }}
         """)
@@ -344,7 +346,7 @@ class CloningDesignerView(QWidget):
         )
         lbl_g07.setWordWrap(True)
         themed(lbl_g07, "background-color: {WARN_BG}; color: {WARN_TEXT_DEEP}; border: 1px solid {STATUS_WARNING}; "
-            "border-radius: 6px; padding: 8px; font-size: 12px;")
+            "border-radius: 6px; padding: {SPACE_2}; font-size: {TEXT_SM};")
         form.addRow("", lbl_g07)
 
         vbox.addWidget(grp)
@@ -360,14 +362,14 @@ class CloningDesignerView(QWidget):
         self.lbl_block_banner = QLabel("")
         self.lbl_block_banner.setWordWrap(True)
         themed(self.lbl_block_banner, "background-color: {ERROR_BG}; color: {ERROR_TEXT_DEEP}; border: 1px solid {STATUS_ERROR}; "
-            "border-radius: 6px; padding: 8px 12px; font-size: 12px; font-weight: 600;")
+            "border-radius: 6px; padding: {SPACE_2} {SPACE_3}; font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM};")
         self.lbl_block_banner.hide()
         vbox.addWidget(self.lbl_block_banner)
 
         self.lbl_flag_banner = QLabel("")
         self.lbl_flag_banner.setWordWrap(True)
         themed(self.lbl_flag_banner, "background-color: {WARN_BG}; color: {WARN_TEXT_DEEP}; border: 1px solid {STATUS_WARNING}; "
-            "border-radius: 6px; padding: 8px 12px; font-size: 12px; font-weight: 600;")
+            "border-radius: 6px; padding: {SPACE_2} {SPACE_3}; font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM};")
         self.lbl_flag_banner.hide()
         vbox.addWidget(self.lbl_flag_banner)
 
@@ -379,7 +381,7 @@ class CloningDesignerView(QWidget):
         self.txt_summary = QPlainTextEdit()
         self.txt_summary.setReadOnly(True)
         themed(self.txt_summary, "background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; "
-            "font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: 12px; padding: 8px;")
+            "font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: {TEXT_SM}; padding: {SPACE_2};")
         self.txt_summary.setPlainText("Configure Steps 1-3 and click 'Run Cloning Design' to execute.")
         sum_layout.addWidget(self.txt_summary)
         self.results_tabs.addTab(tab_sum, "Summary && Diagnostics")
@@ -437,11 +439,11 @@ class CloningDesignerView(QWidget):
         for i, btn in enumerate(self.step_buttons):
             btn.setChecked(i == idx)
             if i == idx:
-                themed(btn, "background-color: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: 700; "
-                    "border-radius: 6px; padding: 6px 12px;")
+                themed(btn, "background-color: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; "
+                    "border-radius: 6px; padding: {SPACE_2} {SPACE_3};")
             else:
                 themed(btn, "background-color: {SURFACE_SAGE}; color: {TEXT_PRIMARY}; "
-                    f"border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 6px 12px;")
+                    f"border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 8px 12px;")
         self.btn_prev.setEnabled(idx > 0)
         self.btn_next.setEnabled(idx < len(self.step_buttons) - 1)
 

@@ -184,6 +184,31 @@ LIGHT_TOKENS = {
     "BORDER_PHYLOGENY": "#EDE9FE",
     "BRAND_MINT": "#DCF4EA",
     "BRAND_SAGE": "#84CC96",
+    "ACCENT_GREEN_FILL": "#065F46",
+    "ACCENT_CYAN_FILL": "#0E7490",
+    "ACCENT_VIOLET_FILL": "#4338CA",
+    "DANGER_FILL": "#B3261E",
+    "DANGER_FILL_HOVER": "#8F1D17",
+    "WARNING_FILL": "#9A6300",
+    "WARNING_FILL_HOVER": "#7C4F00",
+    # Type, weight and spacing scale. Identical in both themes: these are
+    # structure, not colour.
+    "TEXT_2XS": "10px",
+    "TEXT_XS": "11px",
+    "TEXT_SM": "12px",
+    "TEXT_BASE": "13px",
+    "TEXT_MD": "15px",
+    "TEXT_LG": "18px",
+    "TEXT_XL": "22px",
+    "WEIGHT_NORMAL": "500",
+    "WEIGHT_MEDIUM": "600",
+    "WEIGHT_STRONG": "700",
+    "SPACE_1": "4px",
+    "SPACE_2": "8px",
+    "SPACE_3": "12px",
+    "SPACE_4": "16px",
+    "SPACE_5": "20px",
+    "SPACE_6": "24px",
     # Geometry
     "RADIUS_CARD": "14px",
     "RADIUS_CONTROL": "8px",
@@ -297,6 +322,31 @@ DARK_TOKENS = {
     "BORDER_PHYLOGENY": "#3B2E63",
     "BRAND_MINT": "#17382F",
     "BRAND_SAGE": "#4E9E6E",
+    "ACCENT_GREEN_FILL": "#0E7A5C",
+    "ACCENT_CYAN_FILL": "#11728C",
+    "ACCENT_VIOLET_FILL": "#4F46E5",
+    "DANGER_FILL": "#D13B32",
+    "DANGER_FILL_HOVER": "#B3261E",
+    "WARNING_FILL": "#A06700",
+    "WARNING_FILL_HOVER": "#875700",
+    # Type, weight and spacing scale. Identical in both themes: these are
+    # structure, not colour.
+    "TEXT_2XS": "10px",
+    "TEXT_XS": "11px",
+    "TEXT_SM": "12px",
+    "TEXT_BASE": "13px",
+    "TEXT_MD": "15px",
+    "TEXT_LG": "18px",
+    "TEXT_XL": "22px",
+    "WEIGHT_NORMAL": "500",
+    "WEIGHT_MEDIUM": "600",
+    "WEIGHT_STRONG": "700",
+    "SPACE_1": "4px",
+    "SPACE_2": "8px",
+    "SPACE_3": "12px",
+    "SPACE_4": "16px",
+    "SPACE_5": "20px",
+    "SPACE_6": "24px",
     # Geometry
     "RADIUS_CARD": "14px",
     "RADIUS_CONTROL": "8px",
@@ -320,7 +370,7 @@ QMainWindow {{
     background-color: {SURFACE_APP};
     color: {TEXT_PRIMARY};
     font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: 13px;
+    font-size: {TEXT_BASE};
 }}
 
 QWidget {{
@@ -345,9 +395,9 @@ QPushButton.navBtn {{
     border-radius: {RADIUS_CONTROL};
     color: {NAV_TEXT};
     text-align: left;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 500;
+    padding: {SPACE_2} {SPACE_4};
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_NORMAL};
 }}
 
 QPushButton.navBtn:hover {{
@@ -358,16 +408,16 @@ QPushButton.navBtn:hover {{
 QPushButton.navBtn#activeNav {{
     background-color: {BRAND_EMERALD};
     color: {TEXT_ON_DARK};
-    font-weight: 600;
+    font-weight: {WEIGHT_MEDIUM};
 }}
 
 QLabel#navSectionHeader {{
     color: {NAV_SECTION_TEXT};
-    font-size: 11px;
-    font-weight: 700;
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_STRONG};
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    padding: 10px 14px 4px 14px;
+    padding: {SPACE_3} {SPACE_4} {SPACE_1} {SPACE_4};
     background: transparent;
 }}
 
@@ -376,7 +426,7 @@ QFrame.dashboardCard, QFrame.contentCard, QFrame#projectCard {{
     background-color: {SURFACE_CARD};
     border: {BORDER_WIDTH} solid {BORDER_DEFAULT};
     border-radius: {RADIUS_CARD};
-    padding: 16px;
+    padding: {SPACE_4};
 }}
 
 QFrame.dashboardCard:hover {{
@@ -403,12 +453,12 @@ QTabBar::tab {{
     border: {BORDER_WIDTH} solid {BORDER_DEFAULT};
     border-bottom: none;
     color: {TEXT_SECONDARY};
-    padding: 8px 18px;
-    margin-right: 4px;
+    padding: {SPACE_2} {SPACE_5};
+    margin-right: {SPACE_1};
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
-    font-weight: 600;
-    font-size: 12px;
+    font-weight: {WEIGHT_MEDIUM};
+    font-size: {TEXT_SM};
 }}
 
 QTabBar::tab:hover {{
@@ -421,7 +471,7 @@ QTabBar::tab:selected {{
     color: {TEXT_BRAND};
     border: {BORDER_WIDTH} solid {BORDER_DEFAULT};
     border-bottom: 3px solid {BRAND_TEAL};
-    font-weight: 700;
+    font-weight: {WEIGHT_STRONG};
 }}
 
 /* === Data Tables & Lists === */
@@ -437,25 +487,25 @@ QTableView, QTableWidget, QListView, QTreeView {{
 }}
 
 QTableView::item {{
-    padding: 6px 10px;
+    padding: {SPACE_2} {SPACE_3};
     border-bottom: 1px solid {GRID_LINE};
 }}
 
 QTableView::item:selected {{
     background-color: {SELECTION_BG};
     color: {TEXT_BRAND};
-    font-weight: 600;
+    font-weight: {WEIGHT_MEDIUM};
 }}
 
 QHeaderView::section {{
     background-color: {SURFACE_SAGE};
     color: {TEXT_PRIMARY};
-    padding: 6px 8px;
+    padding: {SPACE_2} {SPACE_2};
     min-height: 28px;
     border: none;
     border-bottom: 2px solid {BORDER_DEFAULT};
-    font-size: 11px;
-    font-weight: 700;
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_STRONG};
     text-transform: uppercase;
 }}
 
@@ -465,9 +515,9 @@ QPushButton {{
     color: {TEXT_ON_DARK};
     border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
-    padding: 8px 16px;
-    font-size: 13px;
-    font-weight: 600;
+    padding: {SPACE_2} {SPACE_4};
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_MEDIUM};
     min-height: 32px;
 }}
 
@@ -489,7 +539,7 @@ QPushButton#secondaryBtn {{
     background-color: {SURFACE_SAGE};
     border: 1px solid {BORDER_DEFAULT};
     color: {TEXT_PRIMARY};
-    font-weight: 500;
+    font-weight: {WEIGHT_NORMAL};
     min-height: 32px;
 }}
 
@@ -511,25 +561,25 @@ QPushButton#successBtn:hover {{
 }}
 
 QPushButton#dangerBtn {{
-    background-color: {STATUS_ERROR};
+    background-color: {DANGER_FILL};
     border: 1px solid {ERROR_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
 }}
 
 QPushButton#dangerBtn:hover {{
-    background-color: {ERROR_DEEP};
+    background-color: {DANGER_FILL_HOVER};
 }}
 
 QPushButton#warningBtn {{
-    background-color: {STATUS_WARNING};
+    background-color: {WARNING_FILL};
     border: 1px solid {WARNING_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
 }}
 
 QPushButton#warningBtn:hover {{
-    background-color: {WARNING_DEEP};
+    background-color: {WARNING_FILL_HOVER};
 }}
 
 QPushButton#useLibraryBtn {{
@@ -537,9 +587,9 @@ QPushButton#useLibraryBtn {{
     color: {TEXT_ON_DARK};
     border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 600;
+    padding: {SPACE_2} {SPACE_4};
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_MEDIUM};
     min-height: 32px;
 }}
 
@@ -557,9 +607,9 @@ QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
     background-color: {SURFACE_CARD};
     border: 1px solid {BORDER_DEFAULT};
     border-radius: {RADIUS_CONTROL};
-    padding: 7px 10px;
+    padding: {SPACE_2} {SPACE_3};
     color: {TEXT_PRIMARY};
-    font-size: 13px;
+    font-size: {TEXT_BASE};
 }}
 
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{
@@ -570,7 +620,7 @@ QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QDoubleS
 /* Spin boxes reserve space for their steppers; without this the arrows
    are drawn over the value and "20" reads as "2C". */
 QSpinBox, QDoubleSpinBox {{
-    padding-right: 24px;
+    padding-right: {SPACE_6};
     min-width: 78px;
 }}
 
@@ -608,10 +658,10 @@ QComboBox::drop-down {{
 QGroupBox {{
     border: 1px solid {BORDER_DEFAULT};
     border-radius: {RADIUS_CONTROL};
-    margin-top: 14px;
-    padding-top: 16px;
+    margin-top: {SPACE_4};
+    padding-top: {SPACE_4};
     background-color: {SURFACE_CARD};
-    font-weight: 600;
+    font-weight: {WEIGHT_MEDIUM};
     color: {TEXT_PRIMARY};
 }}
 
@@ -622,8 +672,8 @@ QGroupBox::title {{
     padding: 0 6px;
     background-color: {SURFACE_CARD};
     color: {TEXT_PRIMARY};
-    font-size: 13px;
-    font-weight: 700;
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_STRONG};
 }}
 
 /* === Progress Bar === */
@@ -634,8 +684,8 @@ QProgressBar {{
     background-color: {SURFACE_SAGE};
     height: 18px;
     color: {TEXT_PRIMARY};
-    font-weight: bold;
-    font-size: 11px;
+    font-weight: {WEIGHT_STRONG};
+    font-size: {TEXT_XS};
 }}
 
 QProgressBar::chunk {{
@@ -681,7 +731,7 @@ QStatusBar {{
     background: {SURFACE_APP};
     border-top: 1px solid {BORDER_DEFAULT};
     color: {TEXT_SECONDARY};
-    font-size: 12px;
+    font-size: {TEXT_SM};
 }}
 
 /* === Dialogs & Message Boxes (Ensures light surface even under Windows Dark Mode) === */
@@ -693,8 +743,8 @@ QDialog, QMessageBox {{
 QMessageBox QLabel, QDialog QLabel {{
     background-color: transparent;
     color: {DIALOG_TEXT};
-    font-size: 13px;
-    font-weight: 500;
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_NORMAL};
 }}
 
 QMessageBox QTextEdit, QMessageBox QScrollArea, QDialog QTextEdit {{
@@ -709,9 +759,9 @@ QDialog QPushButton, QMessageBox QPushButton {{
     color: {DIALOG_BTN_TEXT};
     border: 1px solid {BRAND_FOREST};
     border-radius: 6px;
-    padding: 6px 18px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: {SPACE_2} {SPACE_5};
+    font-size: {TEXT_SM};
+    font-weight: {WEIGHT_MEDIUM};
     min-height: 26px;
     min-width: 65px;
 }}
@@ -737,14 +787,14 @@ QScrollArea#sidebarScroll > QWidget > QWidget {{
 
 QLabel#brandTitle {{
     color: {TEXT_ON_DARK};
-    font-size: 18px;
-    font-weight: 800;
+    font-size: {TEXT_LG};
+    font-weight: {WEIGHT_STRONG};
     letter-spacing: -0.5px;
 }}
 QLabel#brandSubtitle {{
     color: {NAV_TEXT};
-    font-size: 9px;
-    font-weight: 700;
+    font-size: {TEXT_2XS};
+    font-weight: {WEIGHT_STRONG};
     letter-spacing: 0.8px;
 }}
 
@@ -752,14 +802,14 @@ QFrame#sidebarBottomBox {{
     background-color: {SIDEBAR_BORDER};
     border: 1px solid {NAV_HOVER_BG};
     border-radius: 8px;
-    padding: 8px;
+    padding: {SPACE_2};
 }}
 QLabel#sidebarBadge {{
     color: {TEXT_ON_DARK};
     background-color: {STATUS_SUCCESS};
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 8px;
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_STRONG};
+    padding: {SPACE_1} {SPACE_2};
     border-radius: 6px;
 }}
 QLabel#sidebarBadge[state="offline"] {{
@@ -767,22 +817,22 @@ QLabel#sidebarBadge[state="offline"] {{
 }}
 QLabel#sidebarProject {{
     color: {NAV_TEXT};
-    font-size: 11px;
-    font-weight: 500;
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_NORMAL};
 }}
 QLabel#sidebarVersion {{
     color: {NAV_SECTION_TEXT};
-    font-size: 10px;
-    font-weight: 500;
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_NORMAL};
 }}
 QPushButton#aboutBtn {{
     background-color: transparent;
     color: {NAV_TEXT};
     border: 1px solid {NAV_HOVER_BG};
     border-radius: 4px;
-    padding: 5px 8px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: {SPACE_1} {SPACE_2};
+    font-size: {TEXT_XS};
+    font-weight: {WEIGHT_MEDIUM};
 }}
 QPushButton#aboutBtn:hover {{
     background-color: {NAV_HOVER_BG};
@@ -799,8 +849,8 @@ QLineEdit#globalSearch {{
     background-color: {SURFACE_APP};
     border: 1px solid {BORDER_DEFAULT};
     border-radius: 8px;
-    padding: 5px 12px;
-    font-size: 12px;
+    padding: {SPACE_1} {SPACE_3};
+    font-size: {TEXT_SM};
     color: {TEXT_PRIMARY};
 }}
 QLineEdit#globalSearch:focus {{
@@ -811,10 +861,10 @@ QPushButton[class="topBarBtn"] {{
     background: transparent;
     border: 1px solid {BORDER_DEFAULT};
     border-radius: 6px;
-    padding: 4px 12px;
+    padding: {SPACE_1} {SPACE_3};
     color: {TEXT_SECONDARY};
-    font-size: 12px;
-    font-weight: 600;
+    font-size: {TEXT_SM};
+    font-weight: {WEIGHT_MEDIUM};
     min-height: 28px;
 }}
 QPushButton[class="topBarBtn"]:hover {{
@@ -833,14 +883,14 @@ QWidget#alertBanner QLabel {{
 QWidget#alertBanner QPushButton {{
     background: transparent;
     border: none;
-    font-weight: bold;
+    font-weight: {WEIGHT_STRONG};
     color: {WARN_BANNER_TEXT};
 }}
 
 QLabel#statusTasks {{
     color: {TEXT_SECONDARY};
-    font-size: 11px;
-    padding-right: 12px;
+    font-size: {TEXT_XS};
+    padding-right: {SPACE_3};
 }}
 """
 
@@ -853,7 +903,7 @@ QPushButton#useLibraryBtn {{
     color: {TEXT_ON_DARK};
     border: 1px solid #005644;
     border-radius: {RADIUS_CONTROL};
-    padding: 6px 14px;
+    padding: 8px 16px;
     font-size: 13px;
     font-weight: 600;
     min-height: 32px;
@@ -892,7 +942,7 @@ QDialog QPushButton, QMessageBox QPushButton {{
     color: #061A17;
     border: none;
     border-radius: 6px;
-    padding: 6px 18px;
+    padding: 8px 20px;
     font-size: 12px;
     font-weight: 700;
     min-height: 26px;
@@ -1127,3 +1177,8 @@ def set_active_theme(name: str) -> None:
         except (KeyError, IndexError, RuntimeError):
             pass
     _THEMED = alive
+
+    # Icons are rasterised, so they need re-rendering rather than restyling.
+    from genetool.gui.icons import retint_all
+
+    retint_all()

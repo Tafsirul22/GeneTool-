@@ -34,6 +34,7 @@ from genetool.gui.dialogs.export_dialog import SequenceExportDialog
 from genetool.gui.dialogs.large_record_dialog import LargeRecordDialog
 from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.models import JobItemTableModel
+from genetool.gui.icons import icon, icon_button, set_icon_text
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -83,13 +84,13 @@ class FetcherView(QWidget):
         hdr_row = QHBoxLayout()
         hdr_row.setSpacing(14)
 
-        icon_box = QLabel("⬇")
+        icon_box = QLabel()
+        icon_box.setPixmap(icon("download", role="brand").pixmap(16, 16))
         themed(icon_box, """
             background-color: {SELECTION_BG};
             color: {BRAND_TEAL};
-            font-size: 22px;
-            font-weight: bold;
-            padding: 8px;
+            font-size: {TEXT_XL};
+            font-weight: {WEIGHT_STRONG};
             border-radius: 10px;
             min-width: 26px;
             max-width: 26px;
@@ -103,10 +104,10 @@ class FetcherView(QWidget):
         title_box.setSpacing(2)
 
         lbl_head = QLabel("Sequence Fetcher")
-        themed(lbl_head, "font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+        themed(lbl_head, "font-size: {TEXT_XL}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
 
         lbl_sub = QLabel("Download sequences from NCBI Entrez and UniProt REST with zero silent substitutions")
-        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: 13px;")
+        themed(lbl_sub, "color: {TEXT_SECONDARY}; font-size: {TEXT_BASE};")
 
         title_box.addWidget(lbl_head)
         title_box.addWidget(lbl_sub)
@@ -142,7 +143,7 @@ class FetcherView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 14px;
-                padding: 14px;
+                padding: {SPACE_4};
             }}
             QFrame#inputCard QLabel {{
                 background: transparent;
@@ -154,7 +155,7 @@ class FetcherView(QWidget):
         left_layout.setSpacing(8)
 
         lbl_in_title = QLabel("Input Accessions")
-        themed(lbl_in_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_in_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         left_layout.addWidget(lbl_in_title)
 
         self.txt_input = QPlainTextEdit()
@@ -170,8 +171,8 @@ class FetcherView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 font-family: 'Consolas', 'Segoe UI', monospace;
-                font-size: 12px;
-                padding: 6px;
+                font-size: {TEXT_SM};
+                padding: {SPACE_2};
                 color: {TEXT_PRIMARY};
             }}
             QPlainTextEdit:focus {{
@@ -184,25 +185,25 @@ class FetcherView(QWidget):
         btn_row_left = QHBoxLayout()
         btn_row_left.setSpacing(8)
 
-        btn_load_file = QPushButton("📁 Load File")
+        btn_load_file = icon_button("Load File", "folder")
         btn_load_file.setObjectName("secondaryBtn")
         btn_load_file.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_load_file.clicked.connect(self._on_load_file)
         btn_row_left.addWidget(btn_load_file)
 
-        btn_clear = QPushButton("🧹 Clear")
+        btn_clear = icon_button("Clear", "eraser")
         btn_clear.setObjectName("secondaryBtn")
         btn_clear.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_clear.clicked.connect(self._on_clear)
         btn_row_left.addWidget(btn_clear)
 
-        btn_example = QPushButton("✨ Example")
+        btn_example = icon_button("Example", "sparkle")
         btn_example.setObjectName("secondaryBtn")
         btn_example.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_example.clicked.connect(self._on_load_example)
         btn_row_left.addWidget(btn_example)
 
-        btn_use_lib = QPushButton("📚 Use Local Library")
+        btn_use_lib = icon_button("Use Local Library", "library")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -222,7 +223,7 @@ class FetcherView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 14px;
-                padding: 14px;
+                padding: {SPACE_4};
             }}
             QFrame#optsCard QLabel {{
                 background: transparent;
@@ -234,13 +235,13 @@ class FetcherView(QWidget):
         right_layout.setSpacing(8)
 
         lbl_opt_title = QLabel("Options & Molecule Type")
-        themed(lbl_opt_title, "font-size: 14px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_opt_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         right_layout.addWidget(lbl_opt_title)
 
         target_row = QHBoxLayout()
         target_row.setSpacing(6)
         lbl_tgt = QLabel("Sequence Type:")
-        themed(lbl_tgt, "font-size: 12px; color: {TEXT_SECONDARY}; font-weight: 600;")
+        themed(lbl_tgt, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY}; font-weight: {WEIGHT_MEDIUM};")
         self.combo_target = QComboBox()
         self.combo_target.addItem("Auto-detect (recommended)", TargetChoice.AUTO)
         self.combo_target.addItem("Genomic DNA", TargetChoice.GENOMIC)
@@ -273,16 +274,16 @@ class FetcherView(QWidget):
         btn_parse.clicked.connect(self._on_parse_input)
         btn_action_row.addWidget(btn_parse)
 
-        btn_fetch = QPushButton("⬇ Fetch Sequences")
+        btn_fetch = icon_button("Fetch Sequences", "download", role="on-dark")
         themed(btn_fetch, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border: 1px solid {PRIMARY_HOVER};
                 border-radius: 6px;
-                padding: 8px 20px;
-                font-size: 13px;
-                font-weight: 700;
+                padding: {SPACE_2} {SPACE_5};
+                font-size: {TEXT_BASE};
+                font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{
                 background-color: {PRIMARY_HOVER};
@@ -306,7 +307,7 @@ class FetcherView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 14px;
-                padding: 14px 18px;
+                padding: {SPACE_4} {SPACE_5};
             }}
             QFrame#resultsCard QLabel {{
                 background: transparent;
@@ -322,36 +323,36 @@ class FetcherView(QWidget):
         res_top.setSpacing(10)
 
         self.lbl_results_hdr = QLabel("Retrieval Results")
-        themed(self.lbl_results_hdr, "font-size: 15px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(self.lbl_results_hdr, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         res_top.addWidget(self.lbl_results_hdr)
 
         self.lbl_stats = QLabel("(No batch loaded)")
-        themed(self.lbl_stats, "color: {TEXT_MUTED}; font-size: 12px; font-weight: 600;")
+        themed(self.lbl_stats, "color: {TEXT_MUTED}; font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM};")
         res_top.addWidget(self.lbl_stats)
         res_top.addStretch()
 
         # Action Buttons Row (Lifecycle)
-        self.btn_start = QPushButton("▶ Start Download")
+        self.btn_start = icon_button("Start Download", "play")
         self.btn_start.setObjectName("successBtn")
         self.btn_start.setMinimumWidth(125)
         self.btn_start.clicked.connect(self._on_start_download)
         res_top.addWidget(self.btn_start)
 
-        self.btn_pause = QPushButton("⏸ Pause")
+        self.btn_pause = icon_button("Pause", "pause")
         self.btn_pause.setObjectName("secondaryBtn")
         self.btn_pause.setMinimumWidth(80)
         self.btn_pause.setEnabled(False)
         self.btn_pause.clicked.connect(self._on_pause_download)
         res_top.addWidget(self.btn_pause)
 
-        self.btn_cancel = QPushButton("⏹ Cancel")
+        self.btn_cancel = icon_button("Cancel", "stop")
         self.btn_cancel.setObjectName("dangerBtn")
         self.btn_cancel.setMinimumWidth(85)
         self.btn_cancel.setEnabled(False)
         self.btn_cancel.clicked.connect(self._on_cancel_download)
         res_top.addWidget(self.btn_cancel)
 
-        self.btn_retry = QPushButton("🔄 Retry Failed")
+        self.btn_retry = icon_button("Retry Failed", "refresh")
         self.btn_retry.setObjectName("warningBtn")
         self.btn_retry.setMinimumWidth(110)
         self.btn_retry.clicked.connect(self._on_retry_failed)
@@ -370,16 +371,16 @@ class FetcherView(QWidget):
         res_actions_1 = QHBoxLayout()
         res_actions_1.setSpacing(8)
 
-        self.btn_add_selected_lib = QPushButton("📚 Add Selected to Local Library")
+        self.btn_add_selected_lib = icon_button("Add Selected to Local Library", "library", role="on-dark")
         themed(self.btn_add_selected_lib, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
-                font-weight: 700;
-                font-size: 12px;
+                font-weight: {WEIGHT_STRONG};
+                font-size: {TEXT_SM};
                 border: 1px solid {PRIMARY_HOVER};
                 border-radius: 6px;
-                padding: 6px 14px;
+                padding: {SPACE_2} {SPACE_4};
                 min-height: 32px;
             }}
             QPushButton:hover {{
@@ -391,16 +392,16 @@ class FetcherView(QWidget):
         self.btn_add_selected_lib.clicked.connect(self._on_add_selected_to_library)
         res_actions_1.addWidget(self.btn_add_selected_lib)
 
-        self.btn_add_all_lib = QPushButton("📚 Add All Successful to Library")
+        self.btn_add_all_lib = icon_button("Add All Successful to Library", "library")
         themed(self.btn_add_all_lib, """
             QPushButton {{
                 background-color: {SURFACE_SAGE};
                 color: {BRAND_TEAL};
                 border: 1px solid {MINT_BG};
-                font-weight: 600;
-                font-size: 12px;
+                font-weight: {WEIGHT_MEDIUM};
+                font-size: {TEXT_SM};
                 border-radius: 6px;
-                padding: 6px 14px;
+                padding: {SPACE_2} {SPACE_4};
                 min-height: 32px;
             }}
             QPushButton:hover {{
@@ -412,13 +413,13 @@ class FetcherView(QWidget):
         self.btn_add_all_lib.clicked.connect(self._on_add_all_successful_to_library)
         res_actions_1.addWidget(self.btn_add_all_lib)
 
-        self.btn_workspace = QPushButton("🧬 Open in Workspace →")
+        self.btn_workspace = icon_button("Open in Workspace →", "dna")
         self.btn_workspace.setObjectName("secondaryBtn")
         self.btn_workspace.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_workspace.clicked.connect(self._on_open_in_workspace)
         res_actions_1.addWidget(self.btn_workspace)
 
-        self.btn_choose = QPushButton("🎯 Resolve Candidate...")
+        self.btn_choose = icon_button("Resolve Candidate...", "target")
         self.btn_choose.setObjectName("secondaryBtn")
         self.btn_choose.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_choose.clicked.connect(self._on_choose_candidate)
@@ -431,26 +432,26 @@ class FetcherView(QWidget):
         res_actions_2 = QHBoxLayout()
         res_actions_2.setSpacing(8)
 
-        self.btn_select_all = QPushButton("☑ Select All")
+        self.btn_select_all = icon_button("Select All", "check")
         self.btn_select_all.setObjectName("secondaryBtn")
         self.btn_select_all.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_select_all.clicked.connect(self._on_select_all)
         res_actions_2.addWidget(self.btn_select_all)
 
-        self.btn_clear_sel = QPushButton("☐ Clear Selection")
+        self.btn_clear_sel = icon_button("Clear Selection", "square")
         self.btn_clear_sel.setObjectName("secondaryBtn")
         self.btn_clear_sel.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_clear_sel.clicked.connect(self._on_clear_selection)
         res_actions_2.addWidget(self.btn_clear_sel)
 
-        self.btn_export_seqs = QPushButton("📤 Export Sequences...")
+        self.btn_export_seqs = icon_button("Export Sequences...", "upload")
         self.btn_export_seqs.setObjectName("secondaryBtn")
         self.btn_export_seqs.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_export_seqs.setToolTip("Export sequences to FASTA, GenBank, Plain Text, CSV, or TSV formats")
         self.btn_export_seqs.clicked.connect(self._on_export_sequences)
         res_actions_2.addWidget(self.btn_export_seqs)
 
-        self.btn_export_table = QPushButton("📊 Export Results Table...")
+        self.btn_export_table = icon_button("Export Results Table...", "chart")
         self.btn_export_table.setObjectName("secondaryBtn")
         self.btn_export_table.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.btn_export_table.setToolTip("Export batch retrieval metadata table to CSV or TSV")
@@ -633,10 +634,10 @@ class FetcherView(QWidget):
         is_p = self.pipeline.is_paused() if callable(self.pipeline.is_paused) else self.pipeline.is_paused
         if is_p:
             self.pipeline.resume()
-            self.btn_pause.setText("⏸ Pause")
+            set_icon_text(self.btn_pause, "pause", "Pause")
         else:
             self.pipeline.pause()
-            self.btn_pause.setText("▶ Resume")
+            set_icon_text(self.btn_pause, "play", "Resume")
 
     def _on_cancel_download(self) -> None:
         if self.worker and self.worker.isRunning():
@@ -833,9 +834,9 @@ class FetcherView(QWidget):
         box.setTextFormat(Qt.TextFormat.RichText)
         box.setText(msg + "<br>Would you like to open the Local Library now to inspect your saved records?")
         btn_open = box.addButton("📚 Open Local Library", QMessageBox.ButtonRole.AcceptRole)
-        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 6px 14px; border-radius: 6px;")
+        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_stay = box.addButton("Stay in Fetcher", QMessageBox.ButtonRole.RejectRole)
-        btn_stay.setStyleSheet("padding: 6px 14px; border-radius: 6px;")
+        btn_stay.setStyleSheet("padding: 8px 16px; border-radius: 6px;")
         box.setDefaultButton(btn_open)
         box.exec()
 
@@ -928,7 +929,7 @@ class FetcherView(QWidget):
         self.btn_start.setEnabled(True)
         self.btn_pause.setEnabled(False)
         self.btn_cancel.setEnabled(False)
-        self.btn_pause.setText("⏸ Pause")
+        set_icon_text(self.btn_pause, "pause", "Pause")
         self._update_stats_label()
 
     def _on_provider_pill_clicked(self, name: str) -> None:
@@ -948,9 +949,9 @@ class FetcherView(QWidget):
                     color: {TEXT_ON_DARK};
                     border: 1px solid {PRIMARY_HOVER};
                     border-radius: 14px;
-                    padding: 5px 14px;
-                    font-size: 11px;
-                    font-weight: 700;
+                    padding: {SPACE_1} {SPACE_4};
+                    font-size: {TEXT_XS};
+                    font-weight: {WEIGHT_STRONG};
                 """)
             else:
                 themed(btn, """
@@ -958,7 +959,7 @@ class FetcherView(QWidget):
                     color: {TEXT_PRIMARY};
                     border: 1px solid {BORDER_DEFAULT};
                     border-radius: 14px;
-                    padding: 5px 14px;
-                    font-size: 11px;
-                    font-weight: 600;
+                    padding: {SPACE_1} {SPACE_4};
+                    font-size: {TEXT_XS};
+                    font-weight: {WEIGHT_MEDIUM};
                 """)

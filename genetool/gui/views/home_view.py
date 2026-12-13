@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from genetool import __version__
+from genetool.gui.icons import icon as make_icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -58,10 +60,10 @@ class ClickableModuleRow(QFrame):
         self,
         icon: str,
         icon_bg: str,
-        icon_color: str,
         title: str,
         description: str,
         btn_label: str = "Launch →",
+        icon_role: str = "brand",
         parent: Optional[QWidget] = None,
     ) -> None:
         super().__init__(parent)
@@ -88,13 +90,11 @@ class ClickableModuleRow(QFrame):
         layout.setSpacing(12)
 
         # Icon badge
-        lbl_icon = QLabel(icon)
+        lbl_icon = QLabel()
         lbl_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_icon.setPixmap(make_icon(icon, role=icon_role).pixmap(16, 16))
         lbl_icon.setStyleSheet(f"""
             background-color: {icon_bg};
-            color: {icon_color};
-            font-size: 15px;
-            font-weight: bold;
             border-radius: 6px;
             min-width: 28px;
             max-width: 28px;
@@ -107,9 +107,9 @@ class ClickableModuleRow(QFrame):
         text_layout = QVBoxLayout()
         text_layout.setSpacing(1)
         lbl_title = QLabel(title)
-        themed(lbl_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_desc = QLabel(description)
-        themed(lbl_desc, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_desc, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         text_layout.addWidget(lbl_title)
         text_layout.addWidget(lbl_desc)
         layout.addLayout(text_layout, stretch=1)
@@ -123,9 +123,9 @@ class ClickableModuleRow(QFrame):
                 color: {BRAND_TEAL};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 4px 10px;
-                font-size: 11px;
-                font-weight: 600;
+                padding: {SPACE_1} {SPACE_3};
+                font-size: {TEXT_XS};
+                font-weight: {WEIGHT_MEDIUM};
                 min-height: 24px;
             }}
             QPushButton:hover {{
@@ -184,7 +184,7 @@ class HomeScreen(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 14px 18px;
+                padding: {SPACE_4} {SPACE_5};
             }}
             QFrame#homeHeaderCard QLabel {{
                 background: transparent;
@@ -200,18 +200,18 @@ class HomeScreen(QWidget):
         top_row.setSpacing(10)
 
         lbl_title = QLabel("GeneTool Workstation")
-        themed(lbl_title, "font-size: 20px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
-        lbl_ver = QLabel("v1.2")
+        themed(lbl_title, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
+        lbl_ver = QLabel(f"v{__version__}")
         themed(lbl_ver, """
             background-color: {BRAND_TEAL};
             color: {TEXT_ON_DARK};
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 7px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_1} {SPACE_2};
             border-radius: 8px;
         """)
         lbl_subtitle = QLabel("Offline-First Bioinformatics Workstation")
-        themed(lbl_subtitle, "color: {TEXT_SECONDARY}; font-size: 12px; font-weight: 500; margin-left: 8px;")
+        themed(lbl_subtitle, "color: {TEXT_SECONDARY}; font-size: {TEXT_SM}; font-weight: {WEIGHT_NORMAL}; margin-left: {SPACE_2};")
 
         top_row.addWidget(lbl_title)
         top_row.addWidget(lbl_ver)
@@ -219,26 +219,26 @@ class HomeScreen(QWidget):
         top_row.addStretch()
 
         # Summary Badges
-        self.lbl_stat_seqs = QLabel("📚 0 Sequences")
+        self.lbl_stat_seqs = QLabel("0 Sequences")
         themed(self.lbl_stat_seqs, """
             background-color: {BG_LIBRARY};
             color: {ACCENT_LIBRARY};
             border: 1px solid {BORDER_LIBRARY};
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 8px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_MEDIUM};
+            padding: {SPACE_1} {SPACE_2};
             border-radius: 6px;
         """)
         top_row.addWidget(self.lbl_stat_seqs)
 
-        self.lbl_stat_tasks = QLabel("⚡ 0 Running")
+        self.lbl_stat_tasks = QLabel("0 Running")
         themed(self.lbl_stat_tasks, """
             background-color: {SURFACE_SAGE};
             color: {BRAND_TEAL};
             border: 1px solid {BORDER_DEFAULT};
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 8px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_MEDIUM};
+            padding: {SPACE_1} {SPACE_2};
             border-radius: 6px;
         """)
         top_row.addWidget(self.lbl_stat_tasks)
@@ -248,9 +248,9 @@ class HomeScreen(QWidget):
             background-color: {SELECTION_BG};
             color: {STATUS_SUCCESS};
             border: 1px solid {MINT_BG};
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_1} {SPACE_2};
             border-radius: 6px;
         """)
         top_row.addWidget(lbl_online)
@@ -260,14 +260,19 @@ class HomeScreen(QWidget):
         search_box = QHBoxLayout()
         search_box.setSpacing(8)
         self.txt_search = QLineEdit()
-        self.txt_search.setPlaceholderText("🔍  Search module or jump to action (e.g. fetch NM_000546, align sequences, inspect protein, settings)...")
+        self.txt_search.setPlaceholderText(
+            "Search module or jump to action (e.g. fetch NM_000546, align sequences, inspect protein, settings)..."
+        )
+        self.txt_search.addAction(
+            make_icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition
+        )
         themed(self.txt_search, """
             QLineEdit {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 7px 12px;
-                font-size: 12px;
+                padding: {SPACE_2} {SPACE_3};
+                font-size: {TEXT_SM};
                 color: {TEXT_PRIMARY};
             }}
             QLineEdit:focus {{
@@ -284,9 +289,9 @@ class HomeScreen(QWidget):
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 6px 14px;
-                font-weight: 600;
-                font-size: 12px;
+                padding: {SPACE_2} {SPACE_4};
+                font-weight: {WEIGHT_MEDIUM};
+                font-size: {TEXT_SM};
             }}
             QPushButton:hover {{
                 background-color: {PRIMARY_HOVER};
@@ -312,7 +317,7 @@ class HomeScreen(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 16px 18px;
+                padding: {SPACE_4} {SPACE_5};
             }}
             QFrame#homeModulesCard QLabel {{
                 background: transparent;
@@ -326,9 +331,8 @@ class HomeScreen(QWidget):
         # Group 1: Workflow
         mod_layout.addWidget(self._create_section_label("WORKFLOW MODULES"))
         row_fetch = ClickableModuleRow(
-            icon="⬇",
+            icon="download",
             icon_bg="#E1F3EA",
-            icon_color=BRAND_TEAL,
             title="Sequence Fetcher",
             description="NCBI Entrez & UniProt batch query with rate-limiting, error recovery, and resume.",
             btn_label="Open Fetcher →",
@@ -337,9 +341,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_fetch)
 
         row_lib = ClickableModuleRow(
-            icon="📚",
+            icon="library",
             icon_bg=BG_LIBRARY,
-            icon_color=ACCENT_LIBRARY,
             title="Local Library",
             description="Centralized offline sequence repository with SHA-256 integrity and accession management.",
             btn_label="Open Library →",
@@ -352,9 +355,8 @@ class HomeScreen(QWidget):
         # Group 2: Analysis
         mod_layout.addWidget(self._create_section_label("ANALYSIS & COMPUTATION"))
         row_ws = ClickableModuleRow(
-            icon="🧬",
+            icon="dna",
             icon_bg=BG_SEQUENCE,
-            icon_color=ACCENT_SEQUENCE,
             title="Sequence Workspace",
             description="0-based sequence viewer, feature inspection, IUPAC validation, and GC% statistics.",
             btn_label="Open Workspace →",
@@ -363,9 +365,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_ws)
 
         row_tools = ClickableModuleRow(
-            icon="🔬",
+            icon="microscope",
             icon_bg=BG_PROTEIN,
-            icon_color=ACCENT_PROTEIN,
             title="Transcript & Protein Tools",
             description="Exon splicing, 6-frame ORF finder, standard/custom codon tables, and translation.",
             btn_label="Open Tools →",
@@ -374,9 +375,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_tools)
 
         row_msa = ClickableModuleRow(
-            icon="🔀",
+            icon="shuffle",
             icon_bg="#E6FFFA",
-            icon_color="#0D9488",
             title="Multiple Sequence Alignment",
             description="Progressive guide-tree and codon-aware MSA with gap penalty configuration.",
             btn_label="Open MSA →",
@@ -385,9 +385,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_msa)
 
         row_phylo = ClickableModuleRow(
-            icon="🌳",
+            icon="tree",
             icon_bg=BG_PHYLOGENY,
-            icon_color=ACCENT_PHYLOGENY,
             title="Phylogenetic Analysis",
             description="Neighbor-Joining (NJ), UPGMA, bootstrap resampling, Felsenstein ML, and tree viewer.",
             btn_label="Build Tree →",
@@ -396,9 +395,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_phylo)
 
         row_stats = ClickableModuleRow(
-            icon="📊",
+            icon="chart",
             icon_bg="#FEF3C7",
-            icon_color="#B45309",
             title="Statistics & Distance Matrices",
             description="Pairwise distance calculation under JC69, K2P, p-distance, and Poisson models.",
             btn_label="Compute Stats →",
@@ -407,9 +405,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_stats)
 
         row_primer_design = ClickableModuleRow(
-            icon="🔬",
+            icon="microscope",
             icon_bg="#E0F2FE",
-            icon_color="#0369A1",
             title="Primer Design & In-Silico PCR",
             description="Primer3 thermodynamic design, OLC IPCRESS simulation, multi-genome cohorts, and probe evaluation.",
             btn_label="Design Primers →",
@@ -418,9 +415,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_primer_design)
 
         row_specificity = ClickableModuleRow(
-            icon="🎯",
+            icon="target",
             icon_bg="#DCF4EA",
-            icon_color=BRAND_FOREST,
             title="Genome-Wide Primer Specificity",
             description="In-silico PCR screening against complete reference genomes (GRCh38) with amplicon calling and audit reporting.",
             btn_label="Screen Primers →",
@@ -429,9 +425,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_specificity)
 
         row_cloning = ClickableModuleRow(
-            icon="🧪",
+            icon="flask",
             icon_bg="#E0F2FE",
-            icon_color="#0F766E",
             title="Computational Cloning Designer",
             description="CDS retrieval, hard-filtered restriction/overlap cloning design, construct simulation, and DOCX reports.",
             btn_label="Design Cloning →",
@@ -444,9 +439,8 @@ class HomeScreen(QWidget):
         # Group 3: System
         mod_layout.addWidget(self._create_section_label("SYSTEM & CONFIGURATION"))
         row_tasks = ClickableModuleRow(
-            icon="⏱",
+            icon="timer",
             icon_bg="#F3F4F6",
-            icon_color="#4B5563",
             title="Task Manager",
             description="Monitor real-time background execution threads, step progress, and cancellations.",
             btn_label="View Tasks →",
@@ -455,9 +449,8 @@ class HomeScreen(QWidget):
         mod_layout.addWidget(row_tasks)
 
         row_settings = ClickableModuleRow(
-            icon="⚙",
+            icon="settings",
             icon_bg="#F3F4F6",
-            icon_color="#4B5563",
             title="Workstation Settings",
             description="Entrez API keys, cache quotas, external tool paths (MAFFT/MUSCLE), and display options.",
             btn_label="Configure →",
@@ -479,7 +472,7 @@ class HomeScreen(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 14px 16px;
+                padding: {SPACE_4} {SPACE_4};
             }}
             QFrame#homeProjCard QLabel {{
                 background: transparent;
@@ -491,17 +484,17 @@ class HomeScreen(QWidget):
         proj_layout.setSpacing(10)
 
         lbl_p_title = QLabel("Active Project")
-        themed(lbl_p_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_p_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         proj_layout.addWidget(lbl_p_title)
 
-        self.lbl_active_proj = QLabel(f"📁 {self.project_dir.name}\n{self.project_dir}")
+        self.lbl_active_proj = QLabel(f"{self.project_dir.name}\n{self.project_dir}")
         self.lbl_active_proj.setWordWrap(True)
         themed(self.lbl_active_proj, """
             font-family: 'Consolas', 'Segoe UI', monospace;
-            font-size: 11px;
+            font-size: {TEXT_XS};
             color: {TEXT_PRIMARY};
             background-color: {SURFACE_SAGE};
-            padding: 8px 10px;
+            padding: {SPACE_2} {SPACE_3};
             border-radius: 6px;
             border: 1px solid {BORDER_DEFAULT};
         """)
@@ -518,9 +511,9 @@ class HomeScreen(QWidget):
                 color: {TEXT_PRIMARY};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 5px 10px;
-                font-size: 11px;
-                font-weight: 600;
+                padding: {SPACE_1} {SPACE_3};
+                font-size: {TEXT_XS};
+                font-weight: {WEIGHT_MEDIUM};
                 min-height: 26px;
             }}
             QPushButton:hover {{
@@ -540,9 +533,9 @@ class HomeScreen(QWidget):
                 color: {TEXT_PRIMARY};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 5px 10px;
-                font-size: 11px;
-                font-weight: 600;
+                padding: {SPACE_1} {SPACE_3};
+                font-size: {TEXT_XS};
+                font-weight: {WEIGHT_MEDIUM};
                 min-height: 26px;
             }}
             QPushButton:hover {{
@@ -564,7 +557,7 @@ class HomeScreen(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 14px 16px;
+                padding: {SPACE_4} {SPACE_4};
             }}
             QFrame#homeSysCard QLabel {{
                 background: transparent;
@@ -576,14 +569,14 @@ class HomeScreen(QWidget):
         sys_layout.setSpacing(8)
 
         lbl_s_title = QLabel("Workstation Diagnostics")
-        themed(lbl_s_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_s_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         sys_layout.addWidget(lbl_s_title)
 
         ram_row = QHBoxLayout()
         lbl_ram_title = QLabel("System Memory:")
-        themed(lbl_ram_title, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_ram_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         lbl_ram_val = QLabel("Normal")
-        themed(lbl_ram_val, "font-size: 11px; font-weight: 700; color: {BRAND_TEAL};")
+        themed(lbl_ram_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {BRAND_TEAL};")
         ram_row.addWidget(lbl_ram_title)
         ram_row.addStretch()
         ram_row.addWidget(lbl_ram_val)
@@ -591,9 +584,9 @@ class HomeScreen(QWidget):
 
         db_row = QHBoxLayout()
         lbl_db_title = QLabel("Storage Engine:")
-        themed(lbl_db_title, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_db_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         lbl_db_val = QLabel("SQLite + WAL")
-        themed(lbl_db_val, "font-size: 11px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_db_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         db_row.addWidget(lbl_db_title)
         db_row.addStretch()
         db_row.addWidget(lbl_db_val)
@@ -601,9 +594,9 @@ class HomeScreen(QWidget):
 
         cache_row = QHBoxLayout()
         lbl_cache_title = QLabel("Entrez / UniProt:")
-        themed(lbl_cache_title, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_cache_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         lbl_cache_val = QLabel("REST API Online")
-        themed(lbl_cache_val, "font-size: 11px; font-weight: 700; color: {STATUS_SUCCESS};")
+        themed(lbl_cache_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {STATUS_SUCCESS};")
         cache_row.addWidget(lbl_cache_title)
         cache_row.addStretch()
         cache_row.addWidget(lbl_cache_val)
@@ -612,15 +605,15 @@ class HomeScreen(QWidget):
         sys_layout.addSpacing(6)
 
         # Quick action: Open Local Library
-        btn_quick_lib = QPushButton("📚 Open Central Library")
+        btn_quick_lib = icon_button("Open Central Library", "library", role="on-dark")
         themed(btn_quick_lib, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 7px 12px;
-                font-weight: 700;
-                font-size: 12px;
+                padding: {SPACE_2} {SPACE_3};
+                font-weight: {WEIGHT_STRONG};
+                font-size: {TEXT_SM};
                 min-height: 28px;
             }}
             QPushButton:hover {{
@@ -630,16 +623,16 @@ class HomeScreen(QWidget):
         btn_quick_lib.clicked.connect(lambda: self.navigate_to.emit("library"))
         sys_layout.addWidget(btn_quick_lib)
 
-        btn_about = QPushButton("ℹ  About && Developer Credits")
+        btn_about = icon_button("About && Developer Credits", "info")
         themed(btn_about, """
             QPushButton {{
                 background-color: {SURFACE_SAGE};
                 color: {TEXT_BRAND};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 6px 12px;
-                font-weight: 600;
-                font-size: 11px;
+                padding: {SPACE_2} {SPACE_3};
+                font-weight: {WEIGHT_MEDIUM};
+                font-size: {TEXT_XS};
                 min-height: 26px;
             }}
             QPushButton:hover {{
@@ -663,26 +656,26 @@ class HomeScreen(QWidget):
     def _create_section_label(self, text: str) -> QLabel:
         lbl = QLabel(text)
         themed(lbl, """
-            font-size: 10px;
-            font-weight: 800;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
             color: {TEXT_MUTED};
             letter-spacing: 0.8px;
-            padding-top: 4px;
-            padding-bottom: 2px;
+            padding-top: {SPACE_1};
+            padding-bottom: {SPACE_1};
         """)
         return lbl
 
     def _refresh_stats(self) -> None:
         try:
             cnt = LibraryService().count_records()
-            self.lbl_stat_seqs.setText(f"📚 {cnt} Stored Sequence{'s' if cnt != 1 else ''}")
+            self.lbl_stat_seqs.setText(f"{cnt} Stored Sequence{'s' if cnt != 1 else ''}")
         except Exception as e:
             # Harmless during early startup before library initialization
             logging.getLogger(__name__).debug("Failed to refresh library count: %s", e)
 
         try:
             running = len(AppTaskManager().get_running())
-            self.lbl_stat_tasks.setText(f"⚡ {running} Active Task{'s' if running != 1 else ''}")
+            self.lbl_stat_tasks.setText(f"{running} Active Task{'s' if running != 1 else ''}")
         except Exception as e:
             # Harmless during early startup before task manager initialization
             logging.getLogger(__name__).debug("Failed to refresh task count: %s", e)
@@ -731,5 +724,5 @@ class HomeScreen(QWidget):
 
     def update_project_display(self, project_path: Path) -> None:
         self.project_dir = project_path
-        self.lbl_active_proj.setText(f"📁 {self.project_dir.name}\n{self.project_dir}")
+        self.lbl_active_proj.setText(f"{self.project_dir.name}\n{self.project_dir}")
         self._refresh_stats()

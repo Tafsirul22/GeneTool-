@@ -43,6 +43,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.layout_utils import scrollable
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
@@ -155,25 +156,26 @@ class SpecificityView(QWidget):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 10px;
-                padding: 12px 18px;
+                padding: {SPACE_3} {SPACE_5};
             }}
         """)
         h_layout = QHBoxLayout(header)
         h_layout.setContentsMargins(0, 0, 0, 0)
         h_layout.setSpacing(12)
 
-        lbl_icon = QLabel("🎯")
-        lbl_icon.setStyleSheet("font-size: 26px;")
+        lbl_icon = QLabel()
+        lbl_icon.setPixmap(icon("target", role="brand").pixmap(16, 16))
+        lbl_icon.setStyleSheet("font-size: 22px;")
         h_layout.addWidget(lbl_icon)
 
         t_col = QVBoxLayout()
         t_col.setSpacing(2)
         lbl_title = QLabel("Genome-Wide Primer Specificity Screening")
-        themed(lbl_title, "font-size: 17px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_title, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         lbl_sub = QLabel(
             "Evaluate cancer hotspot PCR panels against complete human GRCh38 reference genomes with in-silico PCR and audit reporting."
         )
-        themed(lbl_sub, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(lbl_sub, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         t_col.addWidget(lbl_title)
         t_col.addWidget(lbl_sub)
         h_layout.addLayout(t_col)
@@ -182,10 +184,10 @@ class SpecificityView(QWidget):
         self.lbl_global_status = QLabel("● Ready")
         themed(self.lbl_global_status, """
             background-color: {BRAND_MINT};
-            color: {BRAND_FOREST};
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 12px;
+            color: {TEXT_BRAND};
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_1} {SPACE_3};
             border-radius: 6px;
             border: 1px solid {BRAND_SAGE};
         """)
@@ -203,10 +205,10 @@ class SpecificityView(QWidget):
             QTabBar::tab {{
                 background: {SURFACE_SAGE};
                 color: {TEXT_SECONDARY};
-                font-size: 12px;
-                font-weight: 700;
-                padding: 8px 18px;
-                margin-right: 4px;
+                font-size: {TEXT_SM};
+                font-weight: {WEIGHT_STRONG};
+                padding: {SPACE_2} {SPACE_5};
+                margin-right: {SPACE_1};
                 border-top-left-radius: 6px;
                 border-top-right-radius: 6px;
             }}
@@ -242,7 +244,7 @@ class SpecificityView(QWidget):
         self.progress_frame = QFrame()
         self.progress_frame.setObjectName("progressFrame")
         themed(self.progress_frame, """
-            QFrame#progressFrame {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 8px 12px; }}
+            QFrame#progressFrame {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_2} {SPACE_3}; }}
         """)
         pf_layout = QVBoxLayout(self.progress_frame)
         pf_layout.setContentsMargins(6, 4, 6, 4)
@@ -251,7 +253,7 @@ class SpecificityView(QWidget):
         pr_row = QHBoxLayout()
         pr_row.setSpacing(10)
         self.lbl_task_desc = QLabel("System idle.")
-        themed(self.lbl_task_desc, "font-size: 11px; font-weight: 600; color: {TEXT_PRIMARY};")
+        themed(self.lbl_task_desc, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_PRIMARY};")
         pr_row.addWidget(self.lbl_task_desc)
         pr_row.addStretch()
 
@@ -262,7 +264,7 @@ class SpecificityView(QWidget):
                 color: #991B1B;
                 border: 1px solid #F87171;
                 border-radius: 4px;
-                padding: 3px 10px;
+                padding: 4px 12px;
                 font-size: 11px;
                 font-weight: 600;
             }
@@ -285,7 +287,7 @@ class SpecificityView(QWidget):
                 background-color: {NEUTRAL_BORDER};
                 border-radius: 6px;
                 text-align: center;
-                font-size: 9px;
+                font-size: {TEXT_XS};
             }}
             QProgressBar::chunk {{
                 background-color: {BRAND_EMERALD};
@@ -308,20 +310,20 @@ class SpecificityView(QWidget):
         card = QFrame()
         card.setObjectName("card")
         themed(card, """
-            QFrame#card {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 12px; }}
+            QFrame#card {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         c_layout = QVBoxLayout(card)
         c_layout.setSpacing(10)
 
         lbl_section = QLabel("SELECT OR DOWNLOAD COMPLETE REFERENCE GENOME")
-        themed(lbl_section, "font-size: 12px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_section, "font-size: {TEXT_SM}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         c_layout.addWidget(lbl_section)
 
         # Mode Selection Row
         mode_box = QHBoxLayout()
         mode_box.setSpacing(16)
         lbl_mode = QLabel("Acquisition Mode:")
-        themed(lbl_mode, "font-weight: 700; font-size: 11px; color: {TEXT_PRIMARY};")
+        themed(lbl_mode, "font-weight: {WEIGHT_STRONG}; font-size: {TEXT_XS}; color: {TEXT_PRIMARY};")
         self.radio_mode_local = QRadioButton("Local reference — genome-wide (recommended)")
         self.radio_mode_local.setChecked(True)
         self.radio_mode_ucsc = QRadioButton("UCSC-assisted — specific locus intervals")
@@ -330,8 +332,8 @@ class SpecificityView(QWidget):
         mode_box.addWidget(self.radio_mode_ucsc)
         mode_box.addStretch()
 
-        self.lbl_ucsc_pill = QLabel("🌐 UCSC API: Checking...")
-        themed(self.lbl_ucsc_pill, "font-size: 11px; font-weight: 600; color: {TEXT_MUTED}; background: {NEUTRAL_BG}; border-radius: 4px; padding: 3px 8px;")
+        self.lbl_ucsc_pill = QLabel("UCSC API: Checking...")
+        themed(self.lbl_ucsc_pill, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_MUTED}; background: {NEUTRAL_BG}; border-radius: 4px; padding: {SPACE_1} {SPACE_2};")
         mode_box.addWidget(self.lbl_ucsc_pill)
         c_layout.addLayout(mode_box)
 
@@ -339,7 +341,7 @@ class SpecificityView(QWidget):
         row_sel = QHBoxLayout()
         row_sel.setSpacing(10)
         lbl_pick = QLabel("Registered References:")
-        themed(lbl_pick, "font-weight: 600; font-size: 12px; color: {TEXT_PRIMARY};")
+        themed(lbl_pick, "font-weight: {WEIGHT_MEDIUM}; font-size: {TEXT_SM}; color: {TEXT_PRIMARY};")
         self.combo_references = QComboBox()
         self.combo_references.setMinimumWidth(240)
         self.combo_references.currentIndexChanged.connect(self._on_reference_selected)
@@ -352,23 +354,23 @@ class SpecificityView(QWidget):
         row_actions = QHBoxLayout()
         row_actions.setSpacing(8)
 
-        btn_browse = QPushButton("📁  Browse Local FASTA...")
-        themed(btn_browse, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-size: 11px;")
+        btn_browse = icon_button("Browse Local FASTA...", "folder", role="on-dark")
+        themed(btn_browse, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         btn_browse.clicked.connect(self._on_browse_local_reference)
         row_actions.addWidget(btn_browse)
 
-        btn_dl = QPushButton("⬇  NCBI GRCh38.p14")
-        themed(btn_dl, "background: {SUCCESS_TEXT_DEEPER}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-size: 11px;")
+        btn_dl = icon_button("NCBI GRCh38.p14", "download", role="on-dark")
+        themed(btn_dl, "background: {ACCENT_GREEN_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         btn_dl.clicked.connect(self._on_guided_download_grch38)
         row_actions.addWidget(btn_dl)
 
-        btn_dl_ucsc = QPushButton("⬇  UCSC hg38 BigZips")
-        themed(btn_dl_ucsc, "background: {INFO_TEXT}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-size: 11px;")
+        btn_dl_ucsc = icon_button("UCSC hg38 BigZips", "download", role="on-dark")
+        themed(btn_dl_ucsc, "background: {ACCENT_CYAN_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         btn_dl_ucsc.clicked.connect(self._on_guided_download_ucsc_hg38)
         row_actions.addWidget(btn_dl_ucsc)
 
-        btn_fetch_ucsc = QPushButton("🌐  Fetch UCSC Intervals...")
-        themed(btn_fetch_ucsc, "background: {VIOLET_TEXT}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-size: 11px;")
+        btn_fetch_ucsc = icon_button("Fetch UCSC Intervals...", "globe", role="on-dark")
+        themed(btn_fetch_ucsc, "background: {ACCENT_VIOLET_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         btn_fetch_ucsc.clicked.connect(self._on_fetch_ucsc_intervals)
         row_actions.addWidget(btn_fetch_ucsc)
         row_actions.addStretch()
@@ -381,32 +383,32 @@ class SpecificityView(QWidget):
         self.ref_details_card = QFrame()
         self.ref_details_card.setObjectName("refDetailsCard")
         themed(self.ref_details_card, """
-            QFrame#refDetailsCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 14px; }}
+            QFrame#refDetailsCard {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_4}; }}
         """)
         rd_layout = QVBoxLayout(self.ref_details_card)
         rd_layout.setSpacing(8)
 
         lbl_md_title = QLabel("CURRENT REFERENCE ASSEMBLY METADATA")
-        themed(lbl_md_title, "font-size: 11px; font-weight: 800; color: {TEXT_BRAND}; letter-spacing: 0.5px;")
+        themed(lbl_md_title, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND}; letter-spacing: 0.5px;")
         rd_layout.addWidget(lbl_md_title)
 
         self.txt_ref_metadata = QTextEdit()
         self.txt_ref_metadata.setReadOnly(True)
         self.txt_ref_metadata.setFixedHeight(120)
         self.txt_ref_metadata.setFont(QFont("Consolas", 10))
-        themed(self.txt_ref_metadata, "background: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 8px;")
+        themed(self.txt_ref_metadata, "background: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_2};")
         rd_layout.addWidget(self.txt_ref_metadata)
 
         # Index verification card
         idx_row = QHBoxLayout()
         idx_row.setSpacing(12)
         self.lbl_index_status = QLabel("Index Status: Not Checked")
-        themed(self.lbl_index_status, "font-weight: 700; font-size: 12px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_index_status, "font-weight: {WEIGHT_STRONG}; font-size: {TEXT_SM}; color: {TEXT_SECONDARY};")
         idx_row.addWidget(self.lbl_index_status)
         idx_row.addStretch()
 
-        self.btn_build_index = QPushButton("⚡  Build / Verify Search Index")
-        themed(self.btn_build_index, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 6px 16px; border-radius: 6px;")
+        self.btn_build_index = icon_button("Build / Verify Search Index", "bolt", role="on-dark")
+        themed(self.btn_build_index, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         self.btn_build_index.clicked.connect(self._on_build_or_verify_index)
         idx_row.addWidget(self.btn_build_index)
         rd_layout.addLayout(idx_row)
@@ -418,7 +420,7 @@ class SpecificityView(QWidget):
         nav_row = QHBoxLayout()
         nav_row.addStretch()
         btn_next = QPushButton("Proceed to Primer Panel →")
-        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 8px 20px; border-radius: 6px;")
+        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_next.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(1))
         nav_row.addWidget(btn_next)
         layout.addLayout(nav_row)
@@ -438,18 +440,18 @@ class SpecificityView(QWidget):
         act_row = QHBoxLayout()
         act_row.setSpacing(10)
 
-        btn_import = QPushButton("📂  Import Panel (CSV / TSV / FASTA)...")
-        themed(btn_import, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 14px; border-radius: 6px;")
+        btn_import = icon_button("Import Panel (CSV / TSV / FASTA)...", "folder", role="on-dark")
+        themed(btn_import, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_import.clicked.connect(self._on_import_panel_file)
         act_row.addWidget(btn_import)
 
-        btn_load_crc = QPushButton("🧬  Load CRC Cancer Hotspots Panel (KRAS/BRAF/NRAS/PIK3CA)")
-        themed(btn_load_crc, "background: {INFO_TEXT}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 6px 14px; border-radius: 6px;")
+        btn_load_crc = icon_button("Load CRC Cancer Hotspots Panel (KRAS/BRAF/NRAS/PIK3CA)", "dna", role="on-dark")
+        themed(btn_load_crc, "background: {ACCENT_CYAN_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_load_crc.clicked.connect(self._on_load_builtin_crc_panel)
         act_row.addWidget(btn_load_crc)
 
-        btn_tpl = QPushButton("📄  Download CSV Template")
-        themed(btn_tpl, "background: transparent; color: {BRAND_TEAL}; border: 1px solid {BORDER_DEFAULT}; font-weight: 600; padding: 6px 14px; border-radius: 6px;")
+        btn_tpl = icon_button("Download CSV Template", "file")
+        themed(btn_tpl, "background: transparent; color: {BRAND_TEAL}; border: 1px solid {BORDER_DEFAULT}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_tpl.clicked.connect(self._on_download_csv_template)
         act_row.addWidget(btn_tpl)
 
@@ -475,8 +477,9 @@ class SpecificityView(QWidget):
         sf_row = QHBoxLayout()
         sf_row.setSpacing(10)
         self.txt_filter_primers = QLineEdit()
-        self.txt_filter_primers.setPlaceholderText("🔍  Filter primers by Primer ID, Pair ID, Gene, or Variant...")
-        themed(self.txt_filter_primers, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 5px 10px;")
+        self.txt_filter_primers.setPlaceholderText("Filter primers by Primer ID, Pair ID, Gene, or Variant...")
+        self.txt_filter_primers.addAction(icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition)
+        themed(self.txt_filter_primers, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_1} {SPACE_3};")
         self.txt_filter_primers.textChanged.connect(self._filter_primers_table)
         sf_row.addWidget(self.txt_filter_primers)
         layout.addLayout(sf_row)
@@ -497,13 +500,13 @@ class SpecificityView(QWidget):
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 gridline-color: {NEUTRAL_BORDER};
-                font-size: 11px;
+                font-size: {TEXT_XS};
             }}
             QHeaderView::section {{
                 background-color: {NEUTRAL_BG};
                 color: {TEXT_SLATE};
-                font-weight: 700;
-                padding: 6px;
+                font-weight: {WEIGHT_STRONG};
+                padding: {SPACE_2};
                 border: none;
                 border-bottom: 1px solid {NEUTRAL_BORDER2};
             }}
@@ -512,14 +515,14 @@ class SpecificityView(QWidget):
 
         # Step navigation
         nav_row = QHBoxLayout()
-        btn_back = QPushButton("← Back to Reference")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: 8px 16px; border-radius: 6px;")
+        btn_back = icon_button("Back to Reference", "arrow-left", role="on-dark")
+        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(0))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
 
         btn_next = QPushButton("Proceed to Search Configuration →")
-        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 8px 20px; border-radius: 6px;")
+        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_next.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(2))
         nav_row.addWidget(btn_next)
         layout.addLayout(nav_row)
@@ -539,13 +542,13 @@ class SpecificityView(QWidget):
         card_eng = QFrame()
         card_eng.setObjectName("cardEng")
         themed(card_eng, """
-            QFrame#cardEng {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 12px; }}
+            QFrame#cardEng {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         ce_layout = QVBoxLayout(card_eng)
         ce_layout.setSpacing(8)
 
         lbl_eng_title = QLabel("SEARCH BACKEND ENGINE")
-        themed(lbl_eng_title, "font-size: 12px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_eng_title, "font-size: {TEXT_SM}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         ce_layout.addWidget(lbl_eng_title)
 
         self.combo_backend = QComboBox()
@@ -557,7 +560,7 @@ class SpecificityView(QWidget):
         ce_layout.addWidget(self.combo_backend)
 
         self.lbl_backend_desc = QLabel("Loading engine details...")
-        themed(self.lbl_backend_desc, "font-size: 11px; color: {TEXT_SECONDARY};")
+        themed(self.lbl_backend_desc, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         ce_layout.addWidget(self.lbl_backend_desc)
         layout.addWidget(card_eng)
 
@@ -565,13 +568,13 @@ class SpecificityView(QWidget):
         card_params = QFrame()
         card_params.setObjectName("cardParams")
         themed(card_params, """
-            QFrame#cardParams {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 14px; }}
+            QFrame#cardParams {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_4}; }}
         """)
         cp_layout = QVBoxLayout(card_params)
         cp_layout.setSpacing(12)
 
         lbl_p_title = QLabel("PCR SCREENING & MISMATCH PARAMETERS")
-        themed(lbl_p_title, "font-size: 11px; font-weight: 800; color: {TEXT_BRAND}; letter-spacing: 0.5px;")
+        themed(lbl_p_title, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND}; letter-spacing: 0.5px;")
         cp_layout.addWidget(lbl_p_title)
 
         grid = QHBoxLayout()
@@ -667,14 +670,14 @@ class SpecificityView(QWidget):
         # Action Button: Run Screening
         run_box = QHBoxLayout()
         run_box.setSpacing(12)
-        self.btn_run_screening = QPushButton("▶  Run Genome-Wide Primer Specificity Screening")
+        self.btn_run_screening = icon_button("Run Genome-Wide Primer Specificity Screening", "play", role="on-dark")
         themed(self.btn_run_screening, """
             QPushButton {{
                 background-color: {BRAND_FOREST};
                 color: {TEXT_ON_DARK};
-                font-size: 14px;
-                font-weight: 800;
-                padding: 10px 24px;
+                font-size: {TEXT_BASE};
+                font-weight: {WEIGHT_STRONG};
+                padding: {SPACE_3} {SPACE_6};
                 border-radius: 8px;
             }}
             QPushButton:hover {{
@@ -689,14 +692,14 @@ class SpecificityView(QWidget):
 
         # Step navigation
         nav_row = QHBoxLayout()
-        btn_back = QPushButton("← Back to Primer Panel")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: 8px 16px; border-radius: 6px;")
+        btn_back = icon_button("Back to Primer Panel", "arrow-left", role="on-dark")
+        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(1))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
 
         btn_next = QPushButton("Proceed to Screening Results →")
-        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 8px 20px; border-radius: 6px;")
+        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_next.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(3))
         nav_row.addWidget(btn_next)
         layout.addLayout(nav_row)
@@ -729,13 +732,14 @@ class SpecificityView(QWidget):
         f_bar.addWidget(self.combo_status_filter)
 
         self.txt_filter_results = QLineEdit()
-        self.txt_filter_results.setPlaceholderText("🔍  Search Gene, Variant, Primer, Chromosome...")
-        themed(self.txt_filter_results, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 4px 8px; font-size: 11px;")
+        self.txt_filter_results.setPlaceholderText("Search Gene, Variant, Primer, Chromosome...")
+        self.txt_filter_results.addAction(icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition)
+        themed(self.txt_filter_results, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_1} {SPACE_2}; font-size: {TEXT_XS};")
         self.txt_filter_results.textChanged.connect(self._filter_results_tables)
         f_bar.addWidget(self.txt_filter_results)
 
-        self.btn_annotate_ucsc = QPushButton("🌐 Annotate Loci via UCSC API")
-        themed(self.btn_annotate_ucsc, "background: {INFO_TEXT}; color: {TEXT_ON_DARK}; font-weight: 600; padding: 4px 12px; border-radius: 6px; font-size: 11px;")
+        self.btn_annotate_ucsc = icon_button("Annotate Loci via UCSC API", "globe", role="on-dark")
+        themed(self.btn_annotate_ucsc, "background: {ACCENT_CYAN_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         self.btn_annotate_ucsc.clicked.connect(self._on_annotate_off_targets_ucsc)
         f_bar.addWidget(self.btn_annotate_ucsc)
 
@@ -745,12 +749,12 @@ class SpecificityView(QWidget):
         self.banner_interval_limited = QFrame()
         self.banner_interval_limited.setObjectName("bannerIntervalLimited")
         themed(self.banner_interval_limited, """
-            QFrame#bannerIntervalLimited {{ background-color: {WARN_BG}; border: 1px solid {STATUS_WARNING}; border-radius: 6px; padding: 6px 12px; }}
+            QFrame#bannerIntervalLimited {{ background-color: {WARN_BG}; border: 1px solid {STATUS_WARNING}; border-radius: 6px; padding: {SPACE_2} {SPACE_3}; }}
         """)
         b_lay = QHBoxLayout(self.banner_interval_limited)
         b_lay.setContentsMargins(0, 0, 0, 0)
-        lbl_b = QLabel("⚠️  INTERVAL-LIMITED SEARCH: Screened against specific target intervals. Negative findings do NOT confirm genome-wide specificity.")
-        themed(lbl_b, "color: {WARN_TEXT_DEEP}; font-size: 11px; font-weight: 700;")
+        lbl_b = QLabel("INTERVAL-LIMITED SEARCH: Screened against specific target intervals. Negative findings do NOT confirm genome-wide specificity.")
+        themed(lbl_b, "color: {WARN_TEXT_DEEP}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG};")
         b_lay.addWidget(lbl_b)
         self.banner_interval_limited.hide()
         layout.addWidget(self.banner_interval_limited)
@@ -762,9 +766,9 @@ class SpecificityView(QWidget):
         themed(self.results_subtabs, """
             QTabBar::tab {{
                 background: {SURFACE_SAGE};
-                font-size: 11px;
-                font-weight: 700;
-                padding: 6px 14px;
+                font-size: {TEXT_XS};
+                font-weight: {WEIGHT_STRONG};
+                padding: {SPACE_2} {SPACE_4};
             }}
             QTabBar::tab:selected {{
                 background: {BRAND_TEAL};
@@ -813,21 +817,21 @@ class SpecificityView(QWidget):
         evidence_frame = QFrame()
         evidence_frame.setObjectName("evidenceFrame")
         themed(evidence_frame, """
-            QFrame#evidenceFrame {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+            QFrame#evidenceFrame {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         ev_layout = QVBoxLayout(evidence_frame)
         ev_layout.setContentsMargins(6, 6, 6, 6)
         ev_layout.setSpacing(6)
 
         lbl_ev_title = QLabel("EVIDENCE INSPECTOR & CLASSIFICATION RATIONALE")
-        themed(lbl_ev_title, "font-size: 11px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_ev_title, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         ev_layout.addWidget(lbl_ev_title)
 
         self.txt_evidence = QTextEdit()
         self.txt_evidence.setReadOnly(True)
         self.txt_evidence.setFixedHeight(110)
         self.txt_evidence.setFont(QFont("Consolas", 10))
-        themed(self.txt_evidence, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 6px;")
+        themed(self.txt_evidence, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_2};")
         ev_layout.addWidget(self.txt_evidence)
 
         splitter.addWidget(evidence_frame)
@@ -836,14 +840,14 @@ class SpecificityView(QWidget):
 
         # Step navigation
         nav_row = QHBoxLayout()
-        btn_back = QPushButton("← Back to Search Config")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: 8px 16px; border-radius: 6px;")
+        btn_back = icon_button("Back to Search Config", "arrow-left", role="on-dark")
+        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(2))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
 
         btn_next = QPushButton("Proceed to Audit and Export →")
-        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 8px 20px; border-radius: 6px;")
+        themed(btn_next, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_next.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(4))
         nav_row.addWidget(btn_next)
         layout.addLayout(nav_row)
@@ -863,13 +867,13 @@ class SpecificityView(QWidget):
         card = QFrame()
         card.setObjectName("card")
         themed(card, """
-            QFrame#card {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 12px; }}
+            QFrame#card {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         c_layout = QVBoxLayout(card)
         c_layout.setSpacing(8)
 
         lbl_aud_title = QLabel("STANDARDIZED AUDIT & REGULATORY EXPORT")
-        themed(lbl_aud_title, "font-size: 12px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_aud_title, "font-size: {TEXT_SM}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         c_layout.addWidget(lbl_aud_title)
 
         row_dest = QHBoxLayout()
@@ -879,17 +883,17 @@ class SpecificityView(QWidget):
         self.txt_export_dir = QLineEdit()
         default_export = str(self.project_dir / "specificity_audit_exports")
         self.txt_export_dir.setText(default_export)
-        themed(self.txt_export_dir, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 5px;")
+        themed(self.txt_export_dir, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_1};")
         row_dest.addWidget(lbl_dir)
         row_dest.addWidget(self.txt_export_dir)
 
         btn_ch_dir = QPushButton("Browse...")
-        themed(btn_ch_dir, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: 5px 12px; border-radius: 6px;")
+        themed(btn_ch_dir, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
         btn_ch_dir.clicked.connect(self._on_browse_export_dir)
         row_dest.addWidget(btn_ch_dir)
 
-        btn_export = QPushButton("🚀  Generate All 6 Audit Artifacts")
-        themed(btn_export, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 6px 16px; border-radius: 6px;")
+        btn_export = icon_button("Generate All 6 Audit Artifacts", "play", role="on-dark")
+        themed(btn_export, "background: {BRAND_FOREST}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_export.clicked.connect(self._on_export_audit_artifacts)
         row_dest.addWidget(btn_export)
 
@@ -898,26 +902,26 @@ class SpecificityView(QWidget):
 
         # Artifacts Checklist and Live Report Preview
         rep_box = QGroupBox("Generated Audit Report Preview (screening_report.md)")
-        themed(rep_box, "font-weight: 700; color: {TEXT_BRAND}; font-size: 11px;")
+        themed(rep_box, "font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND}; font-size: {TEXT_XS};")
         rb_layout = QVBoxLayout(rep_box)
         self.txt_report_preview = QTextEdit()
         self.txt_report_preview.setReadOnly(True)
         self.txt_report_preview.setFont(QFont("Consolas", 10))
-        themed(self.txt_report_preview, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 8px;")
+        themed(self.txt_report_preview, "background: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_2};")
         self.txt_report_preview.setPlaceholderText("Report preview will appear after exporting audit files or running a screening.")
         rb_layout.addWidget(self.txt_report_preview)
         layout.addWidget(rep_box)
 
         # Step navigation
         nav_row = QHBoxLayout()
-        btn_back = QPushButton("← Back to Screening Results")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: 8px 16px; border-radius: 6px;")
+        btn_back = icon_button("Back to Screening Results", "arrow-left", role="on-dark")
+        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(3))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
 
-        btn_open_folder = QPushButton("📂  Open Export Folder in Explorer")
-        themed(btn_open_folder, "background: {BRAND_TEAL_BRIGHT}; color: {TEXT_ON_DARK}; font-weight: 700; padding: 8px 20px; border-radius: 6px;")
+        btn_open_folder = icon_button("Open Export Folder in Explorer", "folder", role="on-dark")
+        themed(btn_open_folder, "background: {BRAND_TEAL_BRIGHT}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_open_folder.clicked.connect(self._on_open_export_folder)
         nav_row.addWidget(btn_open_folder)
         layout.addLayout(nav_row)
@@ -929,15 +933,15 @@ class SpecificityView(QWidget):
     # =========================================================================
     def _create_stat_pill(self, label: str, val: str, bg: str, fg: str) -> QFrame:
         f = QFrame()
-        f.setStyleSheet(f"background-color: {bg}; border-radius: 8px; padding: 6px 12px;")
+        f.setStyleSheet(f"background-color: {bg}; border-radius: 8px; padding: 8px 12px;")
         l = QVBoxLayout(f)
         l.setContentsMargins(4, 4, 4, 4)
         l.setSpacing(2)
         lbl_t = QLabel(label)
-        lbl_t.setStyleSheet(f"font-size: 9px; font-weight: 800; color: {fg};")
+        lbl_t.setStyleSheet(f"font-size: 11px; font-weight: 700; color: {fg};")
         lbl_v = QLabel(val)
         lbl_v.setObjectName("valLabel")
-        lbl_v.setStyleSheet(f"font-size: 13px; font-weight: 800; color: {fg};")
+        lbl_v.setStyleSheet(f"font-size: 13px; font-weight: 700; color: {fg};")
         l.addWidget(lbl_t)
         l.addWidget(lbl_v)
         return f
@@ -1007,11 +1011,11 @@ class SpecificityView(QWidget):
 
         is_valid, msg = backend.validate_index(self.current_reference, idx_dir)
         if is_valid:
-            self.lbl_index_status.setText(f"Index Status: ✅ Ready & Validated ({backend.name})")
-            themed(self.lbl_index_status, "font-weight: 700; font-size: 12px; color: {SUCCESS_TEXT_DEEP};")
+            self.lbl_index_status.setText(f"Index Status: Ready & Validated ({backend.name})")
+            themed(self.lbl_index_status, "font-weight: {WEIGHT_STRONG}; font-size: {TEXT_SM}; color: {SUCCESS_TEXT_DEEP};")
         else:
-            self.lbl_index_status.setText(f"Index Status: ⚠️ Needs Indexing ({msg})")
-            themed(self.lbl_index_status, "font-weight: 700; font-size: 12px; color: {WARN_TEXT_MID};")
+            self.lbl_index_status.setText(f"Index Status: Needs Indexing ({msg})")
+            themed(self.lbl_index_status, "font-weight: {WEIGHT_STRONG}; font-size: {TEXT_SM}; color: {WARN_TEXT_MID};")
 
     def _on_browse_local_reference(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -1084,11 +1088,11 @@ class SpecificityView(QWidget):
         def _on_done(res):
             online, msg = res
             if online:
-                self.lbl_ucsc_pill.setText("🌐 UCSC API: Connected (hg38)")
-                themed(self.lbl_ucsc_pill, "font-size: 11px; font-weight: 700; color: {SUCCESS_TEXT_DEEP}; background: {SUCCESS_BG}; border-radius: 4px; padding: 3px 8px;")
+                self.lbl_ucsc_pill.setText("UCSC API: Connected (hg38)")
+                themed(self.lbl_ucsc_pill, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {SUCCESS_TEXT_DEEP}; background: {SUCCESS_BG}; border-radius: 4px; padding: {SPACE_1} {SPACE_2};")
             else:
-                self.lbl_ucsc_pill.setText("🌐 UCSC API: Offline")
-                themed(self.lbl_ucsc_pill, "font-size: 11px; font-weight: 700; color: {WARN_TEXT_MID}; background: {WARN_BG}; border-radius: 4px; padding: 3px 8px;")
+                self.lbl_ucsc_pill.setText("UCSC API: Offline")
+                themed(self.lbl_ucsc_pill, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {WARN_TEXT_MID}; background: {WARN_BG}; border-radius: 4px; padding: {SPACE_1} {SPACE_2};")
 
         t = SpecificityWorkerThread(target_fn=_check)
         t.finished_sig.connect(_on_done)
@@ -1634,7 +1638,7 @@ class SpecificityView(QWidget):
     def _start_task(self, name: str, fn, on_finished: Optional[Any] = None) -> None:
         self.lbl_task_desc.setText(f"Running: {name}...")
         self.lbl_global_status.setText("● Working...")
-        themed(self.lbl_global_status, "background-color: {WARN_BG}; color: {WARN_TEXT_MID}; padding: 5px 12px; border-radius: 6px;")
+        themed(self.lbl_global_status, "background-color: {WARN_BG}; color: {WARN_TEXT_MID}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
         self.progress_bar.setValue(0)
         self.btn_cancel.show()
 
@@ -1652,7 +1656,7 @@ class SpecificityView(QWidget):
         self.progress_bar.setValue(100)
         self.lbl_task_desc.setText("Operation completed successfully.")
         self.lbl_global_status.setText("● Ready")
-        themed(self.lbl_global_status, "background-color: {BRAND_MINT}; color: {BRAND_FOREST}; padding: 5px 12px; border-radius: 6px;")
+        themed(self.lbl_global_status, "background-color: {BRAND_MINT}; color: {TEXT_BRAND}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
         self.btn_cancel.hide()
         if callback:
             callback(res)
@@ -1661,7 +1665,7 @@ class SpecificityView(QWidget):
         self.progress_bar.setValue(0)
         self.lbl_task_desc.setText(f"Error: {err}")
         self.lbl_global_status.setText("● Error")
-        themed(self.lbl_global_status, "background-color: {ERROR_BG}; color: {ERROR_TEXT_DEEP}; padding: 5px 12px; border-radius: 6px;")
+        themed(self.lbl_global_status, "background-color: {ERROR_BG}; color: {ERROR_TEXT_DEEP}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
         self.btn_cancel.hide()
         QMessageBox.critical(self, "Task Error", f"An error occurred during execution:\n{err}")
 

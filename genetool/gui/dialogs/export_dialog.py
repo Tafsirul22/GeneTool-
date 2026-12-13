@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from genetool.core.models import SequenceRecord
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_EMERALD,
@@ -65,13 +66,13 @@ class SequenceExportDialog(QDialog):
 
         # Header Title
         title_row = QHBoxLayout()
-        icon_lbl = QLabel("📤")
+        icon_lbl = QLabel("")
         themed(icon_lbl, """
             background-color: {SELECTION_BG};
             color: {BRAND_TEAL};
-            font-size: 20px;
-            font-weight: bold;
-            padding: 6px;
+            font-size: {TEXT_LG};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_2};
             border-radius: 8px;
             min-width: 24px;
             max-width: 24px;
@@ -84,9 +85,9 @@ class SequenceExportDialog(QDialog):
         hdr_v = QVBoxLayout()
         hdr_v.setSpacing(2)
         lbl_head = QLabel("Export Sequence Records")
-        themed(lbl_head, "font-size: 16px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_head, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_sub = QLabel("Select export scope, destination format, and molecule separation policy.")
-        themed(lbl_sub, "font-size: 12px; color: {TEXT_SECONDARY};")
+        themed(lbl_sub, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY};")
         hdr_v.addWidget(lbl_head)
         hdr_v.addWidget(lbl_sub)
         title_row.addLayout(hdr_v)
@@ -97,14 +98,14 @@ class SequenceExportDialog(QDialog):
         card_scope = QFrame()
         card_scope.setObjectName("cardScope")
         themed(card_scope, """
-            QFrame#cardScope {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+            QFrame#cardScope {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         v_scope = QVBoxLayout(card_scope)
         v_scope.setContentsMargins(8, 8, 8, 8)
         v_scope.setSpacing(6)
 
         lbl_sc = QLabel("1. Export Scope:")
-        themed(lbl_sc, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_sc, "font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; font-size: {TEXT_BASE}; border: none; background: transparent;")
         v_scope.addWidget(lbl_sc)
 
         self.btn_grp_scope = QButtonGroup(self)
@@ -136,14 +137,14 @@ class SequenceExportDialog(QDialog):
         card_fmt = QFrame()
         card_fmt.setObjectName("cardFmt")
         themed(card_fmt, """
-            QFrame#cardFmt {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+            QFrame#cardFmt {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         v_fmt = QVBoxLayout(card_fmt)
         v_fmt.setContentsMargins(8, 8, 8, 8)
         v_fmt.setSpacing(6)
 
         lbl_fmt = QLabel("2. Destination Format:")
-        themed(lbl_fmt, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_fmt, "font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; font-size: {TEXT_BASE}; border: none; background: transparent;")
         v_fmt.addWidget(lbl_fmt)
 
         self.btn_grp_fmt = QButtonGroup(self)
@@ -169,13 +170,13 @@ class SequenceExportDialog(QDialog):
 
         # 3. Mixed Molecule Handling Card (Visible when needed)
         self.card_mixed = QFrame()
-        self.card_mixed.setStyleSheet(f"background-color: #FFFDF5; border: 1px solid #F4E5C3; border-radius: 8px; padding: 10px;")
+        self.card_mixed.setStyleSheet(f"background-color: #FFFDF5; border: 1px solid #F4E5C3; border-radius: 8px; padding: 12px;")
         v_mixed = QVBoxLayout(self.card_mixed)
         v_mixed.setContentsMargins(8, 8, 8, 8)
         v_mixed.setSpacing(6)
 
-        self.lbl_mixed_warn = QLabel("⚠️ Mixed Dataset Detected:")
-        themed(self.lbl_mixed_warn, "font-weight: 700; color: {WARN_TEXT_AMBER}; font-size: 12px; border: none; background: transparent;")
+        self.lbl_mixed_warn = QLabel("Mixed Dataset Detected:")
+        themed(self.lbl_mixed_warn, "font-weight: {WEIGHT_STRONG}; color: {WARN_TEXT_AMBER}; font-size: {TEXT_SM}; border: none; background: transparent;")
         v_mixed.addWidget(self.lbl_mixed_warn)
 
         self.btn_grp_mixed = QButtonGroup(self)
@@ -200,14 +201,14 @@ class SequenceExportDialog(QDialog):
         card_dest = QFrame()
         card_dest.setObjectName("cardDest")
         themed(card_dest, """
-            QFrame#cardDest {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px; }}
+            QFrame#cardDest {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3}; }}
         """)
         v_dest = QVBoxLayout(card_dest)
         v_dest.setContentsMargins(8, 8, 8, 8)
         v_dest.setSpacing(6)
 
         lbl_dst = QLabel("3. Destination Output File:")
-        themed(lbl_dst, "font-weight: 700; color: {TEXT_PRIMARY}; font-size: 13px; border: none; background: transparent;")
+        themed(lbl_dst, "font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; font-size: {TEXT_BASE}; border: none; background: transparent;")
         v_dest.addWidget(lbl_dst)
 
         row_dest = QHBoxLayout()
@@ -233,13 +234,13 @@ class SequenceExportDialog(QDialog):
         btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(btn_cancel)
 
-        btn_export = QPushButton("✓ Export Sequences")
+        btn_export = icon_button("Export Sequences", "check", role="on-dark")
         themed(btn_export, """
             QPushButton {{
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
-                font-weight: 700;
-                padding: 8px 20px;
+                font-weight: {WEIGHT_STRONG};
+                padding: {SPACE_2} {SPACE_5};
                 border-radius: 6px;
                 min-height: 32px;
             }}

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from genetool import __version__
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import DARK_STYLE, LIGHT_STYLE
 from genetool.gui.views.fetcher_view import FetcherView
 from genetool.gui.views.home_view import HomeScreen
@@ -94,7 +95,7 @@ class MainWindow(QMainWindow):
         alert_layout.addWidget(self.lbl_alert_text)
         alert_layout.addStretch()
 
-        btn_dismiss_alert = QPushButton("✕")
+        btn_dismiss_alert = icon_button("", "close")
         btn_dismiss_alert.clicked.connect(lambda: self.alert_frame.hide())
         alert_layout.addWidget(btn_dismiss_alert)
 
@@ -159,21 +160,21 @@ class MainWindow(QMainWindow):
 
         nav_groups = [
             ("WORKFLOW", [
-                ("home", "🏠  Home"),
-                ("fetcher", "📥  Sequence Fetcher"),
-                ("library", "📚  Local Library"),
+                ("home", "home", "Home"),
+                ("fetcher", "download", "Sequence Fetcher"),
+                ("library", "library", "Local Library"),
             ]),
             ("ANALYSIS", [
-                ("tools", "🧬  Transcript && Protein"),
-                ("workspace", "🔀  Alignment && Workspace"),
-                ("phylo", "🌳  Phylogenetic Trees"),
-                ("primer_design", "🔬  Primer Design && PCR"),
-                ("specificity", "🎯  Primer Specificity"),
-                ("cloning", "🧪  Cloning Designer"),
+                ("tools", "dna", "Transcript && Protein"),
+                ("workspace", "align", "Alignment && Workspace"),
+                ("phylo", "tree", "Phylogenetic Trees"),
+                ("primer_design", "microscope", "Primer Design && PCR"),
+                ("specificity", "target", "Primer Specificity"),
+                ("cloning", "flask", "Cloning Designer"),
             ]),
             ("SYSTEM", [
-                ("tasks", "⚡  Task Manager"),
-                ("settings", "⚙  Settings"),
+                ("tasks", "bolt", "Task Manager"),
+                ("settings", "settings", "Settings"),
             ])
         ]
 
@@ -182,8 +183,9 @@ class MainWindow(QMainWindow):
             lbl_grp.setObjectName("navSectionHeader")
             side_layout.addWidget(lbl_grp)
 
-            for key, label in items:
-                b = QPushButton(label)
+            for key, icon_name, label in items:
+                # The rail is dark in both themes, so its icons are tinted for it.
+                b = icon_button(label, icon_name, role="on-dark", icon_size=17)
                 b.setProperty("class", "navBtn")
                 b.setCursor(Qt.CursorShape.PointingHandCursor)
                 b.clicked.connect(lambda checked=False, k=key: self.navigate_to(k))
@@ -208,7 +210,7 @@ class MainWindow(QMainWindow):
         self.lbl_offline_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(self.lbl_offline_badge)
 
-        self.lbl_side_proj = QLabel(f"📁 {self.project.project_dir.name}")
+        self.lbl_side_proj = QLabel(f"{self.project.project_dir.name}")
         self.lbl_side_proj.setObjectName("sidebarProject")
         self.lbl_side_proj.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(self.lbl_side_proj)
@@ -218,7 +220,7 @@ class MainWindow(QMainWindow):
         lbl_mem.setAlignment(Qt.AlignmentFlag.AlignCenter)
         bot_layout.addWidget(lbl_mem)
 
-        btn_about = QPushButton("ℹ  About && Credits")
+        btn_about = icon_button("About && Credits", "info")
         btn_about.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_about.setObjectName("aboutBtn")
         btn_about.clicked.connect(self._on_open_about_dialog)
@@ -243,7 +245,10 @@ class MainWindow(QMainWindow):
         top_bar_layout.setSpacing(12)
 
         self.txt_global_search = QLineEdit()
-        self.txt_global_search.setPlaceholderText("🔍  Search sequences, tools, or help...")
+        self.txt_global_search.setPlaceholderText("Search sequences, tools, or help...")
+        self.txt_global_search.addAction(
+            icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition
+        )
         self.txt_global_search.setMinimumWidth(320)
         self.txt_global_search.setMaximumWidth(460)
         self.txt_global_search.setMinimumHeight(32)
@@ -252,7 +257,7 @@ class MainWindow(QMainWindow):
         top_bar_layout.addWidget(self.txt_global_search)
         top_bar_layout.addStretch()
 
-        btn_top_settings = QPushButton("⚙  Settings")
+        btn_top_settings = icon_button("Settings", "settings")
         btn_top_settings.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_top_settings.setProperty("class", "topBarBtn")
         btn_top_settings.clicked.connect(lambda: self.navigate_to("settings"))
@@ -499,7 +504,7 @@ class MainWindow(QMainWindow):
             self.view_tools.project = self.project
             self.view_home.update_project_display(self.project.project_dir)
             self.lbl_status_proj.setText(f"Project: {self.project.project_dir.name}")
-            self.lbl_side_proj.setText(f"📁 {self.project.project_dir.name}")
+            self.lbl_side_proj.setText(f"{self.project.project_dir.name}")
             QMessageBox.information(self, "Project Opened", f"Opened project: {self.project.project_dir}")
         except Exception as e:
             QMessageBox.critical(self, "Project Open Error", f"Failed to open project: {e}")

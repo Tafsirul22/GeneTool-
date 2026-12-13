@@ -54,7 +54,7 @@ class ThirdPartyLicensesDialog(QDialog):
         layout.setSpacing(12)
 
         lbl = QLabel("Open-Source Software Notices & Dependencies")
-        themed(lbl, "font-size: 16px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         layout.addWidget(lbl)
 
         txt = QPlainTextEdit()
@@ -64,8 +64,8 @@ class ThirdPartyLicensesDialog(QDialog):
             border: 1px solid {BORDER_DEFAULT};
             border-radius: 6px;
             font-family: 'Cascadia Mono', 'Consolas', monospace;
-            font-size: 11px;
-            padding: 10px;
+            font-size: {TEXT_XS};
+            padding: {SPACE_3};
             color: {TEXT_PRIMARY};
         """)
 
@@ -163,7 +163,7 @@ class AboutCreditsDialog(QDialog):
                 background-color: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: 14px 18px;
+                padding: {SPACE_4} {SPACE_5};
             }}
             QFrame#aboutHeaderCard QLabel {{
                 background: transparent;
@@ -175,12 +175,12 @@ class AboutCreditsDialog(QDialog):
         h_layout.setSpacing(14)
 
         # Logo badge
-        logo_lbl = QLabel("🧬")
+        logo_lbl = QLabel("")
         logo_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         themed(logo_lbl, """
             background-color: {SELECTION_BG};
             color: {BRAND_TEAL};
-            font-size: 28px;
+            font-size: {TEXT_XL};
             border-radius: 12px;
             min-width: 52px;
             max-width: 52px;
@@ -196,14 +196,14 @@ class AboutCreditsDialog(QDialog):
         title_row = QHBoxLayout()
         title_row.setSpacing(8)
         lbl_app = QLabel("GeneTool — Bioinformatics Workstation")
-        themed(lbl_app, "font-size: 18px; font-weight: 800; color: {TEXT_PRIMARY};")
+        themed(lbl_app, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_ver = QLabel(f"v{self.profile.app_version}")
         themed(lbl_ver, """
             background-color: {BRAND_TEAL};
             color: {TEXT_ON_DARK};
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 7px;
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+            padding: {SPACE_1} {SPACE_2};
             border-radius: 8px;
         """)
         title_row.addWidget(lbl_app)
@@ -212,12 +212,12 @@ class AboutCreditsDialog(QDialog):
         t_box.addLayout(title_row)
 
         lbl_lead = QLabel(f"Created by {self.profile.name}  ·  BRAC University School of Life Sciences")
-        themed(lbl_lead, "font-size: 12px; font-weight: 600; color: {BRAND_TEAL};")
+        themed(lbl_lead, "font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM}; color: {BRAND_TEAL};")
         t_box.addWidget(lbl_lead)
 
         lbl_purp = QLabel(self.profile.app_purpose)
         lbl_purp.setWordWrap(True)
-        themed(lbl_purp, "font-size: 11px; color: {TEXT_SECONDARY}; line-height: 1.3;")
+        themed(lbl_purp, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY}; line-height: 1.3;")
         t_box.addWidget(lbl_purp)
 
         h_layout.addLayout(t_box, stretch=1)
@@ -236,12 +236,12 @@ class AboutCreditsDialog(QDialog):
             QTabBar::tab {{
                 background: {SURFACE_SAGE};
                 color: {TEXT_SECONDARY};
-                padding: 8px 16px;
-                font-weight: 600;
-                font-size: 12px;
+                padding: {SPACE_2} {SPACE_4};
+                font-weight: {WEIGHT_MEDIUM};
+                font-size: {TEXT_SM};
                 border-top-left-radius: 6px;
                 border-top-right-radius: 6px;
-                margin-right: 2px;
+                margin-right: {SPACE_1};
             }}
             QTabBar::tab:selected {{
                 background: {SURFACE_CARD};
@@ -277,9 +277,9 @@ class AboutCreditsDialog(QDialog):
                 color: {BRAND_TEAL};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: 6px 14px;
-                font-size: 12px;
-                font-weight: 600;
+                padding: {SPACE_2} {SPACE_4};
+                font-size: {TEXT_SM};
+                font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
                 background-color: {BORDER_SOFT};
@@ -295,9 +295,9 @@ class AboutCreditsDialog(QDialog):
                 background-color: {BRAND_TEAL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
-                padding: 6px 20px;
-                font-size: 12px;
-                font-weight: 700;
+                padding: {SPACE_2} {SPACE_5};
+                font-size: {TEXT_SM};
+                font-weight: {WEIGHT_STRONG};
                 min-width: 80px;
             }}
             QPushButton:hover {{
@@ -318,17 +318,17 @@ class AboutCreditsDialog(QDialog):
         dev_card = QFrame()
         dev_card.setObjectName("devCard")
         themed(dev_card, """
-            QFrame#devCard {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 10px; padding: 14px 16px; }}
+            QFrame#devCard {{ background-color: {SURFACE_APP}; border: 1px solid {BORDER_DEFAULT}; border-radius: 10px; padding: {SPACE_4} {SPACE_4}; }}
         """)
         d_layout = QVBoxLayout(dev_card)
         d_layout.setSpacing(6)
 
         lbl_name = QLabel(self.profile.name)
-        themed(lbl_name, "font-size: 18px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_name, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         d_layout.addWidget(lbl_name)
 
         lbl_role = QLabel(self.profile.title)
-        themed(lbl_role, "font-size: 13px; font-weight: 600; color: {TEXT_PRIMARY}; font-style: italic;")
+        themed(lbl_role, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_PRIMARY}; font-style: italic;")
         d_layout.addWidget(lbl_role)
 
         lbl_inst = QLabel(f"• Degree: {self.profile.degree}\n"
@@ -336,7 +336,7 @@ class AboutCreditsDialog(QDialog):
                           f"• School: {self.profile.school}\n"
                           f"• Location: {self.profile.location}\n"
                           f"• Expected Graduation: {self.profile.expected_graduation}")
-        themed(lbl_inst, "font-size: 12px; color: {TEXT_SECONDARY}; line-height: 1.5; margin-top: 4px;")
+        themed(lbl_inst, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY}; line-height: 1.5; margin-top: {SPACE_1};")
         d_layout.addWidget(lbl_inst)
         layout.addWidget(dev_card)
 
@@ -346,13 +346,13 @@ class AboutCreditsDialog(QDialog):
             background-color: #F2F8F5;
             border: 1px solid #BCE8D7;
             border-radius: 10px;
-            padding: 14px 16px;
+            padding: 16px 16px;
         """)
         i_layout = QVBoxLayout(info_card)
         i_layout.setSpacing(6)
 
         lbl_i_title = QLabel("Undergraduate Biotechnology & Bioinformatics Initiative")
-        themed(lbl_i_title, "font-size: 13px; font-weight: 700; color: {BRAND_TEAL};")
+        themed(lbl_i_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {BRAND_TEAL};")
         i_layout.addWidget(lbl_i_title)
 
         lbl_desc = QLabel(
@@ -363,7 +363,7 @@ class AboutCreditsDialog(QDialog):
             "into a modern, responsive Windows workstation."
         )
         lbl_desc.setWordWrap(True)
-        themed(lbl_desc, "font-size: 12px; color: {TEXT_PRIMARY}; line-height: 1.4;")
+        themed(lbl_desc, "font-size: {TEXT_SM}; color: {TEXT_PRIMARY}; line-height: 1.4;")
         i_layout.addWidget(lbl_desc)
         layout.addWidget(info_card)
         layout.addStretch()
@@ -383,28 +383,28 @@ class AboutCreditsDialog(QDialog):
             card = QFrame()
             card.setObjectName("card")
             themed(card, """
-                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 12px 14px; }}
+                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3} {SPACE_4}; }}
             """)
             c_layout = QVBoxLayout(card)
             c_layout.setSpacing(4)
 
             hdr = QHBoxLayout()
             lbl_org = QLabel(item["organization"])
-            themed(lbl_org, "font-size: 13px; font-weight: 700; color: {TEXT_BRAND};")
+            themed(lbl_org, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
             lbl_year = QLabel(item["year"])
-            themed(lbl_year, "font-size: 11px; font-weight: 600; color: {TEXT_MUTED};")
+            themed(lbl_year, "font-size: {TEXT_XS}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_MUTED};")
             hdr.addWidget(lbl_org)
             hdr.addStretch()
             hdr.addWidget(lbl_year)
             c_layout.addLayout(hdr)
 
             lbl_role = QLabel(item["role"])
-            themed(lbl_role, "font-size: 12px; font-weight: 600; color: {BRAND_TEAL};")
+            themed(lbl_role, "font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM}; color: {BRAND_TEAL};")
             c_layout.addWidget(lbl_role)
 
             lbl_sum = QLabel(item["summary"])
             lbl_sum.setWordWrap(True)
-            themed(lbl_sum, "font-size: 12px; color: {TEXT_SECONDARY}; line-height: 1.35; margin-top: 4px;")
+            themed(lbl_sum, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY}; line-height: 1.35; margin-top: {SPACE_1};")
             c_layout.addWidget(lbl_sum)
 
             layout.addWidget(card)
@@ -427,18 +427,18 @@ class AboutCreditsDialog(QDialog):
             card = QFrame()
             card.setObjectName("card")
             themed(card, """
-                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 12px 14px; }}
+                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3} {SPACE_4}; }}
             """)
             c_layout = QVBoxLayout(card)
             c_layout.setSpacing(4)
 
             lbl_t = QLabel(item["title"])
-            themed(lbl_t, "font-size: 13px; font-weight: 700; color: {BRAND_TEAL};")
+            themed(lbl_t, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {BRAND_TEAL};")
             c_layout.addWidget(lbl_t)
 
             lbl_d = QLabel(item["description"])
             lbl_d.setWordWrap(True)
-            themed(lbl_d, "font-size: 12px; color: {TEXT_SECONDARY}; line-height: 1.35;")
+            themed(lbl_d, "font-size: {TEXT_SM}; color: {TEXT_SECONDARY}; line-height: 1.35;")
             c_layout.addWidget(lbl_d)
 
             layout.addWidget(card)
@@ -461,17 +461,17 @@ class AboutCreditsDialog(QDialog):
             card = QFrame()
             card.setObjectName("card")
             themed(card, """
-                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: 10px 14px; }}
+                QFrame#card {{ background-color: {SURFACE_CARD}; border: 1px solid {BORDER_DEFAULT}; border-radius: 8px; padding: {SPACE_3} {SPACE_4}; }}
             """)
             c_layout = QVBoxLayout(card)
             c_layout.setSpacing(6)
             lbl_t = QLabel(title)
-            themed(lbl_t, "font-size: 13px; font-weight: 700; color: {TEXT_BRAND};")
+            themed(lbl_t, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
             c_layout.addWidget(lbl_t)
 
             bullets = "\n".join(f"•  {it}" for it in items)
             lbl_items = QLabel(bullets)
-            themed(lbl_items, "font-size: 12px; color: {TEXT_PRIMARY}; line-height: 1.45;")
+            themed(lbl_items, "font-size: {TEXT_SM}; color: {TEXT_PRIMARY}; line-height: 1.45;")
             c_layout.addWidget(lbl_items)
             return card
 
@@ -506,29 +506,29 @@ class AboutCreditsDialog(QDialog):
         c_layout.setSpacing(8)
 
         lbl_author = QLabel(f"Created by {self.profile.name}")
-        themed(lbl_author, "font-size: 15px; font-weight: 800; color: {TEXT_BRAND};")
+        themed(lbl_author, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         c_layout.addWidget(lbl_author)
 
         lbl_lead_note = QLabel(self.profile.initiative_description)
-        themed(lbl_lead_note, "font-size: 12px; font-style: italic; color: {TEXT_SECONDARY};")
+        themed(lbl_lead_note, "font-size: {TEXT_SM}; font-style: italic; color: {TEXT_SECONDARY};")
         c_layout.addWidget(lbl_lead_note)
 
         # Verbatim acknowledgement box
         v_box = QFrame()
         v_box.setObjectName("vBox")
         themed(v_box, """
-            QFrame#vBox {{ background-color: {SURFACE_CARD}; border-left: 4px solid {BRAND_TEAL}; border-radius: 4px; padding: 10px 14px; }}
+            QFrame#vBox {{ background-color: {SURFACE_CARD}; border-left: 4px solid {BRAND_TEAL}; border-radius: 4px; padding: {SPACE_3} {SPACE_4}; }}
         """)
         v_layout = QVBoxLayout(v_box)
         v_layout.setSpacing(4)
 
         lbl_v = QLabel(f'"{self.profile.verbatim_acknowledgement}"')
-        themed(lbl_v, "font-size: 13px; font-weight: 700; color: {TEXT_BRAND};")
+        themed(lbl_v, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         v_layout.addWidget(lbl_v)
 
         lbl_v_note = QLabel(f'"{self.profile.verbatim_note}"')
         lbl_v_note.setWordWrap(True)
-        themed(lbl_v_note, "font-size: 11px; color: {TEXT_SECONDARY}; line-height: 1.35;")
+        themed(lbl_v_note, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY}; line-height: 1.35;")
         v_layout.addWidget(lbl_v_note)
         c_layout.addWidget(v_box)
 
@@ -536,7 +536,7 @@ class AboutCreditsDialog(QDialog):
 
         # Technology Credits Table
         lbl_t_title = QLabel("Application Technologies & Runtime Dependencies")
-        themed(lbl_t_title, "font-size: 13px; font-weight: 700; color: {TEXT_PRIMARY};")
+        themed(lbl_t_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         layout.addWidget(lbl_t_title)
 
         table = QTableWidget()

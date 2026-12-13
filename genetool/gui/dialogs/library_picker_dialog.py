@@ -3,6 +3,7 @@
 from __future__ import annotations
 from typing import List, Optional
 from PySide6.QtCore import Qt, Signal
+from genetool.gui.icons import icon, icon_button
 from genetool.gui.theme import themed
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
@@ -38,14 +39,15 @@ class LibraryPickerDialog(QDialog):
         layout.setContentsMargins(20, 16, 20, 16)
 
         # Title
-        lbl_title = QLabel("📚  Local Library — Select Records")
-        themed(lbl_title, "font-size: 16px; font-weight: 700; color: {TEXT_BRAND};")
+        lbl_title = QLabel("Local Library — Select Records")
+        themed(lbl_title, "font-size: {TEXT_MD}; font-weight: {WEIGHT_STRONG}; color: {TEXT_BRAND};")
         layout.addWidget(lbl_title)
 
         # Search bar
         search_row = QHBoxLayout()
         self.txt_search = QLineEdit()
-        self.txt_search.setPlaceholderText("🔍  Search by accession, organism, description...")
+        self.txt_search.setPlaceholderText("Search by accession, organism, description...")
+        self.txt_search.addAction(icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition)
         self.txt_search.setMinimumHeight(34)
         self.txt_search.textChanged.connect(self._load_records)
         search_row.addWidget(self.txt_search, stretch=3)
@@ -78,13 +80,13 @@ class LibraryPickerDialog(QDialog):
 
         # Count label
         self.lbl_count = QLabel("0 records")
-        themed(self.lbl_count, "color: {TEXT_MUTED3}; font-size: 12px;")
+        themed(self.lbl_count, "color: {TEXT_MUTED3}; font-size: {TEXT_SM};")
         layout.addWidget(self.lbl_count)
 
         # Buttons
         btn_box = QDialogButtonBox()
-        btn_use = QPushButton("✓  Use Selected")
-        themed(btn_use, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: 700; padding: 8px 20px; border-radius: 6px; min-height: 32px;")
+        btn_use = icon_button("Use Selected", "check")
+        themed(btn_use, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
         btn_cancel = QPushButton("Cancel")
         btn_cancel.setStyleSheet("padding: 8px 16px; border-radius: 6px; min-height: 32px;")
         btn_box.addButton(btn_use, QDialogButtonBox.ButtonRole.AcceptRole)

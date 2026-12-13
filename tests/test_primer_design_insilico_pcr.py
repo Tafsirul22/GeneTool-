@@ -263,9 +263,9 @@ def test_primer_design_gui_view(qapp):
 
     view = PrimerDesignView()
     assert view.tabs.count() == 8
-    assert view.tabs.tabText(0) == "🎯  Primer Design"
-    assert view.tabs.tabText(2) == "🧪  In-Silico PCR"
-    assert view.tabs.tabText(7) == "📚  Guidance"
+    assert view.tabs.tabText(0) == "Primer Design"
+    assert view.tabs.tabText(2) == "In-Silico PCR"
+    assert view.tabs.tabText(7) == "Guidance"
 
     # Test populating demo sequence
     view._on_load_demo_sequence()

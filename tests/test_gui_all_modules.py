@@ -66,10 +66,10 @@ def test_full_gui_suite():
         # Test Pause & Resume
         fv._on_pause_download()
         assert fv.pipeline.is_paused() is True
-        assert fv.btn_pause.text() == "▶ Resume"
+        assert fv.btn_pause.text() == "Resume"
         fv._on_pause_download()
         assert fv.pipeline.is_paused() is False
-        assert fv.btn_pause.text() == "⏸ Pause"
+        assert fv.btn_pause.text() == "Pause"
 
         # Cancel download and wait for worker thread to stop
         fv._on_cancel_download()
