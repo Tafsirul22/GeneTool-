@@ -1,0 +1,10 @@
+Accession,MoleculeType,Notes
+NC_001477.1,Genomic,Dengue virus 2 complete genome
+NM_000546.6,mRNA,TP53 transcript variant 1
+NP_000537.3,Protein,p53 protein isoform a
+NC_045512.2,Genomic,SARS-CoV-2 complete genome
+P01308,Protein,Human insulin precursor (UniProt)
+NM_000546.6,mRNA,Duplicate TP53 entry
+INVALID_TOKEN_###,Unknown,Malformed accession token
+1234567,Unknown,Obsolete GI number
+NM_999999999.1,mRNA,Non-existent accession

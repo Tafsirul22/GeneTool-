@@ -1,0 +1,251 @@
+"""Settings screen view for API credentials, offline switch, paths, and preferences.
+Styled with the botanical scientific design system.
+"""
+
+from __future__ import annotations
+from pathlib import Path
+from typing import Callable, Optional
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFormLayout,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+from genetool.gui.theme import (
+    BRAND_FOREST,
+    BRAND_TEAL,
+    BRAND_EMERALD,
+    SURFACE_APP,
+    SURFACE_CARD,
+    SURFACE_SAGE,
+    BORDER_DEFAULT,
+    TEXT_PRIMARY,
+    TEXT_SECONDARY,
+)
+from genetool.providers.credentials import get_ncbi_api_key, set_ncbi_api_key
+from genetool.storage.paths import get_appdata_dir, get_default_projects_dir, get_global_library_dir
+
+
+class SettingsView(QWidget):
+    """Configuration screen for GeneTool Workstation."""
+
+    settings_changed = Signal()
+
+    def __init__(self, on_theme_changed: Optional[Callable[[str], None]] = None, parent=None):
+        super().__init__(parent)
+        self.on_theme_changed = on_theme_changed
+        self._init_ui()
+
+    def _init_ui(self) -> None:
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(28, 20, 28, 20)
+        layout.setSpacing(14)
+
+        # Header banner
+        hdr_row = QHBoxLayout()
+        hdr_row.setSpacing(14)
+
+        icon_box = QLabel("⚙")
+        icon_box.setStyleSheet(f"""
+            background-color: {SURFACE_SAGE};
+            color: {BRAND_TEAL};
+            font-size: 22px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 10px;
+            min-width: 26px;
+            max-width: 26px;
+            min-height: 26px;
+            max-height: 26px;
+        """)
+        icon_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        hdr_row.addWidget(icon_box)
+
+        title_box = QVBoxLayout()
+        title_box.setSpacing(2)
+
+        lbl_head = QLabel("Workstation Settings")
+        lbl_head.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {TEXT_PRIMARY}; letter-spacing: -0.5px;")
+
+        lbl_sub = QLabel("Configure NCBI credentials, rate limits, offline mode, and scientific preferences")
+        lbl_sub.setStyleSheet(f"color: {TEXT_SECONDARY}; font-size: 13px;")
+
+        title_box.addWidget(lbl_head)
+        title_box.addWidget(lbl_sub)
+        hdr_row.addLayout(title_box)
+        hdr_row.addStretch()
+        layout.addLayout(hdr_row)
+
+        # 1. NCBI Credentials & Policy Group
+        grp_ncbi = QGroupBox("NCBI Entrez Credentials & Rate Limits")
+        form_ncbi = QFormLayout(grp_ncbi)
+
+        self.txt_api_key = QLineEdit()
+        self.txt_api_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self.txt_api_key.setPlaceholderText("Enter NCBI API key (optional)")
+
+        existing_key = get_ncbi_api_key()
+        if existing_key:
+            self.txt_api_key.setText(existing_key)
+
+        key_row = QHBoxLayout()
+        key_row.addWidget(self.txt_api_key)
+
+        btn_save_key = QPushButton("Save Key to Windows Credential Manager")
+        btn_save_key.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {BRAND_TEAL};
+                color: #FFFFFF;
+                border-radius: 6px;
+                padding: 6px 12px;
+                font-weight: 600;
+            }}
+            QPushButton:hover {{
+                background-color: #005644;
+            }}
+        """)
+        btn_save_key.clicked.connect(self._on_save_key)
+        key_row.addWidget(btn_save_key)
+
+        btn_clear_key = QPushButton("Clear")
+        btn_clear_key.setObjectName("secondaryBtn")
+        btn_clear_key.clicked.connect(self._on_clear_key)
+        key_row.addWidget(btn_clear_key)
+
+        form_ncbi.addRow("NCBI API Key:", key_row)
+
+        self.lbl_rate_limit = QLabel()
+        self._update_rate_limit_label()
+        form_ncbi.addRow("Active Rate Limit:", self.lbl_rate_limit)
+
+        self.txt_email = QLineEdit("genetool@desktop.local")
+        form_ncbi.addRow("Contact Email (sent to NCBI):", self.txt_email)
+        layout.addWidget(grp_ncbi)
+
+        # 2. Network & Storage Controls
+        grp_net = QGroupBox("Network & Offline Policy")
+        form_net = QFormLayout(grp_net)
+
+        self.chk_offline = QCheckBox("Enable Strict Offline Mode (Disables all remote network calls)")
+        self.chk_offline.toggled.connect(self._on_offline_toggled)
+        form_net.addRow("", self.chk_offline)
+
+        self.spin_threshold = QSpinBox()
+        self.spin_threshold.setRange(1, 1000)
+        self.spin_threshold.setValue(50)
+        self.spin_threshold.setSuffix(" MB")
+        form_net.addRow("Large Record Guard Threshold:", self.spin_threshold)
+        layout.addWidget(grp_net)
+
+        # 3. Preferences & Visual Theme
+        grp_pref = QGroupBox("Visual Styling & Theme")
+        form_pref = QFormLayout(grp_pref)
+
+        self.combo_theme = QComboBox()
+        self.combo_theme.addItems(["Botanical Light (Scientific Workstation)", "Botanical Dark (Deep Slate)"])
+        self.combo_theme.currentIndexChanged.connect(self._on_theme_selection_changed)
+        form_pref.addRow("Theme:", self.combo_theme)
+
+        self.combo_rna_pref = QComboBox()
+        self.combo_rna_pref.addItems(["T (DNA Thymine format)", "U (RNA Uracil format)"])
+        form_pref.addRow("Transcript Display Preference:", self.combo_rna_pref)
+        layout.addWidget(grp_pref)
+
+        # 4. Storage Locations Information
+        grp_paths = QGroupBox("Workstation Directories (Windows 11)")
+        form_paths = QFormLayout(grp_paths)
+
+        lbl_appdata = QLabel(str(get_appdata_dir()))
+        lbl_appdata.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        form_paths.addRow("Settings Directory (%APPDATA%):", lbl_appdata)
+
+        lbl_lib = QLabel(str(get_global_library_dir()))
+        lbl_lib.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        form_paths.addRow("Global Library (%LOCALAPPDATA%):", lbl_lib)
+
+        lbl_proj = QLabel(str(get_default_projects_dir()))
+        lbl_proj.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        form_paths.addRow("Default Projects Directory:", lbl_proj)
+        layout.addWidget(grp_paths)
+
+        # 5. About & Developer Credits
+        grp_about = QGroupBox("Application & Developer Credits")
+        about_layout = QVBoxLayout(grp_about)
+        about_layout.setSpacing(8)
+
+        lbl_about_info = QLabel(
+            "GeneTool is created by <b>Tafsirul Sharif Shuvo</b> (Biotechnology, BRAC University).\n"
+            "View academic background, research experience, project history, and software acknowledgements."
+        )
+        lbl_about_info.setStyleSheet(f"font-size: 12px; color: {TEXT_PRIMARY}; line-height: 1.4;")
+        about_layout.addWidget(lbl_about_info)
+
+        btn_about = QPushButton("ℹ  About GeneTool, Developer Profile & Credits...")
+        btn_about.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {BRAND_TEAL};
+                color: #FFFFFF;
+                border-radius: 6px;
+                padding: 8px 16px;
+                font-weight: 700;
+                font-size: 12px;
+                min-height: 32px;
+            }}
+            QPushButton:hover {{
+                background-color: #005644;
+            }}
+        """)
+        btn_about.clicked.connect(self._on_open_about)
+        about_layout.addWidget(btn_about)
+        layout.addWidget(grp_about)
+
+        layout.addStretch()
+
+    def _on_open_about(self) -> None:
+        from genetool.gui.dialogs.about_dialog import AboutCreditsDialog
+        dlg = AboutCreditsDialog(self)
+        dlg.exec()
+
+    def _update_rate_limit_label(self) -> None:
+        key = get_ncbi_api_key()
+        if key:
+            self.lbl_rate_limit.setText("<b style='color:#059669;'>10 requests / second</b> (Authenticated with API Key)")
+        else:
+            self.lbl_rate_limit.setText("<b style='color:#D97706;'>3 requests / second</b> (Unauthenticated default)")
+
+    def _on_save_key(self) -> None:
+        k = self.txt_api_key.text().strip()
+        set_ncbi_api_key(k)
+        self._update_rate_limit_label()
+        QMessageBox.information(
+            self,
+            "Key Saved",
+            "NCBI API Key has been saved to the Windows Credential Manager.\n"
+            "Rate limit upgraded to 10 requests / second."
+        )
+        self.settings_changed.emit()
+
+    def _on_clear_key(self) -> None:
+        self.txt_api_key.clear()
+        set_ncbi_api_key("")
+        self._update_rate_limit_label()
+        QMessageBox.information(self, "Key Cleared", "NCBI API Key removed from Windows Credential Manager.")
+        self.settings_changed.emit()
+
+    def _on_offline_toggled(self, checked: bool) -> None:
+        self.settings_changed.emit()
+
+    def _on_theme_selection_changed(self, idx: int) -> None:
+        if self.on_theme_changed:
+            theme_name = "dark" if idx == 1 else "light"
+            self.on_theme_changed(theme_name)

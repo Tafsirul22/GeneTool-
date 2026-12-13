@@ -1,0 +1,37 @@
+[
+  {
+    "accession": "NC_001477.1",
+    "database": "nuccore",
+    "filename": "NC_001477.1.gb",
+    "size_bytes": 27849,
+    "retrieved_at": "2026-10-19T13:50:28.241306"
+  },
+  {
+    "accession": "NM_000546.6",
+    "database": "nuccore",
+    "filename": "NM_000546.6.gb",
+    "size_bytes": 37805,
+    "retrieved_at": "2026-10-19T13:50:30.130039"
+  },
+  {
+    "accession": "NP_000537.3",
+    "database": "protein",
+    "filename": "NP_000537.3.gp",
+    "size_bytes": 28023,
+    "retrieved_at": "2026-10-19T13:50:31.618752"
+  },
+  {
+    "accession": "NC_045512.2",
+    "database": "nuccore",
+    "filename": "NC_045512.2.gb",
+    "size_bytes": 78517,
+    "retrieved_at": "2026-10-19T13:50:32.780562"
+  },
+  {
+    "accession": "P01308",
+    "database": "uniprot",
+    "filename": "P01308.txt",
+    "size_bytes": 69349,
+    "retrieved_at": "2026-10-19T13:50:33.854628"
+  }
+]

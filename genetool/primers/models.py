@@ -1,0 +1,525 @@
+"""Data models for Primer Design and In-Silico PCR in GeneTool.
+
+Covers:
+- Primer3 design parameters & candidate pairs
+- Thermodynamic & structural evaluation metrics
+- OLC in-silico PCR parameters, IPCRESS-compatible product records
+- Inclusion and exclusion multi-genome screening summaries
+- Internal probe hybridization evaluation
+- Engine status and dependency health checks
+"""
+
+from __future__ import annotations
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
+
+class PrimerOrientation(str, Enum):
+    FORWARD = "forward"
+    REVCOMP = "revcomp"
+    SINGLE_FWD = "single_A"
+    SINGLE_REV = "single_B"
+
+
+class AssayValidationStatus(str, Enum):
+    SPECIFIC_CANDIDATE = "SPECIFIC_CANDIDATE"
+    CROSS_REACTIVE = "CROSS_REACTIVE"
+    LOW_SENSITIVITY = "LOW_SENSITIVITY"
+    NO_AMPLIFICATION = "NO_AMPLIFICATION"
+    INCOMPLETE = "INCOMPLETE"
+    ENGINE_UNAVAILABLE = "ENGINE_UNAVAILABLE"
+
+
+@dataclass
+class Primer3Parameters:
+    """Configurable parameters for Primer3 automated primer and probe design."""
+    sequence_template: str = ""
+    sequence_id: str = "target_sequence"
+    sequence_target: Optional[Tuple[int, int]] = None  # (start, length) 0-based
+    sequence_included_region: Optional[Tuple[int, int]] = None  # (start, length)
+    sequence_excluded_regions: List[Tuple[int, int]] = field(default_factory=list)
+
+    # Primer Size
+    primer_min_size: int = 18
+    primer_opt_size: int = 20
+    primer_max_size: int = 25
+
+    # Primer Melting Temperature (°C)
+    primer_min_tm: float = 57.0
+    primer_opt_tm: float = 60.0
+    primer_max_tm: float = 63.0
+    primer_max_diff_tm: float = 3.0
+
+    # GC Content (%)
+    primer_min_gc: float = 30.0
+    primer_opt_gc: float = 50.0
+    primer_max_gc: float = 70.0
+
+    # Product Size Boundaries (bp)
+    primer_product_size_min: int = 100
+    primer_product_size_opt: int = 200
+    primer_product_size_max: int = 300
+
+    # Candidate and Quality Constraints
+    primer_num_return: int = 10
+    primer_max_poly_x: int = 4
+    primer_max_self_any: float = 8.0
+    primer_max_self_end: float = 3.0
+    primer_pair_max_compl_any: float = 8.0
+    primer_pair_max_compl_end: float = 3.0
+
+    # Reaction Conditions / Ionic Concentrations
+    primer_salt_monovalent: float = 50.0  # mM (Na+, K+)
+    primer_dna_conc: float = 50.0         # nM
+    primer_salt_divalent: float = 1.5     # mM (Mg2+)
+    primer_dntp_conc: float = 0.6         # mM
+
+    # Internal Hybridization Probe Settings (Optional)
+    design_probe: bool = False
+    primer_internal_min_size: int = 18
+    primer_internal_opt_size: int = 22
+    primer_internal_max_size: int = 27
+    primer_internal_min_tm: float = 63.0
+    primer_internal_opt_tm: float = 68.0
+    primer_internal_max_tm: float = 72.0
+    primer_internal_min_gc: float = 30.0
+    primer_internal_max_gc: float = 80.0
+
+    # Aliases for flexible construction
+    primer_max_tm_diff: Optional[float] = None
+    product_size_min: Optional[int] = None
+    product_size_max: Optional[int] = None
+    primer_monovalent_conc_mm: Optional[float] = None
+    primer_divalent_conc_mm: Optional[float] = None
+    primer_dntp_conc_mm: Optional[float] = None
+    num_return: Optional[int] = None
+    target_regions: Optional[List[Tuple[int, int]]] = None
+    excluded_regions: Optional[List[Tuple[int, int]]] = None
+
+    def __post_init__(self):
+        if self.primer_max_tm_diff is not None:
+            self.primer_max_diff_tm = self.primer_max_tm_diff
+        if self.product_size_min is not None:
+            self.primer_product_size_min = self.product_size_min
+        if self.product_size_max is not None:
+            self.primer_product_size_max = self.product_size_max
+        if self.primer_monovalent_conc_mm is not None:
+            self.primer_salt_monovalent = self.primer_monovalent_conc_mm
+        if self.primer_divalent_conc_mm is not None:
+            self.primer_salt_divalent = self.primer_divalent_conc_mm
+        if self.primer_dntp_conc_mm is not None:
+            self.primer_dntp_conc = self.primer_dntp_conc_mm
+        if self.num_return is not None:
+            self.primer_num_return = self.num_return
+        if self.target_regions:
+            self.sequence_target = self.target_regions[0]
+        if self.excluded_regions:
+            self.sequence_excluded_regions = self.excluded_regions
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> Primer3Parameters:
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class SinglePrimerInfo:
+    """Helper structure for primer attributes in UI and reports."""
+    sequence: str
+    length: int
+    tm: float
+    gc_percent: float
+    start: int
+    self_any_th: float = 0.0
+    self_end_th: float = 0.0
+    hairpin_th: float = 0.0
+
+
+@dataclass
+class PrimerCandidatePair:
+    """A designed primer pair generated by Primer3 with thermodynamic scores."""
+    rank: int
+    pair_id: str                      # e.g., 'Target1-Pair1'
+    forward_id: str                   # e.g., 'Target1-F1' (OLC naming convention)
+    reverse_id: str                   # e.g., 'Target1-R1' (OLC naming convention)
+    forward_sequence: str             # 5' to 3'
+    reverse_sequence: str             # 5' to 3'
+    forward_start: int                # 0-based template index
+    forward_length: int
+    forward_tm: float
+    forward_gc: float
+    reverse_start: int
+    reverse_length: int
+    reverse_tm: float
+    reverse_gc: float
+    product_size: int
+    pair_penalty: float
+
+    # Secondary structure & thermodynamics
+    forward_hairpin_tm: float = 0.0
+    reverse_hairpin_tm: float = 0.0
+    forward_homodimer_tm: float = 0.0
+    reverse_homodimer_tm: float = 0.0
+    pair_heterodimer_tm: float = 0.0
+    pair_heterodimer_dg: float = 0.0
+
+    # Optional internal probe
+    probe_id: Optional[str] = None    # e.g., 'Target1-P1'
+    probe_sequence: Optional[str] = None
+    probe_start: Optional[int] = None
+    probe_length: Optional[int] = None
+    probe_tm: Optional[float] = None
+    probe_gc: Optional[float] = None
+
+    raw_primer3_data: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def pair_rank(self) -> int:
+        return self.rank
+
+    @property
+    def forward(self) -> SinglePrimerInfo:
+        return SinglePrimerInfo(
+            sequence=self.forward_sequence,
+            length=self.forward_length,
+            tm=self.forward_tm,
+            gc_percent=self.forward_gc,
+            start=self.forward_start,
+            self_any_th=self.forward_homodimer_tm,
+            self_end_th=self.forward_homodimer_tm,
+            hairpin_th=self.forward_hairpin_tm,
+        )
+
+    @property
+    def reverse(self) -> SinglePrimerInfo:
+        return SinglePrimerInfo(
+            sequence=self.reverse_sequence,
+            length=self.reverse_length,
+            tm=self.reverse_tm,
+            gc_percent=self.reverse_gc,
+            start=self.reverse_start,
+            self_any_th=self.reverse_homodimer_tm,
+            self_end_th=self.reverse_homodimer_tm,
+            hairpin_th=self.reverse_hairpin_tm,
+        )
+
+    @property
+    def pair_compl_any_th(self) -> float:
+        return self.pair_heterodimer_tm
+
+    @property
+    def pair_compl_end_th(self) -> float:
+        return self.pair_heterodimer_tm
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class PrimerThermodynamics:
+    """Calculated thermodynamic and structural metrics for a single oligonucleotide."""
+    sequence: str
+    length: int
+    tm: float
+    gc_pct: float
+    hairpin_found: bool = False
+    hairpin_tm: float = 0.0
+    hairpin_dg: float = 0.0
+    homodimer_found: bool = False
+    homodimer_tm: float = 0.0
+    homodimer_dg: float = 0.0
+    self_end_stability: float = 0.0
+    homopolymer_max: int = 0
+    homopolymer_base: str = ""
+    warnings: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class PairEvaluationResult:
+    """Complete evaluation report for a primer pair and optional probe."""
+    pair_id: str
+    forward: PrimerThermodynamics
+    reverse: PrimerThermodynamics
+    probe: Optional[PrimerThermodynamics] = None
+    tm_difference: float = 0.0
+    heterodimer_found: bool = False
+    heterodimer_tm: float = 0.0
+    heterodimer_dg: float = 0.0
+    predicted_product_size: Optional[int] = None
+    overall_rating: str = "EXCELLENT"  # EXCELLENT, GOOD, ACCEPTABLE, POOR
+    evaluation_warnings: List[str] = field(default_factory=list)
+
+    @property
+    def pair_name(self) -> str:
+        return self.pair_id
+
+    @property
+    def forward_primer(self) -> str:
+        return self.forward.sequence
+
+    @property
+    def reverse_primer(self) -> str:
+        return self.reverse.sequence
+
+    @property
+    def forward_len(self) -> int:
+        return self.forward.length
+
+    @property
+    def reverse_len(self) -> int:
+        return self.reverse.length
+
+    @property
+    def forward_tm(self) -> float:
+        return self.forward.tm
+
+    @property
+    def reverse_tm(self) -> float:
+        return self.reverse.tm
+
+    @property
+    def forward_gc_pct(self) -> float:
+        return self.forward.gc_pct
+
+    @property
+    def reverse_gc_pct(self) -> float:
+        return self.reverse.gc_pct
+
+    @property
+    def forward_has_gc_clamp(self) -> bool:
+        return self.forward.length >= 2 and (self.forward.sequence[-2:].count("G") + self.forward.sequence[-2:].count("C") >= 1)
+
+    @property
+    def reverse_has_gc_clamp(self) -> bool:
+        return self.reverse.length >= 2 and (self.reverse.sequence[-2:].count("G") + self.reverse.sequence[-2:].count("C") >= 1)
+
+    @property
+    def forward_homopolymer_len(self) -> int:
+        return self.forward.homopolymer_max
+
+    @property
+    def reverse_homopolymer_len(self) -> int:
+        return self.reverse.homopolymer_max
+
+    @property
+    def forward_has_hairpin(self) -> bool:
+        return self.forward.hairpin_found
+
+    @property
+    def forward_hairpin_tm(self) -> float:
+        return self.forward.hairpin_tm
+
+    @property
+    def forward_hairpin_dg(self) -> float:
+        return self.forward.hairpin_dg
+
+    @property
+    def reverse_has_hairpin(self) -> bool:
+        return self.reverse.hairpin_found
+
+    @property
+    def reverse_hairpin_tm(self) -> float:
+        return self.reverse.hairpin_tm
+
+    @property
+    def reverse_hairpin_dg(self) -> float:
+        return self.reverse.hairpin_dg
+
+    @property
+    def forward_has_homodimer(self) -> bool:
+        return self.forward.homodimer_found
+
+    @property
+    def forward_homodimer_tm(self) -> float:
+        return self.forward.homodimer_tm
+
+    @property
+    def forward_homodimer_dg(self) -> float:
+        return self.forward.homodimer_dg
+
+    @property
+    def reverse_has_homodimer(self) -> bool:
+        return self.reverse.homodimer_found
+
+    @property
+    def reverse_homodimer_tm(self) -> float:
+        return self.reverse.homodimer_tm
+
+    @property
+    def reverse_homodimer_dg(self) -> float:
+        return self.reverse.homodimer_dg
+
+    @property
+    def heterodimer_tm_c(self) -> float:
+        return self.heterodimer_tm
+
+    @property
+    def heterodimer_dg_kcal_mol(self) -> float:
+        return self.heterodimer_dg
+
+    @property
+    def has_cross_dimer(self) -> bool:
+        return self.heterodimer_found
+
+    @property
+    def notes(self) -> List[str]:
+        return self.evaluation_warnings
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class InSilicoPcrParameters:
+    """Configuration for in-silico PCR experiment simulations."""
+    min_product_size: int = 50
+    max_product_size: int = 1500
+    max_mismatches: int = 1
+    threads: int = 4
+    detect_single_primer_amplicons: bool = True
+    engine_choice: str = "auto"  # 'auto', 'ipcress', 'blast', 'kmer'
+    custom_ipcress_path: Optional[str] = None
+    evaluate_probe: bool = False
+    probe_min_identity: float = 90.0
+
+    # Aliases
+    min_amplicon_size: Optional[int] = None
+    max_amplicon_size: Optional[int] = None
+    allow_single_primer: Optional[bool] = None
+
+    def __post_init__(self):
+        if self.min_amplicon_size is not None:
+            self.min_product_size = self.min_amplicon_size
+        if self.max_amplicon_size is not None:
+            self.max_product_size = self.max_amplicon_size
+        if self.allow_single_primer is not None:
+            self.detect_single_primer_amplicons = self.allow_single_primer
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class PcrProduct:
+    """A single predicted PCR amplicon matching IPCRESS output format."""
+    target_id: str                    # Genomic contig / chromosome name
+    experiment_id: str                # Primer pair identifier
+    product_length: int
+    primer_5: str                     # Forward or Reverse primer identifier
+    pos_5: int                        # 1-based start position
+    mismatch_5: int                   # Mismatches in 5' binding primer
+    primer_3: str                     # Opposing primer identifier
+    pos_3: int                        # 1-based end position
+    mismatch_3: int                   # Mismatches in 3' binding primer
+    orientation: str                  # 'forward', 'revcomp', 'single_A', 'single_B'
+    amplicon_sequence: str = ""
+    is_off_target: bool = False
+    probe_hit: bool = False
+    probe_identity_pct: float = 0.0
+    probe_mismatches: int = 0
+    reference_file: str = ""
+
+    @property
+    def pair_name(self) -> str:
+        return self.experiment_id
+
+    @property
+    def target_sequence_id(self) -> str:
+        return self.target_id
+
+    @property
+    def amplicon_size(self) -> int:
+        return self.product_length
+
+    @property
+    def target_start(self) -> int:
+        return min(self.pos_5, self.pos_3)
+
+    @property
+    def target_end(self) -> int:
+        return max(self.pos_5, self.pos_3)
+
+    @property
+    def strand(self) -> str:
+        return "+" if self.orientation in ("forward", "single_A") else "-"
+
+    @property
+    def amplicon_type(self) -> str:
+        return self.orientation
+
+    @property
+    def fwd_mismatches(self) -> int:
+        return self.mismatch_5
+
+    @property
+    def rev_mismatches(self) -> int:
+        return self.mismatch_3
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class ProbeResult:
+    """Internal hybridization probe evaluation result."""
+    probe_name: str
+    probe_seq: str
+    amplicon_seq: str
+    is_bound: bool
+    identity_pct: float
+    alignment_length: int
+    start_pos: int
+    end_pos: int
+    mismatches: int
+    strand: str
+    details: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class InclusionExclusionSummary:
+    """Summary of primer pair specificity across inclusion and exclusion cohorts."""
+    pair_id: str
+    inclusion_files_total: int = 0
+    inclusion_hits: int = 0
+    inclusion_rate_pct: float = 0.0
+    exclusion_files_total: int = 0
+    exclusion_hits: int = 0
+    exclusion_cross_reactivity_pct: float = 0.0
+    status: AssayValidationStatus = AssayValidationStatus.INCOMPLETE
+    details: str = ""
+    probe_validated: bool = False
+
+    def to_dict(self) -> Dict[str, Any]:
+        res = asdict(self)
+        res["status"] = self.status.value
+        return res
+
+
+@dataclass
+class EngineDependencyInfo:
+    """Availability and diagnostics for external and native bioinformatics engines."""
+    name: str                         # e.g., 'Primer3 (primer3-py)', 'Exonerate / ipcress'
+    engine_type: str                  # 'primer3', 'ipcress', 'blast', 'kmer'
+    is_available: bool
+    version: str
+    executable_path: str
+    status_label: str                 # 'Ready', 'Not Installed', 'Incompatible Platform'
+    diagnostic_message: str
+    can_test: bool = True
+
+
+# Aliases for backward and cross-module compatibility
+Primer3DesignParams = Primer3Parameters
+CandidatePair = PrimerCandidatePair
+InSilicoPcrParams = InSilicoPcrParameters
+PrimerEvaluation = PrimerThermodynamics
+PairEvaluation = PairEvaluationResult

@@ -1,0 +1,20 @@
+# GeneTool v1 Heterogeneous Accession Test List
+# Contains genomes, transcripts, proteins, duplicates, malformed, and obsolete IDs
+
+NC_001477.1
+NM_000546.6
+NP_000537.3
+NC_045512.2
+P01308
+
+# Duplicate entry
+NM_000546.6
+
+# Malformed accession
+INVALID_TOKEN_###
+
+# Obsolete GI number
+1234567
+
+# Not found entry
+NM_999999999.1
