@@ -1,0 +1,25 @@
+GeneTool Workstation
+Copyright 2026 Tafsirul Sharif Shuvo
+Licensed under the Apache License, Version 2.0.
+
+This product includes software from the following projects:
+
+1. PhyloTree (https://github.com/Tafsirul22/PhyloTree)
+   Copyright (c) 2026 Tafsirul22
+   Licensed under the BSD 3-Clause License (SPDX-License-Identifier: BSD-3-Clause).
+   Modifications in GeneTool:
+   - Ported `phylo_core.py` into `genetool/core/phylo_adapter.py` behind an engine adapter.
+   - Removed standalone `sys.path` packaging workaround.
+   - Routed NCBI sequence/summary fetching through GeneTool's `NCBIProvider`
+     (token-bucket rate limiting, Windows Credential Manager API key, exponential backoff, defusedxml).
+   - Surfaced explicit warnings on distance metric fallback (jc69 -> pdist -> k-mer).
+   - Integrated GeneTool's bootstrap resampling, Felsenstein ML evaluation, and 300 DPI / 3-panel export.
+
+2. Computational Cloning Designer (https://github.com/Tafsirul22/Computational-Cloning-Designer)
+   Copyright (c) 2026 Tafsirul Sharif Shuvo
+   Licensed under the Apache License, Version 2.0.
+   Modifications in GeneTool:
+   - Vendored `ccd/` and `engines/assembly/` under `genetool/cloning/`.
+   - Routed remote NCBI/Addgene/UniProt retrieval in `ccd/retrieve.py` through GeneTool's
+     providers when available while preserving CCD's provenance records (URL, timestamp, SHA-256, length).
+   - Added a PySide6 Cloning Designer wizard over `CloningRequest` with BLOCK/FLAG/G-07 UI surfacing.
