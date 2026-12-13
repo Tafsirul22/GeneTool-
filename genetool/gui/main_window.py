@@ -180,6 +180,7 @@ class MainWindow(QMainWindow):
                 ("phylo", "🌳  Phylogenetic Trees"),
                 ("primer_design", "🔬  Primer Design & PCR"),
                 ("specificity", "🎯  Primer Specificity"),
+                ("cloning", "🧪  Cloning Designer"),
             ]),
             ("SYSTEM", [
                 ("tasks", "⚡  Task Manager"),
@@ -378,6 +379,9 @@ class MainWindow(QMainWindow):
         self.view_settings = SettingsView(on_theme_changed=self._apply_theme)
         self.view_settings.settings_changed.connect(self._on_settings_changed)
 
+        from genetool.gui.views.cloning_view import CloningDesignerView
+        self.view_cloning = CloningDesignerView(self.project)
+
         self.stack.addWidget(self.view_home)          # 0
         self.stack.addWidget(self.view_fetcher)       # 1
         self.stack.addWidget(self.view_library)       # 2
@@ -388,6 +392,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.view_specificity)   # 7
         self.stack.addWidget(self.view_tasks)         # 8
         self.stack.addWidget(self.view_settings)      # 9
+        self.stack.addWidget(self.view_cloning)       # 10
 
         content_layout.addWidget(self.stack)
         body_layout.addWidget(content_container)
@@ -417,7 +422,8 @@ class MainWindow(QMainWindow):
             "primer_design": 6,
             "specificity": 7,
             "tasks": 8,
-            "settings": 9
+            "settings": 9,
+            "cloning": 10,
         }
         idx = index_map.get(target, 0)
         self.stack.setCurrentIndex(idx)
@@ -456,6 +462,8 @@ class MainWindow(QMainWindow):
             self.navigate_to("phylo")
         elif any(w in query for w in ("workspace", "editor", "dna", "rna", "complement")):
             self.navigate_to("workspace")
+        elif any(w in query for w in ("cloning", "plasmid", "vector", "restriction", "gibson")):
+            self.navigate_to("cloning")
         elif any(w in query for w in ("primer3", "design primer", "probe", "amplicon", "pcr")):
             self.navigate_to("primer_design")
         elif any(w in query for w in ("primer", "specificity", "in-silico", "off-target", "screening")):

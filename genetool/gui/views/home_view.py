@@ -427,6 +427,17 @@ class HomeScreen(QWidget):
         row_specificity.clicked.connect(lambda: self.navigate_to.emit("specificity"))
         mod_layout.addWidget(row_specificity)
 
+        row_cloning = ClickableModuleRow(
+            icon="🧪",
+            icon_bg="#E0F2FE",
+            icon_color="#0F766E",
+            title="Computational Cloning Designer",
+            description="CDS retrieval, hard-filtered restriction/overlap cloning design, construct simulation, and DOCX reports.",
+            btn_label="Design Cloning →",
+        )
+        row_cloning.clicked.connect(lambda: self.navigate_to.emit("cloning"))
+        mod_layout.addWidget(row_cloning)
+
         mod_layout.addSpacing(6)
 
         # Group 3: System
