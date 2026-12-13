@@ -405,11 +405,21 @@ class PhylogeneticsEngine:
         method: str = "nj",
         model: str = "p-distance",
         replicates: int = 100,
+        use_skbio: bool = False,
     ) -> PhyloNode:
         """Estimates branch support by non-parametric bootstrap resampling of alignment columns."""
+        m_key = method.lower()
+
+        def _build(aln: AlignmentResult) -> PhyloNode:
+            if use_skbio or m_key == "bme":
+                from genetool.core.phylo_adapter import build_trees, compute_distance_matrix
+                d_res = compute_distance_matrix(aln, metric=model)
+                return build_trees(d_res.matrix, methods=(m_key,))[m_key]
+            dm = cls.calculate_distance_matrix(aln, model=model)
+            return cls.neighbor_joining(dm) if m_key == "nj" else cls.upgma(dm)
+
         # 1. Build original tree
-        orig_dm = cls.calculate_distance_matrix(alignment, model=model)
-        main_tree = cls.neighbor_joining(orig_dm) if method.lower() == "nj" else cls.upgma(orig_dm)
+        main_tree = _build(alignment)
 
         if replicates <= 0 or len(alignment.ids) <= 3:
             return main_tree
@@ -422,18 +432,17 @@ class PhylogeneticsEngine:
         aln_len = alignment.length
         num_seqs = len(alignment.ids)
 
-        for rep in range(replicates):
-            # Sample column indices with replacement
+        for _ in range(replicates):
             col_indices = [random.randint(0, aln_len - 1) for _ in range(aln_len)]
             pseudo_seqs = ["".join(alignment.aligned_sequences[s_idx][col] for col in col_indices) for s_idx in range(num_seqs)]
 
             pseudo_aln = AlignmentResult(
                 ids=alignment.ids,
                 aligned_sequences=pseudo_seqs,
-                length=aln_len
+                length=aln_len,
+                metadata=dict(alignment.metadata),
             )
-            dm_rep = cls.calculate_distance_matrix(pseudo_aln, model=model)
-            rep_tree = cls.neighbor_joining(dm_rep) if method.lower() == "nj" else cls.upgma(dm_rep)
+            rep_tree = _build(pseudo_aln)
 
             # Record clades in replicate tree
             rep_nodes = cls._get_all_nodes(rep_tree)

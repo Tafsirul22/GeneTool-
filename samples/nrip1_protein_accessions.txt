@@ -1,0 +1,12 @@
+# Verified NRIP1 (nuclear receptor-interacting protein 1) protein accessions
+# Resolved via NCBI esummary (lengths 1138-1166 aa)
+NP_001426217.1,Homo_sapiens
+XP_063659808.1,Pan_troglodytes
+XP_077852019.1,Macaca_mulatta
+NP_775616.1,Mus_musculus
+NP_001094030.1,Rattus_norvegicus
+XP_038437174.1,Canis_lupus_familiaris
+XP_024849614.1,Bos_taurus
+XP_084847849.1,Sus_scrofa
+XP_046765224.1,Gallus_gallus
+NP_001090752.1,Xenopus_tropicalis

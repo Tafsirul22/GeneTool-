@@ -85,15 +85,16 @@ class AlignmentWorker(QThread):
     def run(self) -> None:
         try:
             from genetool.core.alignment import SequenceAligner
+            from genetool.core.phylo_adapter import align as skbio_align
 
             def on_progress(cur: int, tot: int, msg: str) -> None:
                 self.stage_updated.emit(msg, cur, tot)
 
-            aligner = SequenceAligner(gap_open=self.gap_penalty, gap_penalty=self.gap_penalty)
             if self.method == "codon":
+                aligner = SequenceAligner(gap_open=self.gap_penalty, gap_penalty=self.gap_penalty)
                 res = aligner.codon_aware_alignment(self.records, on_progress=on_progress)
             else:
-                res = aligner.progressive_alignment(self.records, on_progress=on_progress)
+                res = skbio_align(self.records, on_progress=on_progress)
 
             self.finished.emit(res)
         except Exception as e:

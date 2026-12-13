@@ -10,6 +10,8 @@ from PySide6.QtGui import QColor, QFont, QCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -18,6 +20,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
@@ -73,6 +76,7 @@ class PhyloView(QWidget):
         self.current_alignment: Optional[AlignmentResult] = None
         self.current_distance_matrix: Optional[DistanceMatrix] = None
         self.current_tree: Optional[PhyloNode] = None
+        self.current_trees: dict[str, PhyloNode] = {}
 
         self._init_ui()
 
@@ -114,6 +118,12 @@ class PhyloView(QWidget):
         title_box.addWidget(lbl_sub)
         hdr_row.addLayout(title_box)
         hdr_row.addStretch()
+
+        self.btn_species_gene = QPushButton("🌿 Species + Gene Mode...")
+        self.btn_species_gene.setObjectName("secondaryBtn")
+        self.btn_species_gene.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.btn_species_gene.clicked.connect(self._on_species_gene_mode)
+        hdr_row.addWidget(self.btn_species_gene)
 
         btn_use_lib = QPushButton("📚 Use Local Library")
         btn_use_lib.setObjectName("useLibraryBtn")
@@ -445,9 +455,11 @@ class PhyloView(QWidget):
         self.phylo_combo_method = QComboBox()
         self.phylo_combo_method.addItem("Neighbor-Joining (NJ)", "nj")
         self.phylo_combo_method.addItem("UPGMA (Sneath & Sokal)", "upgma")
+        self.phylo_combo_method.addItem("Balanced Minimum Evolution (BME)", "bme")
         form.addRow("Tree Method:", self.phylo_combo_method)
 
         self.phylo_combo_model = QComboBox()
+        self.phylo_combo_model.addItem("Auto (pdist / JC69)", "auto")
         self.phylo_combo_model.addItem("Kimura 2-Parameter (K2P)", "k2p")
         self.phylo_combo_model.addItem("Jukes-Cantor (JC69)", "jc69")
         self.phylo_combo_model.addItem("p-distance (Uncorrected)", "p-distance")
@@ -525,6 +537,20 @@ class PhyloView(QWidget):
         self.phylo_subtabs.addTab(tab_data, "Tree Data (Newick)")
 
         right_layout.addWidget(self.phylo_subtabs)
+
+        export_row = QHBoxLayout()
+        btn_export_jpg = QPushButton("Export 300 DPI JPG...")
+        btn_export_jpg.setObjectName("secondaryBtn")
+        btn_export_jpg.clicked.connect(self._on_export_tree_jpg)
+        export_row.addWidget(btn_export_jpg)
+
+        btn_export_3panel = QPushButton("Export 3-Panel JPG (UPGMA/NJ/BME)...")
+        btn_export_3panel.setObjectName("secondaryBtn")
+        btn_export_3panel.clicked.connect(self._on_export_combined_3panel_jpg)
+        export_row.addWidget(btn_export_3panel)
+        export_row.addStretch()
+        right_layout.addLayout(export_row)
+
         layout.addWidget(right_card, stretch=4)
         return widget
 
@@ -656,22 +682,22 @@ class PhyloView(QWidget):
             )
             return
 
-        # Pairwise DP cell limit guard
-        for i in range(len(selected)):
-            for j in range(i + 1, len(selected)):
-                cells = selected[i].length * selected[j].length
-                if cells > 20_000_000:
-                    QMessageBox.warning(
-                        self,
-                        "Sequences Exceed Safe Exact DP Limit",
-                        f"Pairwise comparison between '{selected[i].accession_version}' ({selected[i].length:,} bp) "
-                        f"and '{selected[j].accession_version}' ({selected[j].length:,} bp) requires {cells:,} matrix cells "
-                        f"(exceeds safe limit of 20,000,000 cells).\n\n"
-                        f"Exact dynamic programming MSA is designed for genes, proteins, or regional sequences (< 5,000 bp).\n"
-                        f"For whole viral genomes or chromosomes, please use external tools like MAFFT or minimap2, "
-                        f"or uncheck long records."
-                    )
-                    return
+        # Pairwise DP cell limit guard (applies only to exact Python DP codon aligner; scikit-bio has no ceiling)
+        if method == "codon":
+            for i in range(len(selected)):
+                for j in range(i + 1, len(selected)):
+                    cells = selected[i].length * selected[j].length
+                    if cells > 20_000_000:
+                        QMessageBox.warning(
+                            self,
+                            "Sequences Exceed Safe Exact DP Limit",
+                            f"Pairwise comparison between '{selected[i].accession_version}' ({selected[i].length:,} bp) "
+                            f"and '{selected[j].accession_version}' ({selected[j].length:,} bp) requires {cells:,} matrix cells "
+                            f"(exceeds safe limit of 20,000,000 cells).\n\n"
+                            f"Exact dynamic programming codon MSA is designed for genes/CDS (< 5,000 bp).\n"
+                            f"Select 'Progressive MSA (Guide-Tree)' to use the high-speed scikit-bio aligner."
+                        )
+                        return
 
         gap_open = self.spin_gap_open.value()
         self.btn_run_align.setEnabled(False)
@@ -785,23 +811,34 @@ class PhyloView(QWidget):
         self._on_build_tree_from_phylo_tab()
 
     def _on_build_tree_from_phylo_tab(self) -> None:
+        from genetool.core.phylo_adapter import (
+            align as skbio_align,
+            build_trees as skbio_build_trees,
+            compute_distance_matrix as skbio_compute_dm,
+        )
+
         if not self.current_alignment:
-            # Auto-align first
             selected = self._get_selected_records()
             if len(selected) < 2:
                 QMessageBox.information(self, "Select Sequences", "Please select sequences in the Alignment tab first.")
                 return
-            aligner = SequenceAligner()
-            self.current_alignment = aligner.progressive_alignment(selected)
+            self.current_alignment = skbio_align(selected)
             self.txt_alignment.setPlainText(self.current_alignment.format_alignment_view())
 
         model = self.phylo_combo_model.currentData()
         algo = self.phylo_combo_method.currentData()
         boot_reps = self.phylo_spin_boot.value() if self.chk_bootstrap.isChecked() else 0
 
-        engine = PhylogeneticsEngine()
-        dm = engine.calculate_distance_matrix(self.current_alignment, model=model)
+        d_res = skbio_compute_dm(self.current_alignment, metric=model)
+        dm = d_res.matrix
         self.current_distance_matrix = dm
+
+        if d_res.warnings:
+            QMessageBox.warning(
+                self,
+                "Distance Metric Fallback Warning",
+                "\n\n".join(d_res.warnings),
+            )
 
         # Update distance table
         self.dist_table.setRowCount(len(dm.taxa))
@@ -813,12 +850,21 @@ class PhyloView(QWidget):
                 val = dm.matrix[i][j]
                 self.dist_table.setItem(i, j, QTableWidgetItem(f"{val:.4f}"))
 
+        engine = PhylogeneticsEngine()
+        all_trees = skbio_build_trees(dm, methods=("upgma", "nj", "bme"))
+        self.current_trees = all_trees
+
         if boot_reps > 0:
-            tree = engine.bootstrap_tree(self.current_alignment, method=algo, model=model, replicates=boot_reps)
-        elif algo == "nj":
-            tree = engine.neighbor_joining(dm)
+            tree = engine.bootstrap_tree(
+                self.current_alignment,
+                method=algo,
+                model=d_res.metric_used,
+                replicates=boot_reps,
+                use_skbio=True,
+            )
+            self.current_trees[algo] = tree
         else:
-            tree = engine.upgma(dm)
+            tree = all_trees[algo]
 
         self.current_tree = tree
         self.tree_widget.set_tree(tree)
@@ -830,6 +876,7 @@ class PhyloView(QWidget):
             "==================================================",
             "Maximum Likelihood Tree Evaluation (Felsenstein Pruning)",
             "==================================================",
+            f"Distance Metric Used:        {d_res.metric_used}",
             f"Log-Likelihood (ln L):       {ml_res.get('log_likelihood', 0.0):.4f}",
             f"Substitution Model:          {ml_res.get('substitution_model', 'JC69')}",
             f"Free Branch Parameters (k):  {ml_res.get('num_branches', 0)}",
@@ -841,6 +888,103 @@ class PhyloView(QWidget):
         ]
         self.txt_ml_report.setPlainText("\n".join(ml_lines))
         self.phylo_subtabs.setCurrentIndex(0)
+
+    def _on_export_tree_jpg(self) -> None:
+        if not self.current_tree:
+            QMessageBox.information(self, "No Tree", "Please build a phylogenetic tree first.")
+            return
+        file_path, _ = QFileDialog.getSaveFileName(self, "Export 300 DPI Tree JPG", "tree.jpg", "JPEG (*.jpg *.jpeg)")
+        if file_path:
+            from genetool.core.phylo_adapter import export_tree_jpg
+            algo = (self.phylo_combo_method.currentData() or "Tree").upper()
+            metric = (self.current_distance_matrix.model if self.current_distance_matrix else "distance")
+            export_tree_jpg(self.current_tree, Path(file_path), title=f"{algo} Tree", xlabel=f"Distance ({metric})")
+            QMessageBox.information(self, "Exported", f"300 DPI tree image saved to {Path(file_path).name}")
+
+    def _on_export_combined_3panel_jpg(self) -> None:
+        if not self.current_trees:
+            QMessageBox.information(self, "No Trees", "Please build phylogenetic trees first.")
+            return
+        file_path, _ = QFileDialog.getSaveFileName(self, "Export 3-Panel Tree JPG", "trees_combined.jpg", "JPEG (*.jpg *.jpeg)")
+        if file_path:
+            from genetool.core.phylo_adapter import export_combined_3panel_jpg
+            metric = (self.current_distance_matrix.model if self.current_distance_matrix else "distance")
+            export_combined_3panel_jpg(self.current_trees, Path(file_path), xlabel=f"Distance ({metric})")
+            QMessageBox.information(self, "Exported", f"Combined 3-panel 300 DPI JPG saved to {Path(file_path).name}")
+
+    def _on_species_gene_mode(self) -> None:
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Species + Gene Mode (NCBI RefSeq Resolver)")
+        dlg.resize(520, 400)
+        vbox = QVBoxLayout(dlg)
+
+        form = QFormLayout()
+        txt_gene = QLineEdit("NRIP1")
+        form.addRow("Gene Symbol:", txt_gene)
+
+        combo_type = QComboBox()
+        combo_type.addItem("Protein (NP_/XP_)", "protein")
+        combo_type.addItem("Nucleotide / mRNA (NM_/XM_)", "dna")
+        form.addRow("Sequence Type:", combo_type)
+        vbox.addLayout(form)
+
+        vbox.addWidget(QLabel("Species List (one organism per line, minimum 3):"))
+        txt_species = QPlainTextEdit()
+        txt_species.setPlainText(
+            "Homo sapiens\nPan troglodytes\nMacaca mulatta\nMus musculus\n"
+            "Rattus norvegicus\nCanis lupus familiaris\nBos taurus\nSus scrofa\n"
+            "Gallus gallus\nXenopus tropicalis"
+        )
+        vbox.addWidget(txt_species)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        vbox.addWidget(buttons)
+
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+
+        from genetool.core.phylo_adapter import (
+            fetch_sequences_from_ncbi,
+            parse_species_lines,
+            resolve_species_gene_to_accessions,
+        )
+        gene = txt_gene.text().strip()
+        seq_type = combo_type.currentData()
+        species = parse_species_lines(txt_species.toPlainText())
+        try:
+            entries = resolve_species_gene_to_accessions(gene, species, seq_type=seq_type)
+            fetched = fetch_sequences_from_ncbi(entries, seq_type=seq_type)
+            mol_type = MoleculeType.PROTEIN if seq_type == "protein" else MoleculeType.MRNA
+            added_accs = []
+            for label, acc, seq in fetched:
+                rec = SequenceRecord(
+                    id=f"spgene_{acc}",
+                    accession=acc.split(".")[0],
+                    accession_version=acc,
+                    sequence=seq,
+                    molecule_type=mol_type,
+                    organism=label.replace("_", " "),
+                    description=f"{gene} ({label.replace('_', ' ')})",
+                    source_database="ncbi",
+                )
+                self.project.db.save_record(rec)
+                added_accs.append(acc)
+            self.reload_sequences()
+            self.seq_list.clearSelection()
+            for i in range(self.seq_list.count()):
+                item = self.seq_list.item(i)
+                rec = item.data(Qt.ItemDataRole.UserRole)
+                if rec and rec.accession_version in added_accs:
+                    item.setSelected(True)
+            QMessageBox.information(
+                self,
+                "Species + Gene Resolved",
+                f"Resolved and loaded {len(fetched)} {gene} sequences into the Alignment workspace.",
+            )
+        except Exception as e:
+            QMessageBox.critical(self, "Species + Gene Error", f"Failed to resolve gene across species:\n{e}")
 
     def _on_export_aligned_fasta(self) -> None:
         if not self.current_alignment:
