@@ -51,3 +51,8 @@
 | **FET-LIB**    | Sequence Fetcher -> Local Library Integration | v1.2 | DONE-TESTED | Add Selected and Add All Successful actions, duplicate detection, metadata/provenance persistence |
 | **FET-EXP**    | Complete Multi-Format Sequence Export Dialog | v1.2 | DONE-TESTED | FASTA, multi-record GenBank, Plain Text, CSV, TSV with mixed nucleotide/protein detection |
 | **FET-TABLE**  | Fetcher Table Header & Tooltip Coverage | v1.2 | DONE-TESTED | Optimized column widths, non-clipping headers, multi-row selection, full ToolTipRole text display |
+| **PCR-FIX**    | Stage A In-Silico PCR Block-Seed, IUPAC & Product Caps | v1.3 | DONE-TESTED | Pigeonhole block seeding, IUPAC compatibility, genomic N exclusion, 10k cap with visible warning |
+| **KMER-SAFE**  | Stage A K-mer NumPy Format & Memory Refusal | v1.3 | DONE-TESTED | Replaced pickle with NumPy .npy + SHA-256 manifest; refuses >50 Mb and routes to BLAST+ |
+| **CFG-LOG**    | Stage A QSettings Persistence & Rotating File Logging | v1.3 | DONE-TESTED | Persists theme, geometry, paths, engine paths; rotating log + Show log UI; logged error handlers |
+| **PHY-SKBIO**  | Stage B1 PhyloTree Engine Adapter (`scikit-bio`) | v1.3 | DONE-TESTED | Lazy `scikit-bio` MSA/distances/NJ/UPGMA/BME, bootstrap, ML, Species+Gene mode, 300 DPI JPG/3-panel, visible NaN fallback warning |
+| **CCD-WIZ**    | Stage B2 Computational Cloning Designer & Wizard | v1.3 | DONE-TESTED | Vendored `ccd/` & `engines/assembly/` (Apache-2.0), 4-step PySide6 wizard, BLOCK/FLAG/G-07 UI surfacing, 204 CCD tests + 20/1/2 marker |
