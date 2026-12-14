@@ -16,13 +16,21 @@ from genetool.core.models import (
 )
 from genetool.core.parsers import GenBankParser
 from genetool.providers.base import BaseProvider, FetchResult, TokenBucketRateLimiter
-from genetool.providers.credentials import get_ncbi_api_key
+from genetool.providers.credentials import get_ncbi_api_key, get_ncbi_email
 
 logger = logging.getLogger(__name__)
 
+
+class MissingNcbiContactError(RuntimeError):
+    """Raised when a request would go to NCBI without the user's own address.
+
+    NCBI's usage policy requires a working contact address, and the rate limit
+    is applied per-identity, so a shared placeholder would make one user's
+    traffic everyone's problem.
+    """
+
 NCBI_BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 DEFAULT_TOOL = "GeneTool"
-DEFAULT_EMAIL = "genetool@desktop.local"
 DEFAULT_LARGE_THRESHOLD_BYTES = 50 * 1024 * 1024  # 50 MB
 
 
@@ -31,12 +39,12 @@ class NCBIProvider(BaseProvider):
 
     def __init__(
         self,
-        email: str = DEFAULT_EMAIL,
+        email: Optional[str] = None,
         tool: str = DEFAULT_TOOL,
         large_record_threshold_bytes: int = DEFAULT_LARGE_THRESHOLD_BYTES,
         client: Optional[httpx.Client] = None,
     ):
-        self.email = email
+        self._email_override = email
         self.tool = tool
         self.large_threshold = large_record_threshold_bytes
         self.rate_limiter = TokenBucketRateLimiter(requests_per_second=3.0)
@@ -55,10 +63,21 @@ class NCBIProvider(BaseProvider):
         else:
             self.rate_limiter.set_rate(3.0)
 
+    @property
+    def email(self) -> Optional[str]:
+        """The contact address sent to NCBI: the caller's, else the user's own."""
+        return self._email_override or get_ncbi_email()
+
     def _get_base_params(self) -> Dict[str, str]:
+        email = self.email
+        if not email or "@" not in email:
+            raise MissingNcbiContactError(
+                "NCBI requires a contact e-mail address on every request. "
+                "Add yours under Settings > NCBI Access before fetching."
+            )
         params = {
             "tool": self.tool,
-            "email": self.email,
+            "email": email,
         }
         key = get_ncbi_api_key()
         if key:

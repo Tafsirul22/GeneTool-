@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List, Optional
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QCursor
+from genetool.gui.dialogs.ncbi_access_dialog import ensure_ncbi_contact
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -610,6 +611,14 @@ class FetcherView(QWidget):
     def _on_start_download(self) -> None:
         if not self.items:
             QMessageBox.information(self, "No Items", "Please load accession numbers first.")
+            return
+
+        # NCBI refuses anonymous traffic, and the limit is per identity, so the
+        # address has to be the user's own rather than one GeneTool ships.
+        if not self.pipeline.offline_mode and not ensure_ncbi_contact(
+            self,
+            reason="NCBI needs a contact address before GeneTool can download on your behalf.",
+        ):
             return
 
         if self.pipeline.offline_mode:

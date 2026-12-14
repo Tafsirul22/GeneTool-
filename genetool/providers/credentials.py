@@ -48,3 +48,57 @@ def set_ncbi_api_key(api_key: Optional[str]) -> bool:
         logger.debug(f"Keyring store error: {e}")
         # Retain in memory session
         return False
+
+
+# --------------------------------------------------------------------------
+# Contact e-mail
+# --------------------------------------------------------------------------
+# NCBI's E-utilities policy requires a real contact address on every request so
+# they can reach the operator before blocking them. GeneTool used to send a
+# placeholder, which meant every install shared one identity: one user's heavy
+# run got everybody throttled, and NCBI had no way to warn anyone. There is no
+# default any more -- the address belongs to whoever is running the program.
+
+EMAIL_USERNAME = "ncbi_contact_email"
+
+_SESSION_EMAIL_CACHE: Optional[str] = None
+
+
+def get_ncbi_email() -> Optional[str]:
+    """Returns the user's own NCBI contact address, or None if unset."""
+    global _SESSION_EMAIL_CACHE
+    if _SESSION_EMAIL_CACHE:
+        return _SESSION_EMAIL_CACHE
+
+    try:
+        import keyring
+        return keyring.get_password(SERVICE_NAME, EMAIL_USERNAME)
+    except Exception as e:
+        logger.debug("Keyring read error (email): %s", e)
+        return None
+
+
+def set_ncbi_email(email: Optional[str]) -> bool:
+    """Stores the user's NCBI contact address alongside the API key."""
+    global _SESSION_EMAIL_CACHE
+    _SESSION_EMAIL_CACHE = email
+
+    try:
+        import keyring
+        if email:
+            keyring.set_password(SERVICE_NAME, EMAIL_USERNAME, email)
+        else:
+            try:
+                keyring.delete_password(SERVICE_NAME, EMAIL_USERNAME)
+            except Exception as e:
+                logger.debug("Keyring delete_password skipped (email): %s", e)
+        return True
+    except Exception as e:
+        logger.debug("Keyring store error (email): %s", e)
+        return False
+
+
+def has_ncbi_contact() -> bool:
+    """True when the user has supplied the address NCBI requires."""
+    email = get_ncbi_email()
+    return bool(email and "@" in email)

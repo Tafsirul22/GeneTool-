@@ -28,7 +28,7 @@ class TestProvidersWithRecordedFixtures:
 
         transport = httpx.MockTransport(mock_handler)
         client = httpx.Client(transport=transport)
-        prov = NCBIProvider(client=client)
+        prov = NCBIProvider(email="tests@genetool.invalid", client=client)
 
         res = prov.fetch_record("NM_000546.6")
         assert res.success is True
@@ -42,7 +42,7 @@ class TestProvidersWithRecordedFixtures:
 
         transport = httpx.MockTransport(mock_handler)
         client = httpx.Client(transport=transport)
-        prov = NCBIProvider(client=client)
+        prov = NCBIProvider(email="tests@genetool.invalid", client=client)
 
         res = prov.fetch_record("NM_999999999.1")
         assert res.success is False
@@ -58,7 +58,7 @@ class TestProvidersWithRecordedFixtures:
 
         transport = httpx.MockTransport(mock_handler)
         client = httpx.Client(transport=transport)
-        prov = NCBIProvider(client=client, large_record_threshold_bytes=50 * 1024 * 1024)
+        prov = NCBIProvider(email="tests@genetool.invalid", client=client, large_record_threshold_bytes=50 * 1024 * 1024)
 
         # Without force_large_download, fetch should be intercepted by guard
         res = prov.fetch_record("NC_000001.11")

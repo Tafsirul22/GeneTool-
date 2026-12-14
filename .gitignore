@@ -8,3 +8,4 @@ dist/
 *.bundle
 *.egg-info/
 .coverage
+release/

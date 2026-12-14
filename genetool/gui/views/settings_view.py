@@ -36,7 +36,12 @@ from genetool.gui.theme import (
     TEXT_PRIMARY,
     TEXT_SECONDARY,
 )
-from genetool.providers.credentials import get_ncbi_api_key, set_ncbi_api_key
+from genetool.providers.credentials import (
+    get_ncbi_api_key,
+    get_ncbi_email,
+    set_ncbi_api_key,
+    set_ncbi_email,
+)
 from genetool.storage.logging_config import get_log_file_path
 from genetool.storage.paths import get_appdata_dir, get_default_projects_dir, get_global_library_dir
 from genetool.storage.settings import get_setting, set_setting
@@ -96,6 +101,13 @@ class SettingsView(QWidget):
         grp_ncbi = QGroupBox("NCBI Entrez Credentials & Rate Limits")
         form_ncbi = QFormLayout(grp_ncbi)
 
+        # The contact address is NCBI's requirement, not an optional extra:
+        # requests without one are refused, and GeneTool no longer supplies a
+        # shared placeholder on the user's behalf.
+        self.txt_email = QLineEdit()
+        self.txt_email.setPlaceholderText("you@university.edu  (required by NCBI)")
+        self.txt_email.setText(get_ncbi_email() or "")
+
         self.txt_api_key = QLineEdit()
         self.txt_api_key.setEchoMode(QLineEdit.EchoMode.Password)
         self.txt_api_key.setPlaceholderText("Enter NCBI API key (optional)")
@@ -103,6 +115,15 @@ class SettingsView(QWidget):
         existing_key = get_ncbi_api_key()
         if existing_key:
             self.txt_api_key.setText(existing_key)
+
+        form_ncbi.addRow("Contact e-mail:", self.txt_email)
+
+        btn_guide = icon_button("Set up NCBI access\u2026", "globe")
+        btn_guide.setToolTip(
+            "Opens NCBI so you can sign in and create your own API key."
+        )
+        btn_guide.clicked.connect(self._on_open_ncbi_guide)
+        form_ncbi.addRow("", btn_guide)
 
         key_row = QHBoxLayout()
         key_row.addWidget(self.txt_api_key)
@@ -265,6 +286,7 @@ class SettingsView(QWidget):
     def _on_save_key(self) -> None:
         k = self.txt_api_key.text().strip()
         set_ncbi_api_key(k)
+        set_ncbi_email(self.txt_email.text().strip() or None)
         self._update_rate_limit_label()
         QMessageBox.information(
             self,
@@ -316,3 +338,12 @@ class SettingsView(QWidget):
         btn_close.clicked.connect(dlg.accept)
         vbox.addWidget(btn_close, alignment=Qt.AlignmentFlag.AlignRight)
         dlg.exec()
+
+    def _on_open_ncbi_guide(self) -> None:
+        """Walks the user through getting their own NCBI credentials."""
+        from genetool.gui.dialogs.ncbi_access_dialog import NcbiAccessDialog
+
+        dialog = NcbiAccessDialog(self)
+        if dialog.exec():
+            self.txt_email.setText(get_ncbi_email() or "")
+            self.txt_api_key.setText(get_ncbi_api_key() or "")

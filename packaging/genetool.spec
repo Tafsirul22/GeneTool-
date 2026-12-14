@@ -43,7 +43,21 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['PyQt5', 'PyQt6', 'tkinter'],
+    # torch is reached only through skbio's optional GPU probe
+    # (skbio/stats/distance/_gpu.py, inside a function). GeneTool is
+    # CPU-only, and leaving it in added 3.6 GB to the bundle.
+    excludes=[
+        'PyQt5',
+        'PyQt6',
+        'tkinter',
+        'torch',
+        'torchvision',
+        'torchaudio',
+        'cupy',
+        'numba',
+        'pytest',
+        'IPython',
+    ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
     cipher=block_cipher,

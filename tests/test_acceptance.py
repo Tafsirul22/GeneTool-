@@ -63,7 +63,7 @@ class TestAcceptanceScenarios:
             return httpx.Response(404)
 
         client = httpx.Client(transport=httpx.MockTransport(mock_handler))
-        resolver = ResolutionPolicy(NCBIProvider(client=client), UniProtProvider(client=client))
+        resolver = ResolutionPolicy(NCBIProvider(email="tests@genetool.invalid", client=client), UniProtProvider(client=client))
 
         # Requesting Protein from Genomic NC_001477
         res = resolver.resolve("NC_001477.1", target_choice=TargetChoice.PROTEIN)
@@ -143,7 +143,7 @@ class TestAcceptanceScenarios:
             return httpx.Response(200, text="Mock Region Data")
 
         client = httpx.Client(transport=httpx.MockTransport(mock_handler))
-        prov = NCBIProvider(client=client, large_record_threshold_bytes=50 * 1024 * 1024)
+        prov = NCBIProvider(email="tests@genetool.invalid", client=client, large_record_threshold_bytes=50 * 1024 * 1024)
 
         # Full download attempt without explicit consent
         res = prov.fetch_record("NC_000001.11")
