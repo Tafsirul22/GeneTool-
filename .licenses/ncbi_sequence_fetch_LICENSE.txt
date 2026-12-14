@@ -1,0 +1,4 @@
+Notified user to review NCBI terms and policies at:
+- https://www.ncbi.nlm.nih.gov/
+- https://www.ncbi.nlm.nih.gov/home/about/policies/
+Timestamp: 2026-12-04T19:38:15+06:00
