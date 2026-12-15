@@ -156,7 +156,6 @@ def resolve_species_gene_to_accessions(
         raise ValueError("Please enter at least 3 species names.")
 
     ncbi = _get_ncbi_provider(provider)
-    from genetool.providers.ncbi import NCBI_BASE_URL
 
     db = "protein" if seq_type == "protein" else "nuccore"
     preferred_prefixes = ("NP_", "XP_") if db == "protein" else ("NM_", "XM_")
@@ -171,7 +170,7 @@ def resolve_species_gene_to_accessions(
         ids: List[str] = []
         for term in (f"{base_term} AND refseq[filter]", base_term):
             resp = ncbi._request_with_backoff(
-                f"{NCBI_BASE_URL}/esearch.fcgi",
+                "esearch",
                 {"db": db, "term": term, "retmode": "json", "retmax": "10"},
             )
             ids = resp.json().get("esearchresult", {}).get("idlist", [])
@@ -183,7 +182,7 @@ def resolve_species_gene_to_accessions(
             continue
 
         s_resp = ncbi._request_with_backoff(
-            f"{NCBI_BASE_URL}/esummary.fcgi",
+            "esummary",
             {"db": db, "id": ",".join(ids), "retmode": "json"},
         )
         summary_res = s_resp.json().get("result", {})
@@ -230,7 +229,6 @@ def fetch_sequences_from_ncbi(
 ) -> List[Tuple[str, str, str]]:
     """Fetch sequences from NCBI E-utilities efetch via GeneTool's NCBIProvider."""
     ncbi = _get_ncbi_provider(provider)
-    from genetool.providers.ncbi import NCBI_BASE_URL
 
     db = "protein" if seq_type == "protein" else "nuccore"
     accs = [e.accession for e in entries]
@@ -243,7 +241,7 @@ def fetch_sequences_from_ncbi(
         "rettype": "fasta",
         "retmode": "text",
     }
-    resp = ncbi._request_with_backoff(f"{NCBI_BASE_URL}/efetch.fcgi", params)
+    resp = ncbi._request_with_backoff("efetch", params)
     raw_records = _parse_fasta_blocks(resp.text)
     if not raw_records:
         raise RuntimeError(
@@ -254,7 +252,7 @@ def fetch_sequences_from_ncbi(
     if db == "nuccore" and auto_cds and any(len(seq) > 5000 for _, seq in raw_records):
         log("Long mRNA/nucleotide records (>5,000 nt) detected; fetching annotated CDS from NCBI...")
         cds_params = {**params, "rettype": "fasta_cds_na"}
-        cds_resp = ncbi._request_with_backoff(f"{NCBI_BASE_URL}/efetch.fcgi", cds_params)
+        cds_resp = ncbi._request_with_backoff("efetch", cds_params)
         if cds_resp.status_code == 200:
             for hdr, seq in _parse_fasta_blocks(cds_resp.text):
                 m_acc = re.search(r"lcl\|([A-Za-z0-9_]+?)(?:\.\d+)?_cds_", hdr)

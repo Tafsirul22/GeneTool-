@@ -2,9 +2,26 @@
 
 All notable changes to the GeneTool workstation are documented in this file.
 
-## [1.3.1] - 2026-12-15
+## [1.0.0] - 2026-12-15
+
+First public release. The version was reset from the 1.3.x development line,
+which was never released outside this repository, so that the first version
+people install is 1.0.0.
 
 ### Added
+- **A redesigned interface.** One prominent query box answers for the whole
+  workstation: paste an accession or a sequence and it opens the fetcher with
+  the query already in place; type what you want to do and it opens that tool.
+  Below it sit jump-to chips and the full tool inventory in six colour-coded
+  families, so nothing is more than two clicks from the front page.
+- **A pixel-art identity**, drawn on a real grid rather than resampled, so the
+  mark stays crisp at every icon size. `packaging/generate_brand_assets.py`
+  regenerates the mark, the wordmark and every icon.
+- **A dark theme rebuilt around a deep green palette**, with the six tool
+  families given their own accents. Every colour pair was checked: text and
+  icons meet WCAG AA in both themes.
+
+### Added (carried over from the 1.3.x line)
 - **Learn by Example.** 18 worked examples covering every tool, using small real public datasets (RefSeq, GenBank). Each one opens its tool with the inputs filled in; the learner presses Run.
   - Examples are not bundled with the installer. They are downloaded on request from the `examples/` folder of the GitHub repository, verified against SHA-256 checksums in `examples/manifest.json`, and stored in `%LOCALAPPDATA%\GeneTool\examples`.
   - New sidebar page, an Examples button in the top bar of every window, a first-run offer to download, offline "Install from folder", and an Examples address under Settings > Network.
@@ -19,7 +36,11 @@ All notable changes to the GeneTool workstation are documented in this file.
 - Settings rows overlapped; the page is now split into tabs (NCBI Access, Network, Appearance, Storage & Logs, About).
 - Pages squeezed below their minimum size now scroll instead of overlapping. Drop-downs no longer widen whole panels to fit their longest item. Text contrast meets WCAG AA in both themes. Several dark-theme colours were frozen to their light-theme values.
 
-## [1.1.0] - 2026-10-19
+The entries below are the pre-release development history. They were
+numbered 1.1.0 and 1.0.0 while the project was private; they are shown
+here as 0.2.0 and 0.1.0 so that 1.0.0 above is unambiguous.
+
+## [0.2.0] - 2026-10-19
 
 ### Added
 - **Multiple Sequence Alignment (MSA):**
@@ -53,7 +74,7 @@ All notable changes to the GeneTool workstation are documented in this file.
   - `genetool-cli align`, `genetool-cli tree`, and `genetool-cli ml`.
   - Expanded built-in verification suite from 8 to 11 automated test suites (`genetool-cli --selftest`).
 
-## [1.0.0] - 2026-10-19
+## [0.1.0] - 2026-10-19
 
 ### Added
 - **Core Biological Engine:**

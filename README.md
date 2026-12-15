@@ -61,7 +61,20 @@ python -m genetool.cli.main --selftest
 
 ## License & Documentation
 
-- Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+- GeneTool's own source is licensed under the **Apache License 2.0** — see
+  [LICENSE](LICENSE) and [NOTICE](NOTICE).
+- The **distributed Windows build** bundles Primer3 (`primer3-py`), which is
+  GPL-2.0-or-later. A build that includes it is a combined work and is offered
+  under **GPL-3.0**, taken under the "or later" option so that it is compatible
+  with the Apache-2.0 terms on GeneTool's own code. Whoever receives that build
+  is entitled to the corresponding source, which is this repository.
+- The licence covers the code. It grants **no rights in the name "GeneTool"**
+  or in the GeneTool mark and wordmark. A modified or redistributed copy must
+  not present itself as GeneTool.
+- Every library and data source GeneTool uses is credited in
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which is generated from
+  `genetool/credits.py` and also drives the credit shown in the application's
+  own interface.
 - [User Manual](docs/USER_MANUAL.md)
 - [Developer & Architecture Guide](docs/DEVELOPER_GUIDE.md)
 - [Test Report](docs/TEST_REPORT.md)

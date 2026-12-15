@@ -49,7 +49,7 @@ def fetch_genbank(accession: str, cache_dir: Path,
     url = (f"{EUTILS}?db=nuccore&id={accession}&rettype=gb&retmode=text"
            f"&tool={TOOL}" + (f"&api_key={api_key}" if api_key else ""))
     if not path.exists():
-        from genetool.providers.ncbi import NCBIProvider, NCBI_BASE_URL
+        from genetool.providers.ncbi import NCBIProvider
         provider = NCBIProvider()
         req_params = {
             "db": "nuccore",
@@ -59,8 +59,16 @@ def fetch_genbank(accession: str, cache_dir: Path,
         }
         if api_key:
             req_params["api_key"] = api_key
-        resp = provider._request_with_backoff(f"{NCBI_BASE_URL}/efetch.fcgi", req_params)
-        path.write_bytes(resp.content)
+        resp = provider._request_with_backoff("efetch", req_params)
+        body = resp.content
+        if not body.lstrip().startswith(b"LOCUS"):
+            # Do not cache an error page: it would be reused on every later run.
+            snippet = " ".join(resp.text.replace("\x00", "").split())[:200]
+            raise ValueError(f"NCBI did not return a GenBank record for {accession}. "
+                             f"Check the accession. NCBI said: {snippet or 'nothing'}")
+        tmp = path.with_suffix(".gb.part")
+        tmp.write_bytes(body)
+        tmp.replace(path)
     return path, provenance_for(path, accession, url)
 
 

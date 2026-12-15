@@ -3,6 +3,7 @@ Styled with the botanical scientific design system (Deep Forest Green, Deep Teal
 """
 
 from __future__ import annotations
+from pathlib import Path
 from typing import Optional
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QCursor

@@ -18,12 +18,18 @@ if os.path.exists(p3_src_dir):
 
 datas = (
     collect_data_files('Bio')
+    # scikit-bio ships data beside its modules and reads it at import time.
+    + collect_data_files('skbio')
     + [('../genetool/gui/assets', 'genetool/gui/assets')]
     + p3_datas
 )
 
 hiddenimports = (
     collect_submodules('genetool')
+    # scikit-bio registers its readers and writers by importing
+    # skbio.io.format.* at runtime, so static analysis never sees them and the
+    # frozen app failed with "No module named 'skbio.io.format'".
+    + collect_submodules('skbio')
     + ['defusedxml', 'keyring.backends.Windows', 'keyring.backends.chainer']
     + [
         'primer3',

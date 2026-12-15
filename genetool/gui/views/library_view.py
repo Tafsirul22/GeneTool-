@@ -3,6 +3,7 @@ Styled with the botanical scientific design system, detailed sequence inspector,
 """
 
 from __future__ import annotations
+from pathlib import Path
 from typing import Optional
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (

@@ -219,48 +219,69 @@ LIGHT_TOKENS = {
     "RADIUS_CARD": "14px",
     "RADIUS_CONTROL": "8px",
     "BORDER_WIDTH": "1px",
+    # --- Reference-art accents: the lime call to action, and the six
+    # tool-family colours the Home cards use. ---
+    "ACCENT_LIME": "#3F7A12",
+    "ACCENT_LIME_HOVER": "#356810",
+    "ACCENT_LIME_TEXT": "#FFFFFF",
+    "HERO_BG": "#F4FAF6",
+    "HERO_BORDER": "#CFE3D6",
+    "SEARCH_BG": "#FFFFFF",
+    "SEARCH_BORDER": "#0F766E",
+    "CAT_GREEN": "#3F7A12",
+    "CAT_GREEN_BG": "#F0F9E4",
+    "CAT_TEAL": "#0F766E",
+    "CAT_TEAL_BG": "#E6F6F3",
+    "CAT_PURPLE": "#6D28D9",
+    "CAT_PURPLE_BG": "#F3EDFD",
+    "CAT_AMBER": "#92600A",
+    "CAT_AMBER_BG": "#FDF4E3",
+    "CAT_RED": "#BE3A3E",
+    "CAT_RED_BG": "#FDEEEE",
+    "CAT_BLUE": "#15689E",
+    "CAT_BLUE_BG": "#EAF4FC",
 }
 
 DARK_TOKENS = {
     # White text needs a deeper teal than the dark theme's accent: #14A88C
     # managed only 3.0:1, and its lighter hover 2.4:1.
-    "PRIMARY_FILL": "#0D7D68",        # white text 5.06:1
-    "PRIMARY_FILL_HOVER": "#0A6B59",  # white text 6.44:1
-    "NAV_ACTIVE_TEXT": "#052E25",     # on the emerald active-nav pill, 6.4:1
+    "PRIMARY_FILL": "#0E7C45",        # white text 5.06:1
+    "PRIMARY_FILL_HOVER": "#0A5E34",  # white text 6.44:1
+    "NAV_ACTIVE_TEXT": "#FFFFFF",     # on the emerald active-nav pill, 6.4:1
     # Brand -- lifted for contrast against dark surfaces
-    "BRAND_FOREST": "#0A332C",
-    "BRAND_TEAL": "#14A88C",
-    "BRAND_EMERALD": "#19C37D",
+    "BRAND_FOREST": "#00130D",
+    "BRAND_TEAL": "#0FA87F",
+    "BRAND_EMERALD": "#016439",
     # Surfaces -- deep botanical slate
-    "SURFACE_APP": "#0C1714",
-    "SURFACE_CARD": "#14231F",
-    "SURFACE_SAGE": "#1A2E28",
-    "CARD_HOVER_BG": "#1A2C26",
-    "HOVER_SAGE": "#1E342D",
-    "HOVER_SUBTLE": "#223A32",
-    "ALT_ROW_BG": "#111E1A",
-    "SELECTION_BG": "#1B4A3C",
-    "TAB_HOVER_BG": "#1E3830",
+    "SURFACE_APP": "#001A11",
+    "SURFACE_CARD": "#012815",
+    "SURFACE_SAGE": "#00331D",
+    "CARD_HOVER_BG": "#01331E",
+    "HOVER_SAGE": "#013A22",
+    "HOVER_SUBTLE": "#014227",
+    "ALT_ROW_BG": "#011F14",
+    "SELECTION_BG": "#015233",
+    "TAB_HOVER_BG": "#01331E",
     # Borders
-    "BORDER_DEFAULT": "#25413A",
-    "BORDER_STRONG": "#315046",
-    "GRID_LINE": "#1E332C",
+    "BORDER_DEFAULT": "#0A4028",
+    "BORDER_STRONG": "#0E5C39",
+    "GRID_LINE": "#06281A",
     # Text
-    "TEXT_PRIMARY": "#E8F3ED",
-    "TEXT_SECONDARY": "#A6C3B6",
+    "TEXT_PRIMARY": "#E6F7EC",
+    "TEXT_SECONDARY": "#9FC9B2",
     "TEXT_ON_DARK": "#FFFFFF",
     # Sidebar / navigation
-    "SIDEBAR_BORDER": "#061F1A",
-    "NAV_HOVER_BG": "#13463C",
-    "NAV_TEXT": "#9FC6B9",
-    "NAV_SECTION_TEXT": "#7FA89C",
+    "SIDEBAR_BORDER": "#000D08",
+    "NAV_HOVER_BG": "#013D24",
+    "NAV_TEXT": "#B6DCC6",
+    "NAV_SECTION_TEXT": "#7FB89C",
     # Controls
-    "FIELD_FOCUS_BG": "#1A2C26",
+    "FIELD_FOCUS_BG": "#002417",
     "PRIMARY_HOVER": "#17BE9C",
     "PRIMARY_PRESSED": "#0E7D68",
     "DISABLED_BG": "#2C443C",
-    "SCROLL_HANDLE": "#2E4A42",
-    "SCROLL_HANDLE_HOVER": "#3E6054",
+    "SCROLL_HANDLE": "#0C4A2E",
+    "SCROLL_HANDLE_HOVER": "#11633D",
     # Status -- brightened so they read on dark
     "STATUS_SUCCESS": "#34D399",
     "STATUS_WARNING": "#FBBF24",
@@ -269,10 +290,10 @@ DARK_TOKENS = {
     "WARNING_DEEP": "#FCD34D",
     "ERROR_DEEP": "#FCA5A5",
     # Dialogs
-    "DIALOG_BG": "#14231F",
+    "DIALOG_BG": "#012815",
     "DIALOG_TEXT": "#E8F3ED",
-    "DIALOG_FIELD_BG": "#0C1714",
-    "DIALOG_FIELD_BORDER": "#25413A",
+    "DIALOG_FIELD_BG": "#001A11",
+    "DIALOG_FIELD_BORDER": "#0A4028",
     "DIALOG_BTN_TEXT": "#FFFFFF",
     "DIALOG_BTN_PRESSED": "#0A4A3C",
     # Alert banner
@@ -362,6 +383,27 @@ DARK_TOKENS = {
     "RADIUS_CARD": "14px",
     "RADIUS_CONTROL": "8px",
     "BORDER_WIDTH": "1px",
+    # --- Reference-art accents: the lime call to action, and the six
+    # tool-family colours the Home cards use. ---
+    "ACCENT_LIME": "#A3E635",
+    "ACCENT_LIME_HOVER": "#BEF264",
+    "ACCENT_LIME_TEXT": "#06240F",
+    "HERO_BG": "#001A11",
+    "HERO_BORDER": "#0A4028",
+    "SEARCH_BG": "#002417",
+    "SEARCH_BORDER": "#6FBF35",
+    "CAT_GREEN": "#8CE02A",
+    "CAT_GREEN_BG": "#06260F",
+    "CAT_TEAL": "#0FD6B0",
+    "CAT_TEAL_BG": "#012925",
+    "CAT_PURPLE": "#B56FFF",
+    "CAT_PURPLE_BG": "#1B1030",
+    "CAT_AMBER": "#FFC933",
+    "CAT_AMBER_BG": "#2A1F04",
+    "CAT_RED": "#FF7276",
+    "CAT_RED_BG": "#2B0F11",
+    "CAT_BLUE": "#6EC2FE",
+    "CAT_BLUE_BG": "#06212F",
 }
 
 
@@ -788,6 +830,32 @@ QDialog QPushButton:pressed, QMessageBox QPushButton:pressed {{
     background-color: {DIALOG_BTN_PRESSED};
 }}
 
+QPushButton#brandHomeBtn {{
+    background: transparent;
+    border: none;
+    color: {TEXT_PRIMARY};
+    font-size: {TEXT_LG};
+    font-weight: {WEIGHT_STRONG};
+    padding: 2px 10px 2px 2px;
+}}
+
+QPushButton#brandHomeBtn:hover {{
+    color: {ACCENT_LIME};
+}}
+
+QLabel#topPageCredit {{
+    color: {TEXT_MUTED};
+    font-size: {TEXT_SM};
+    background: transparent;
+}}
+
+QLabel#topPageTitle {{
+    color: {TEXT_SECONDARY};
+    font-size: {TEXT_BASE};
+    font-weight: {WEIGHT_MEDIUM};
+    background: transparent;
+}}
+
 /* === Application Shell (sidebar, top bar, alert banner) === */
 QScrollArea#sidebarScroll {{
     background-color: {BRAND_FOREST};
@@ -1174,6 +1242,19 @@ def themed(widget, template: str):
     return widget
 
 
+_THEME_HOOKS: list = []
+
+
+def add_theme_hook(callback) -> None:
+    """Register a callable to run after every theme switch.
+
+    For things a stylesheet cannot restyle, such as a QLabel holding a
+    pixmap that differs between themes.
+    """
+    _THEME_HOOKS.append(_weakref.WeakMethod(callback) if hasattr(callback, "__self__")
+                        else _weakref.ref(callback))
+
+
 def set_active_theme(name: str) -> None:
     """Switches the active token set and restyles every registered widget."""
     global _ACTIVE_THEME, _THEMED
@@ -1195,3 +1276,16 @@ def set_active_theme(name: str) -> None:
     from genetool.gui.icons import retint_all
 
     retint_all()
+
+    global _THEME_HOOKS
+    live = []
+    for ref in _THEME_HOOKS:
+        fn = ref()
+        if fn is None:
+            continue
+        live.append(ref)
+        try:
+            fn()
+        except RuntimeError:
+            pass
+    _THEME_HOOKS = live

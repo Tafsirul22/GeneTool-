@@ -3,7 +3,7 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Optional
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -51,6 +51,24 @@ from genetool.storage.settings import (
 
 class MainWindow(QMainWindow):
     """Primary application workstation window."""
+
+    # Every page in the stack, in stack order. Home is the hub: there is no
+    # navigation rail, so this is the one list of what the window can show.
+    PAGES = {
+        "home": 0,
+        "fetcher": 1,
+        "library": 2,
+        "workspace": 3,
+        "tools": 4,
+        "phylo": 5,
+        "primer_design": 6,
+        "specificity": 7,
+        "tasks": 8,
+        "settings": 9,
+        "cloning": 10,
+        "learn": 11,
+    }
+
 
     def __init__(self, project_path: Optional[Path] = None):
         super().__init__()
@@ -109,130 +127,20 @@ class MainWindow(QMainWindow):
         body_layout.setContentsMargins(0, 0, 0, 0)
         body_layout.setSpacing(0)
 
-        # Left Navigation Sidebar inside ScrollArea to prevent clipping on any display size
-        sidebar_scroll = QScrollArea()
-        sidebar_scroll.setObjectName("sidebarScroll")
-        sidebar_scroll.setWidgetResizable(True)
-        sidebar_scroll.setFixedWidth(240)
-        sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        sidebar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        sidebar_scroll.setFrameShape(QFrame.Shape.NoFrame)
-
-        sidebar = QWidget()
-        sidebar.setObjectName("sidebarContainer")
-        side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(12, 14, 12, 12)
-        side_layout.setSpacing(2)
-
-        # Brand header with official DNA-leaf icon
-        brand_box = QVBoxLayout()
-        brand_box.setSpacing(6)
-
-        brand_row = QHBoxLayout()
-        brand_row.setSpacing(10)
-
-        lbl_logo_icon = QLabel()
-        icon_img = Path(__file__).parent / "assets" / "icon_64.png"
-        if not icon_img.exists():
-            icon_img = Path(__file__).parent / "assets" / "icon.png"
-        if icon_img.exists():
-            pix = QPixmap(str(icon_img)).scaled(32, 32, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-            lbl_logo_icon.setPixmap(pix)
-            lbl_logo_icon.setFixedSize(32, 32)
-            brand_row.addWidget(lbl_logo_icon)
-
-        title_col = QVBoxLayout()
-        title_col.setSpacing(1)
-        lbl_logo = QLabel("GeneTool")
-        lbl_logo.setObjectName("brandTitle")
-
-        lbl_sub = QLabel("BIOINFORMATICS WORKSTATION")
-        lbl_sub.setObjectName("brandSubtitle")
-        title_col.addWidget(lbl_logo)
-        title_col.addWidget(lbl_sub)
-        brand_row.addLayout(title_col)
-        brand_row.addStretch()
-        brand_box.addLayout(brand_row)
-
-        side_layout.addLayout(brand_box)
-        side_layout.addSpacing(10)
-
-        # Nav items categorized matching reference design
+        # No navigation rail: Home is the hub. Every tool is reached from the
+        # Home cards, and the top bar carries the way back. Dropping the rail
+        # also returns 240 px of width to pages that were short of room.
         self.nav_btns = {}
 
-        nav_groups = [
-            ("WORKFLOW", [
-                ("home", "home", "Home"),
-                ("learn", "bulb", "Learn by Example"),
-                ("fetcher", "download", "Sequence Fetcher"),
-                ("library", "library", "Local Library"),
-            ]),
-            ("ANALYSIS", [
-                ("tools", "dna", "Transcript && Protein"),
-                ("workspace", "align", "Alignment && Workspace"),
-                ("phylo", "tree", "Phylogenetic Trees"),
-                ("primer_design", "microscope", "Primer Design && PCR"),
-                ("specificity", "target", "Primer Specificity"),
-                ("cloning", "flask", "Cloning Designer"),
-            ]),
-            ("SYSTEM", [
-                ("tasks", "bolt", "Task Manager"),
-                ("settings", "settings", "Settings"),
-            ])
-        ]
-
-        for group_title, items in nav_groups:
-            lbl_grp = QLabel(group_title)
-            lbl_grp.setObjectName("navSectionHeader")
-            side_layout.addWidget(lbl_grp)
-
-            for key, icon_name, label in items:
-                # The rail is dark in both themes, so its icons are tinted for it.
-                b = icon_button(label, icon_name, role="on-dark", icon_size=17)
-                b.setProperty("class", "navBtn")
-                b.setCursor(Qt.CursorShape.PointingHandCursor)
-                b.clicked.connect(lambda checked=False, k=key: self.navigate_to(k))
-                self.nav_btns[key] = b
-                side_layout.addWidget(b)
-
-            side_layout.addSpacing(4)
-
-        side_layout.addStretch()
-
-        # Bottom System Info Box
-        bottom_box = QFrame()
-        bottom_box.setObjectName("sidebarBottomBox")
-        bot_layout = QVBoxLayout(bottom_box)
-        bot_layout.setContentsMargins(6, 6, 6, 6)
-        bot_layout.setSpacing(4)
-
-        # Status indicator pill in sidebar
-        self.lbl_offline_badge = QLabel("● Local DB Connected")
+        # Status text that used to live at the foot of the rail. The status bar
+        # shows it now, but these labels stay so the code that updates online
+        # and offline state keeps one place to write to.
+        self.lbl_offline_badge = QLabel("● Local DB Connected", self)
         self.lbl_offline_badge.setObjectName("sidebarBadge")
         self.lbl_offline_badge.setProperty("state", "online")
-        self.lbl_offline_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        bot_layout.addWidget(self.lbl_offline_badge)
-
-        self.lbl_side_proj = QLabel(f"{self.project.project_dir.name}")
-        self.lbl_side_proj.setObjectName("sidebarProject")
-        self.lbl_side_proj.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        bot_layout.addWidget(self.lbl_side_proj)
-
-        lbl_mem = QLabel(f"GeneTool v{__version__} • 64-bit")
-        lbl_mem.setObjectName("sidebarVersion")
-        lbl_mem.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        bot_layout.addWidget(lbl_mem)
-
-        btn_about = icon_button("About && Credits", "info")
-        btn_about.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_about.setObjectName("aboutBtn")
-        btn_about.clicked.connect(self._on_open_about_dialog)
-        bot_layout.addWidget(btn_about)
-
-        side_layout.addWidget(bottom_box)
-
-        sidebar_scroll.setWidget(sidebar)
-        body_layout.addWidget(sidebar_scroll)
+        self.lbl_offline_badge.hide()
+        self.lbl_side_proj = QLabel(self.project.project_dir.name, self)
+        self.lbl_side_proj.hide()
 
         # Content Area with Top Global Search Bar
         content_container = QWidget()
@@ -246,6 +154,39 @@ class MainWindow(QMainWindow):
         top_bar_layout = QHBoxLayout(top_bar)
         top_bar_layout.setContentsMargins(20, 6, 20, 6)
         top_bar_layout.setSpacing(12)
+
+        # Brand, then the way home. With no rail these are the only persistent
+        # navigation, so they come first and stay in the same place everywhere.
+        self.btn_brand = QPushButton("  GeneTool")
+        self.btn_brand.setObjectName("brandHomeBtn")
+        self.btn_brand.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_brand.setToolTip("Back to the home screen")
+        self.btn_brand.setIconSize(QSize(24, 24))
+        self._refresh_brand_icon()
+        # The mark is a raster, so it is swapped by hand per theme: the light
+        # one is drawn for a pale bar and the dark one for the dark bar.
+        from genetool.gui.theme import add_theme_hook
+        add_theme_hook(self._refresh_brand_icon)
+        self.btn_brand.clicked.connect(lambda: self.navigate_to("home"))
+        top_bar_layout.addWidget(self.btn_brand)
+
+        self.btn_top_home = icon_button("All tools", "home")
+        self.btn_top_home.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_top_home.setProperty("class", "topBarBtn")
+        self.btn_top_home.setToolTip("Back to the home screen")
+        self.btn_top_home.clicked.connect(lambda: self.navigate_to("home"))
+        top_bar_layout.addWidget(self.btn_top_home)
+
+        self.lbl_page_title = QLabel("")
+        self.lbl_page_title.setObjectName("topPageTitle")
+        top_bar_layout.addWidget(self.lbl_page_title)
+
+        # The engine behind the open tool, credited where it is actually used
+        # rather than only in an About box.
+        self.lbl_page_credit = QLabel("")
+        self.lbl_page_credit.setObjectName("topPageCredit")
+        top_bar_layout.addWidget(self.lbl_page_credit)
+        top_bar_layout.addSpacing(8)
 
         self.txt_global_search = QLineEdit()
         self.txt_global_search.setPlaceholderText("Search sequences, tools, or help...")
@@ -354,20 +295,7 @@ class MainWindow(QMainWindow):
         self.navigate_to("home")
 
     def navigate_to(self, target: str) -> None:
-        index_map = {
-            "home": 0,
-            "fetcher": 1,
-            "library": 2,
-            "workspace": 3,
-            "tools": 4,
-            "phylo": 5,
-            "primer_design": 6,
-            "specificity": 7,
-            "tasks": 8,
-            "settings": 9,
-            "cloning": 10,
-            "learn": 11,
-        }
+        index_map = self.PAGES
         idx = index_map.get(target, 0)
         self.stack.setCurrentIndex(idx)
         self._current_page = target if target in index_map else "home"
@@ -376,6 +304,20 @@ class MainWindow(QMainWindow):
             name = TOOL_NAMES.get(self._current_page)
             self.btn_top_examples.setToolTip(
                 f"Worked examples for {name}" if name else "Worked examples with real data")
+
+        # The way back is only meaningful away from Home.
+        if hasattr(self, "btn_top_home"):
+            on_home = target == "home"
+            self.btn_top_home.setVisible(not on_home)
+            from genetool.gui.views.learn_view import TOOL_NAMES
+            self.lbl_page_title.setText("" if on_home else TOOL_NAMES.get(target, ""))
+            from genetool.credits import engines_for, powered_by
+            credit = "" if on_home else powered_by(target)
+            self.lbl_page_credit.setText(f"· {credit}" if credit else "")
+            named = engines_for(target)
+            self.lbl_page_credit.setToolTip(
+                "\n".join(f"{e.name} {e.version()} — {e.what} ({e.licence})\n{e.url}"
+                           for e in named) if named else "")
 
         # Update button styles
         for k, btn in self.nav_btns.items():
@@ -581,6 +523,17 @@ class MainWindow(QMainWindow):
         if box.clickedButton() is yes:
             self.navigate_to("learn")
             self.view_learn.start_download()
+
+    def _refresh_brand_icon(self) -> None:
+        from genetool.gui.theme import active_theme
+
+        assets = Path(__file__).parent / "assets"
+        name = "brand_mark_dark.png" if active_theme() == "dark" else "brand_mark.png"
+        path = assets / name
+        if not path.exists():
+            path = assets / "icon_32.png"
+        if path.exists():
+            self.btn_brand.setIcon(QIcon(str(path)))
 
     def _on_open_about_dialog(self) -> None:
         from genetool.gui.dialogs.about_dialog import AboutCreditsDialog

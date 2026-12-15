@@ -4,6 +4,7 @@ Styled with the botanical scientific design system (Deep Forest Green, Deep Teal
 """
 
 from __future__ import annotations
+import logging
 import math
 from pathlib import Path
 import time

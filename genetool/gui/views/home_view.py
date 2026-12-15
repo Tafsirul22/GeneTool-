@@ -1,716 +1,502 @@
-"""Home screen dashboard with compact grouped module list and botanical scientific styling."""
+"""Home screen: one query box over the whole workstation.
+
+The layout follows a computational-knowledge engine rather than a dashboard:
+a single prominent query field, a row of jump-to-tool chips, and the full tool
+inventory grouped into six families so nothing is more than two clicks away.
+"""
 
 from __future__ import annotations
+
 import logging
 from pathlib import Path
-from typing import Callable, Optional
-from PySide6.QtCore import Qt, Signal, QEvent
-from PySide6.QtGui import QCursor, QFont, QMouseEvent
+from typing import List, Optional, Tuple
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QCursor, QMouseEvent, QPixmap
 from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QProgressBar,
     QPushButton,
-    QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
-from genetool import __version__
-from genetool.gui.icons import icon as make_icon, icon_button
-from genetool.gui.theme import themed
-from genetool.gui.theme import (
-    BRAND_FOREST,
-    BRAND_TEAL,
-    BRAND_EMERALD,
-    BRAND_MINT,
-    SURFACE_APP,
-    SURFACE_CARD,
-    SURFACE_SAGE,
-    BORDER_DEFAULT,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    TEXT_MUTED,
-    ACCENT_SEQUENCE,
-    BG_SEQUENCE,
-    BORDER_SEQUENCE,
-    ACCENT_LIBRARY,
-    BG_LIBRARY,
-    BORDER_LIBRARY,
-    ACCENT_PROTEIN,
-    BG_PROTEIN,
-    BORDER_PROTEIN,
-    ACCENT_PHYLOGENY,
-    BG_PHYLOGENY,
-    BORDER_PHYLOGENY,
-    STATUS_SUCCESS,
-)
-from genetool.services.library_service import LibraryService
-from genetool.services.task_manager import AppTaskManager
+
+from genetool.gui.icons import icon as make_icon, icon_button, icon_label
+from genetool.gui.theme import add_theme_hook, themed
+
+logger = logging.getLogger(__name__)
+
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+# Each family names a colour token pair, so the six accents follow the theme
+# instead of being written out here.
+Family = Tuple[str, str, str, List[Tuple[str, str, str]]]
+
+FAMILIES: List[Family] = [
+    ("Sequence Analysis", "dna", "CAT_GREEN", [
+        ("search", "Sequence Retrieval", "fetcher"),
+        ("file", "Sequence Annotation", "workspace"),
+        ("shuffle", "CDS and Translation", "tools"),
+        ("arrows-h", "ORF Prediction", "tools"),
+    ]),
+    ("Genomics and Transcriptomics", "microscope", "CAT_TEAL", [
+        ("align", "Transcript Extraction", "tools"),
+        ("shuffle", "Splice Site Validation", "tools"),
+        ("arrows-h", "Isoform Analysis", "tools"),
+        ("library", "Genome Features", "tools"),
+    ]),
+    ("Proteomics", "sparkle", "CAT_PURPLE", [
+        ("shuffle", "Protein Translation", "tools"),
+        ("file", "Protein Annotation", "workspace"),
+        ("chart", "Protein Properties", "workspace"),
+        ("globe", "UniProt Integration", "fetcher"),
+    ]),
+    ("Comparative and Evolutionary", "tree", "CAT_AMBER", [
+        ("align", "Multiple Alignment", "phylo"),
+        ("tree", "Phylogenetic Tree", "phylo"),
+        ("chart", "Evolutionary Analysis", "phylo"),
+        ("target", "Similarity and Conservation", "phylo"),
+    ]),
+    ("Molecular Tools", "flask", "CAT_RED", [
+        ("target", "Primer Design (Primer3)", "primer_design"),
+        ("bolt", "In-Silico PCR", "primer_design"),
+        ("check", "Primer Specificity", "specificity"),
+        ("flask", "Cloning Designer", "cloning"),
+    ]),
+    ("Data and Resources", "library", "CAT_BLUE", [
+        ("library", "Local Library", "library"),
+        ("download", "Import and Export", "fetcher"),
+        ("bulb", "Learn by Example", "learn"),
+        ("settings", "NCBI Access and Settings", "settings"),
+    ]),
+]
+
+# The chips under the search box: the tools people reach for first.
+CHIPS: List[Tuple[str, str, str]] = [
+    ("dna", "Sequence Analysis", "tools"),
+    ("target", "Primer Design", "primer_design"),
+    ("bolt", "In-Silico PCR", "primer_design"),
+    ("align", "Alignment", "phylo"),
+    ("tree", "Phylogenetics", "phylo"),
+    ("bulb", "Learn by Example", "learn"),
+]
+
+# Query routing. First match wins, so the specific phrases come first.
+ROUTES: List[Tuple[Tuple[str, ...], str]] = [
+    (("learn", "example", "tutorial", "teach me"), "learn"),
+    (("clone", "cloning", "vector", "plasmid", "ligat", "restriction"), "cloning"),
+    (("specificity", "off-target", "off target", "screening", "panel"), "specificity"),
+    (("primer", "pcr", "amplicon", "probe", "primer3"), "primer_design"),
+    (("tree", "phylo", "upgma", "bootstrap", "likelihood", "distance matrix"), "phylo"),
+    (("align", "msa", "clustal", "homolog"), "phylo"),
+    (("translat", "orf", "exon", "intron", "splice", "codon", "cds", "isoform", "gff"), "tools"),
+    (("fetch", "download", "ncbi", "uniprot", "accession", "refseq", "retrieve"), "fetcher"),
+    (("librar", "saved", "stored", "my records"), "library"),
+    (("setting", "api key", "config", "appearance", "theme", "e-mail", "email"), "settings"),
+    (("task", "progress", "running", "cancel"), "tasks"),
+]
+
+# A bare accession goes straight to the fetcher.
+ACCESSION_HINTS = ("nm_", "np_", "nc_", "ng_", "xm_", "xp_", "nr_", "gca_", "gcf_")
 
 
-class ClickableModuleRow(QFrame):
-    """Compact clickable row representing an application module."""
+class _ToolRow(QFrame):
+    """One clickable tool inside a family card."""
 
     clicked = Signal()
 
-    def __init__(
-        self,
-        icon: str,
-        icon_bg: str,
-        title: str,
-        description: str,
-        btn_label: str = "Launch →",
-        icon_role: str = "brand",
-        parent: Optional[QWidget] = None,
-    ) -> None:
+    def __init__(self, icon_name: str, label: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
+        self.setObjectName("homeToolRow")
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.setObjectName("moduleRow")
         themed(self, """
-            QFrame#moduleRow {{
-                background-color: {SURFACE_CARD};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 8px;
-            }}
-            QFrame#moduleRow:hover {{
-                background-color: {SURFACE_SUBTLE};
-                border: 1px solid {BRAND_TEAL};
-            }}
-            QFrame#moduleRow QLabel {{
+            QFrame#homeToolRow {{
                 background: transparent;
                 border: none;
-            }}
-        """)
-
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
-        layout.setSpacing(12)
-
-        # Icon badge
-        lbl_icon = QLabel()
-        lbl_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        lbl_icon.setPixmap(make_icon(icon, role=icon_role).pixmap(16, 16))
-        lbl_icon.setStyleSheet(f"""
-            background-color: {icon_bg};
-            border-radius: 6px;
-            min-width: 28px;
-            max-width: 28px;
-            min-height: 28px;
-            max-height: 28px;
-        """)
-        layout.addWidget(lbl_icon)
-
-        # Text stack
-        text_layout = QVBoxLayout()
-        text_layout.setSpacing(1)
-        lbl_title = QLabel(title)
-        themed(lbl_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
-        lbl_desc = QLabel(description)
-        themed(lbl_desc, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
-        text_layout.addWidget(lbl_title)
-        text_layout.addWidget(lbl_desc)
-        layout.addLayout(text_layout, stretch=1)
-
-        # Subtle launch button
-        self.btn_launch = QPushButton(btn_label)
-        self.btn_launch.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        themed(self.btn_launch, """
-            QPushButton {{
-                background-color: {SURFACE_SAGE};
-                color: {BRAND_TEAL};
-                border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
-                padding: {SPACE_1} {SPACE_3};
-                font-size: {TEXT_XS};
-                font-weight: {WEIGHT_MEDIUM};
-                min-height: 24px;
             }}
-            QPushButton:hover {{
-                background-color: {PRIMARY_FILL};
-                color: {TEXT_ON_DARK};
-                border: 1px solid {BRAND_TEAL};
-            }}
+            QFrame#homeToolRow:hover {{ background: {HOVER_SAGE}; }}
         """)
-        self.btn_launch.clicked.connect(self.clicked.emit)
-        layout.addWidget(self.btn_launch)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(8, 4, 8, 4)
+        row.setSpacing(10)
+
+        glyph = QLabel()
+        glyph.setPixmap(make_icon(icon_name).pixmap(17, 17))
+        glyph.setFixedWidth(20)
+        glyph.setStyleSheet("background: transparent;")
+        row.addWidget(glyph)
+
+        text = QLabel(label)
+        themed(text, "color: {TEXT_PRIMARY}; background: transparent;")
+        row.addWidget(text, 1)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self.clicked.emit()
-            event.accept()
-        else:
-            super().mousePressEvent(event)
+        super().mousePressEvent(event)
 
 
 class HomeScreen(QWidget):
-    """Clean, compact botanical dashboard navigation hub for GeneTool Workstation."""
+    """The landing page."""
 
-    navigate_to = Signal(str)  # "fetcher", "library", "workspace", "tools", "phylo", "settings", "tasks"
+    navigate_to = Signal(str)
     project_opened = Signal(Path)
 
     def __init__(self, current_project_dir: Path, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.project_dir = current_project_dir
-        self._init_ui()
-        try:
-            LibraryService().add_listener(self._refresh_stats)
-        except Exception as e:
-            logging.getLogger(__name__).warning("Failed to attach LibraryService listener: %s", e)
+        self.setObjectName("homeScreen")
+        self._build()
 
-    def _init_ui(self) -> None:
-        outer_layout = QVBoxLayout(self)
-        outer_layout.setContentsMargins(0, 0, 0, 0)
+    # ---------------------------------------------------------------- build
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        themed(scroll, "background-color: {SURFACE_APP};")
+    def _build(self) -> None:
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(26, 20, 26, 24)
+        outer.setSpacing(16)
+        outer.addWidget(self._hero())
+        outer.addWidget(self._family_grid(), 1)
+        outer.addWidget(self._footer())
+        outer.addWidget(self._build_credit_line())
 
-        content = QWidget()
-        main_layout = QVBoxLayout(content)
-        main_layout.setContentsMargins(28, 20, 28, 20)
-        main_layout.setSpacing(16)
-
-        # ====================================================================
-        # 1. Compact Header Banner & Status Bar
-        # ====================================================================
-        header_card = QFrame()
-        header_card.setObjectName("homeHeaderCard")
-        themed(header_card, """
-            QFrame#homeHeaderCard {{
-                background-color: {SURFACE_CARD};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 12px;
-                padding: {SPACE_4} {SPACE_5};
-            }}
-            QFrame#homeHeaderCard QLabel {{
-                background: transparent;
-                border: none;
+    def _hero(self) -> QWidget:
+        hero = QFrame()
+        hero.setObjectName("homeHero")
+        themed(hero, """
+            QFrame#homeHero {{
+                background: {HERO_BG};
+                border: 1px solid {HERO_BORDER};
+                border-radius: 16px;
             }}
         """)
-        header_layout = QVBoxLayout(header_card)
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(10)
+        col = QVBoxLayout(hero)
+        col.setContentsMargins(24, 18, 24, 18)
+        col.setSpacing(10)
 
-        # Top line: Title + Status Badges
-        top_row = QHBoxLayout()
-        top_row.setSpacing(10)
+        tag = QLabel("A BIOINFORMATICS WORKSTATION FOR SEQUENCE ANALYSIS,\n"
+                     "GENOMICS, PROTEOMICS AND EVOLUTIONARY STUDIES")
+        tag.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        f = tag.font()
+        f.setPointSize(max(7, f.pointSize() - 1))
+        f.setBold(True)
+        tag.setFont(f)
+        themed(tag, "color: {TEXT_SECONDARY}; background: transparent;")
+        col.addWidget(tag)
 
-        lbl_title = QLabel("GeneTool Workstation")
-        themed(lbl_title, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
-        lbl_ver = QLabel(f"v{__version__}")
-        themed(lbl_ver, """
-            background-color: {PRIMARY_FILL};
-            color: {TEXT_ON_DARK};
-            font-size: {TEXT_XS};
-            font-weight: {WEIGHT_STRONG};
-            padding: {SPACE_1} {SPACE_2};
-            border-radius: 8px;
+        col.addWidget(self._lockup(), 0, Qt.AlignmentFlag.AlignHCenter)
+
+        sub = QLabel("—  Bioinformatics Workstation  —")
+        sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        sf = sub.font()
+        sf.setBold(True)
+        sub.setFont(sf)
+        themed(sub, "color: {ACCENT_LIME}; background: transparent;")
+        col.addWidget(sub)
+
+        col.addSpacing(2)
+        col.addWidget(self._search_bar())
+        col.addWidget(self._chip_row())
+
+        hint = QLabel("Retrieve sequences, derive transcripts and proteins, align, build trees, "
+                      "design primers and plan clones — with a worked example behind every tool.")
+        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        hint.setWordWrap(True)
+        hf = hint.font()
+        hf.setItalic(True)
+        hint.setFont(hf)
+        themed(hint, "color: {TEXT_SECONDARY}; background: transparent;")
+        col.addWidget(hint)
+        return hero
+
+    def _lockup(self) -> QWidget:
+        """The mark and the pixel wordmark, side by side."""
+        box = QWidget()
+        box.setStyleSheet("background: transparent;")
+        row = QHBoxLayout(box)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(14)
+
+        self._mark_label = QLabel()
+        self._mark_label.setStyleSheet("background: transparent;")
+        row.addWidget(self._mark_label, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        self._word_label = QLabel()
+        self._word_label.setStyleSheet("background: transparent;")
+        row.addWidget(self._word_label, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        self._refresh_lockup()
+        # A stylesheet cannot swap a pixmap, so the lockup is redrawn by hand.
+        add_theme_hook(self._refresh_lockup)
+        return box
+
+    def _refresh_lockup(self) -> None:
+        dark = self._is_dark()
+        mark_file = ASSETS / ("brand_mark_dark.png" if dark else "brand_mark.png")
+        if mark_file.exists():
+            # Nearest-neighbour keeps the pixel edges hard when scaling.
+            self._mark_label.setPixmap(QPixmap(str(mark_file)).scaledToHeight(
+                60, Qt.TransformationMode.FastTransformation))
+
+        word_file = ASSETS / ("wordmark_dark.png" if dark else "wordmark_light.png")
+        if word_file.exists():
+            self._word_label.setPixmap(QPixmap(str(word_file)).scaledToHeight(
+                40, Qt.TransformationMode.FastTransformation))
+        else:
+            self._word_label.setText("GeneTool")
+            wf = self._word_label.font()
+            wf.setPointSize(28)
+            wf.setBold(True)
+            self._word_label.setFont(wf)
+
+    def _search_bar(self) -> QWidget:
+        shell = QFrame()
+        shell.setObjectName("homeSearchShell")
+        shell.setMaximumWidth(880)
+        themed(shell, """
+            QFrame#homeSearchShell {{
+                background: {SEARCH_BG};
+                border: 2px solid {SEARCH_BORDER};
+                border-radius: 22px;
+            }}
         """)
-        lbl_subtitle = QLabel("Offline-First Bioinformatics Workstation")
-        themed(lbl_subtitle, "color: {TEXT_SECONDARY}; font-size: {TEXT_SM}; font-weight: {WEIGHT_NORMAL}; margin-left: {SPACE_2};")
+        row = QHBoxLayout(shell)
+        row.setContentsMargins(16, 5, 5, 5)
+        row.setSpacing(10)
 
-        top_row.addWidget(lbl_title)
-        top_row.addWidget(lbl_ver)
-        top_row.addWidget(lbl_subtitle)
-        top_row.addStretch()
+        glyph = QLabel()
+        glyph.setPixmap(make_icon("search").pixmap(18, 18))
+        glyph.setStyleSheet("background: transparent;")
+        row.addWidget(glyph)
 
-        # Summary Badges
-        self.lbl_stat_seqs = QLabel("0 Sequences")
-        themed(self.lbl_stat_seqs, """
-            background-color: {BG_LIBRARY};
-            color: {ACCENT_LIBRARY};
-            border: 1px solid {BORDER_LIBRARY};
-            font-size: {TEXT_XS};
-            font-weight: {WEIGHT_MEDIUM};
-            padding: {SPACE_1} {SPACE_2};
-            border-radius: 6px;
-        """)
-        top_row.addWidget(self.lbl_stat_seqs)
-
-        self.lbl_stat_tasks = QLabel("0 Running")
-        themed(self.lbl_stat_tasks, """
-            background-color: {SURFACE_SAGE};
-            color: {BRAND_TEAL};
-            border: 1px solid {BORDER_DEFAULT};
-            font-size: {TEXT_XS};
-            font-weight: {WEIGHT_MEDIUM};
-            padding: {SPACE_1} {SPACE_2};
-            border-radius: 6px;
-        """)
-        top_row.addWidget(self.lbl_stat_tasks)
-
-        lbl_online = QLabel("● Ready")
-        themed(lbl_online, """
-            background-color: {SELECTION_BG};
-            color: {SUCCESS_TEXT_DEEP};
-            border: 1px solid {MINT_BG};
-            font-size: {TEXT_XS};
-            font-weight: {WEIGHT_STRONG};
-            padding: {SPACE_1} {SPACE_2};
-            border-radius: 6px;
-        """)
-        top_row.addWidget(lbl_online)
-        header_layout.addLayout(top_row)
-
-        # Quick Search Bar
-        search_box = QHBoxLayout()
-        search_box.setSpacing(8)
         self.txt_search = QLineEdit()
+        self.txt_search.setObjectName("homeSearchField")
         self.txt_search.setPlaceholderText(
-            "Search module or jump to action (e.g. fetch NM_000546, align sequences, inspect protein, settings)..."
-        )
-        self.txt_search.addAction(
-            make_icon("search", role="muted"), QLineEdit.ActionPosition.LeadingPosition
-        )
+            "Enter a sequence, accession (e.g. NM_000546), gene or analysis query…")
+        self.txt_search.setMinimumHeight(32)
+        self.txt_search.returnPressed.connect(self._run_query)
         themed(self.txt_search, """
-            QLineEdit {{
-                background-color: {SURFACE_APP};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 6px;
-                padding: {SPACE_2} {SPACE_3};
-                font-size: {TEXT_SM};
-                color: {TEXT_PRIMARY};
-            }}
-            QLineEdit:focus {{
-                border: 1px solid {BRAND_TEAL};
-                background-color: {SURFACE_CARD};
-            }}
-        """)
-        self.txt_search.returnPressed.connect(self._handle_quick_search)
-        search_box.addWidget(self.txt_search)
-
-        btn_go = QPushButton("Go →")
-        themed(btn_go, """
-            QPushButton {{
-                background-color: {PRIMARY_FILL};
-                color: {TEXT_ON_DARK};
-                border-radius: 6px;
-                padding: {SPACE_2} {SPACE_4};
-                font-weight: {WEIGHT_MEDIUM};
-                font-size: {TEXT_SM};
-            }}
-            QPushButton:hover {{
-                background-color: {PRIMARY_FILL_HOVER};
-            }}
-        """)
-        btn_go.clicked.connect(self._handle_quick_search)
-        search_box.addWidget(btn_go)
-
-        header_layout.addLayout(search_box)
-        main_layout.addWidget(header_card)
-
-        # ====================================================================
-        # 2. Body: Left Column (Module Groups) + Right Column (Projects & Env)
-        # ====================================================================
-        body_layout = QHBoxLayout()
-        body_layout.setSpacing(16)
-
-        # --- LEFT: Grouped Module List ---
-        modules_card = QFrame()
-        modules_card.setObjectName("homeModulesCard")
-        themed(modules_card, """
-            QFrame#homeModulesCard {{
-                background-color: {SURFACE_CARD};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 12px;
-                padding: {SPACE_4} {SPACE_5};
-            }}
-            QFrame#homeModulesCard QLabel {{
+            QLineEdit#homeSearchField {{
                 background: transparent;
                 border: none;
+                color: {TEXT_PRIMARY};
+                font-size: {TEXT_MD};
             }}
         """)
-        mod_layout = QVBoxLayout(modules_card)
-        mod_layout.setContentsMargins(0, 0, 0, 0)
-        mod_layout.setSpacing(8)
+        row.addWidget(self.txt_search, 1)
 
-        # Group 1: Workflow
-        mod_layout.addWidget(self._create_section_label("WORKFLOW MODULES"))
-        row_fetch = ClickableModuleRow(
-            icon="download",
-            icon_bg="#E1F3EA",
-            title="Sequence Fetcher",
-            description="NCBI Entrez & UniProt batch query with rate-limiting, error recovery, and resume.",
-            btn_label="Open Fetcher →",
-        )
-        row_fetch.clicked.connect(lambda: self.navigate_to.emit("fetcher"))
-        mod_layout.addWidget(row_fetch)
+        # icon_button, not setIcon: it keeps the arrow in the button's own text
+        # colour, which the stylesheet guarantees contrasts with the fill.
+        self.btn_go = icon_button("", "arrow-right")
+        self.btn_go.setObjectName("homeSearchGo")
+        self.btn_go.setFixedSize(40, 32)
+        self.btn_go.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.btn_go.setToolTip("Run this query")
+        self.btn_go.clicked.connect(self._run_query)
+        themed(self.btn_go, """
+            QPushButton#homeSearchGo {{
+                background: {ACCENT_LIME};
+                color: {ACCENT_LIME_TEXT};
+                border: none;
+                border-radius: 16px;
+            }}
+            QPushButton#homeSearchGo:hover {{ background: {ACCENT_LIME_HOVER}; }}
+        """)
+        row.addWidget(self.btn_go)
 
-        row_lib = ClickableModuleRow(
-            icon="library",
-            icon_bg=BG_LIBRARY,
-            title="Local Library",
-            description="Centralized offline sequence repository with SHA-256 integrity and accession management.",
-            btn_label="Open Library →",
-        )
-        row_lib.clicked.connect(lambda: self.navigate_to.emit("library"))
-        mod_layout.addWidget(row_lib)
+        wrap = QWidget()
+        wrap.setStyleSheet("background: transparent;")
+        wrow = QHBoxLayout(wrap)
+        wrow.setContentsMargins(0, 0, 0, 0)
+        wrow.addStretch()
+        wrow.addWidget(shell, 1)
+        wrow.addStretch()
+        return wrap
 
-        mod_layout.addSpacing(6)
+    def _chip_row(self) -> QWidget:
+        wrap = QWidget()
+        wrap.setStyleSheet("background: transparent;")
+        row = QHBoxLayout(wrap)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        row.addStretch()
+        for idx, (icon_name, label, target) in enumerate(CHIPS):
+            btn = icon_button(label, icon_name)
+            btn.setObjectName("homeChipActive" if idx == 0 else "homeChip")
+            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            btn.setMinimumHeight(32)
+            themed(btn, """
+                QPushButton#homeChip {{
+                    background: {SURFACE_CARD};
+                    color: {TEXT_PRIMARY};
+                    border: 1px solid {BORDER_DEFAULT};
+                    border-radius: 10px;
+                    padding: 4px 11px;
+                }}
+                QPushButton#homeChip:hover {{
+                    background: {CARD_HOVER_BG};
+                    border-color: {BORDER_STRONG};
+                }}
+                QPushButton#homeChipActive {{
+                    background: {ACCENT_LIME};
+                    color: {ACCENT_LIME_TEXT};
+                    border: 1px solid {ACCENT_LIME};
+                    border-radius: 10px;
+                    padding: 4px 11px;
+                    font-weight: {WEIGHT_MEDIUM};
+                }}
+                QPushButton#homeChipActive:hover {{ background: {ACCENT_LIME_HOVER}; }}
+            """)
+            btn.clicked.connect(lambda _=False, t=target: self.navigate_to.emit(t))
+            row.addWidget(btn)
+        row.addStretch()
+        return wrap
 
-        # Group 2: Analysis
-        mod_layout.addWidget(self._create_section_label("ANALYSIS & COMPUTATION"))
-        row_ws = ClickableModuleRow(
-            icon="dna",
-            icon_bg=BG_SEQUENCE,
-            title="Sequence Workspace",
-            description="0-based sequence viewer, feature inspection, IUPAC validation, and GC% statistics.",
-            btn_label="Open Workspace →",
-        )
-        row_ws.clicked.connect(lambda: self.navigate_to.emit("workspace"))
-        mod_layout.addWidget(row_ws)
+    def _family_grid(self) -> QWidget:
+        wrap = QWidget()
+        wrap.setStyleSheet("background: transparent;")
+        grid = QGridLayout(wrap)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(14)
+        for i, family in enumerate(FAMILIES):
+            grid.addWidget(self._family_card(family), i // 3, i % 3)
+        for c in range(3):
+            grid.setColumnStretch(c, 1)
+        return wrap
 
-        row_tools = ClickableModuleRow(
-            icon="microscope",
-            icon_bg=BG_PROTEIN,
-            title="Transcript & Protein Tools",
-            description="Exon splicing, 6-frame ORF finder, standard/custom codon tables, and translation.",
-            btn_label="Open Tools →",
-        )
-        row_tools.clicked.connect(lambda: self.navigate_to.emit("tools"))
-        mod_layout.addWidget(row_tools)
+    def _family_card(self, family: Family) -> QWidget:
+        title, icon_name, accent_token, rows = family
 
-        row_msa = ClickableModuleRow(
-            icon="shuffle",
-            icon_bg="#E6FFFA",
-            title="Multiple Sequence Alignment",
-            description="Progressive guide-tree and codon-aware MSA with gap penalty configuration.",
-            btn_label="Open MSA →",
-        )
-        row_msa.clicked.connect(lambda: self.navigate_to.emit("phylo"))
-        mod_layout.addWidget(row_msa)
+        card = QFrame()
+        card.setObjectName("homeFamilyCard")
+        card.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
+        # Scoped to this object name: an unscoped QFrame rule would also paint
+        # every QLabel inside, since QLabel is a QFrame. The token names are
+        # left in the template so themed() can restyle on a theme change.
+        themed(card,
+               "QFrame#homeFamilyCard {{"
+               " background: {" + accent_token + "_BG};"
+               " border: 1px solid {" + accent_token + "};"
+               " border-radius: 12px; }}")
+        col = QVBoxLayout(card)
+        col.setContentsMargins(12, 10, 12, 12)
+        col.setSpacing(1)
 
-        row_phylo = ClickableModuleRow(
-            icon="tree",
-            icon_bg=BG_PHYLOGENY,
-            title="Phylogenetic Analysis",
-            description="Neighbor-Joining (NJ), UPGMA, bootstrap resampling, Felsenstein ML, and tree viewer.",
-            btn_label="Build Tree →",
-        )
-        row_phylo.clicked.connect(lambda: self.navigate_to.emit("phylo"))
-        mod_layout.addWidget(row_phylo)
+        head = QHBoxLayout()
+        head.setSpacing(9)
+        head.addWidget(icon_label(icon_name, accent_token, 20))
 
-        row_stats = ClickableModuleRow(
-            icon="chart",
-            icon_bg="#FEF3C7",
-            title="Statistics & Distance Matrices",
-            description="Pairwise distance calculation under JC69, K2P, p-distance, and Poisson models.",
-            btn_label="Compute Stats →",
-        )
-        row_stats.clicked.connect(lambda: self.navigate_to.emit("phylo"))
-        mod_layout.addWidget(row_stats)
+        heading = QLabel(title)
+        hf = heading.font()
+        hf.setBold(True)
+        heading.setFont(hf)
+        themed(heading, "color: {" + accent_token + "}; background: transparent;")
+        heading.setWordWrap(True)
+        head.addWidget(heading, 1)
+        col.addLayout(head)
+        col.addSpacing(4)
 
-        row_primer_design = ClickableModuleRow(
-            icon="microscope",
-            icon_bg="#E0F2FE",
-            title="Primer Design & In-Silico PCR",
-            description="Primer3 thermodynamic design, OLC IPCRESS simulation, multi-genome cohorts, and probe evaluation.",
-            btn_label="Design Primers →",
-        )
-        row_primer_design.clicked.connect(lambda: self.navigate_to.emit("primer_design"))
-        mod_layout.addWidget(row_primer_design)
+        for row_icon, label, target in rows:
+            row = _ToolRow(row_icon, label)
+            row.clicked.connect(lambda t=target: self.navigate_to.emit(t))
+            col.addWidget(row)
+        return card
 
-        row_specificity = ClickableModuleRow(
-            icon="target",
-            icon_bg="#DCF4EA",
-            title="Genome-Wide Primer Specificity",
-            description="In-silico PCR screening against complete reference genomes (GRCh38) with amplicon calling and audit reporting.",
-            btn_label="Screen Primers →",
-        )
-        row_specificity.clicked.connect(lambda: self.navigate_to.emit("specificity"))
-        mod_layout.addWidget(row_specificity)
-
-        row_cloning = ClickableModuleRow(
-            icon="flask",
-            icon_bg="#E0F2FE",
-            title="Computational Cloning Designer",
-            description="CDS retrieval, hard-filtered restriction/overlap cloning design, construct simulation, and DOCX reports.",
-            btn_label="Design Cloning →",
-        )
-        row_cloning.clicked.connect(lambda: self.navigate_to.emit("cloning"))
-        mod_layout.addWidget(row_cloning)
-
-        mod_layout.addSpacing(6)
-
-        # Group 3: System
-        mod_layout.addWidget(self._create_section_label("SYSTEM & CONFIGURATION"))
-        row_tasks = ClickableModuleRow(
-            icon="timer",
-            icon_bg="#F3F4F6",
-            title="Task Manager",
-            description="Monitor real-time background execution threads, step progress, and cancellations.",
-            btn_label="View Tasks →",
-        )
-        row_tasks.clicked.connect(lambda: self.navigate_to.emit("tasks"))
-        mod_layout.addWidget(row_tasks)
-
-        row_settings = ClickableModuleRow(
-            icon="settings",
-            icon_bg="#F3F4F6",
-            title="Workstation Settings",
-            description="Entrez API keys, cache quotas, external tool paths (MAFFT/MUSCLE), and display options.",
-            btn_label="Configure →",
-        )
-        row_settings.clicked.connect(lambda: self.navigate_to.emit("settings"))
-        mod_layout.addWidget(row_settings)
-
-        body_layout.addWidget(modules_card, stretch=3)
-
-        # --- RIGHT: Projects & Workstation Status ---
-        right_panel = QVBoxLayout()
-        right_panel.setSpacing(14)
-
-        # Projects Card
-        proj_card = QFrame()
-        proj_card.setObjectName("homeProjCard")
-        themed(proj_card, """
-            QFrame#homeProjCard {{
-                background-color: {SURFACE_CARD};
+    def _footer(self) -> QWidget:
+        bar = QFrame()
+        bar.setObjectName("homeFooter")
+        themed(bar, """
+            QFrame#homeFooter {{
+                background: {SURFACE_CARD};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 12px;
-                padding: {SPACE_4} {SPACE_4};
-            }}
-            QFrame#homeProjCard QLabel {{
-                background: transparent;
-                border: none;
             }}
         """)
-        proj_layout = QVBoxLayout(proj_card)
-        proj_layout.setContentsMargins(0, 0, 0, 0)
-        proj_layout.setSpacing(10)
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(14, 9, 14, 9)
+        row.setSpacing(12)
 
-        lbl_p_title = QLabel("Active Project")
-        themed(lbl_p_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
-        proj_layout.addWidget(lbl_p_title)
+        self.lbl_active_proj = QLabel()
+        self.lbl_active_proj.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse)
+        themed(self.lbl_active_proj, "color: {TEXT_SECONDARY}; background: transparent;")
+        row.addWidget(self.lbl_active_proj, 1)
 
-        self.lbl_active_proj = QLabel(f"{self.project_dir.name}\n{self.project_dir}")
-        self.lbl_active_proj.setWordWrap(True)
-        themed(self.lbl_active_proj, """
-            font-family: 'Consolas', 'Segoe UI', monospace;
-            font-size: {TEXT_XS};
-            color: {TEXT_PRIMARY};
-            background-color: {SURFACE_SAGE};
-            padding: {SPACE_2} {SPACE_3};
-            border-radius: 6px;
-            border: 1px solid {BORDER_DEFAULT};
-        """)
-        proj_layout.addWidget(self.lbl_active_proj)
+        for label, icon_name, slot in (
+            ("Open Project…", "folder", self._open_bundle),
+            ("New Project…", "file", self._create_new_project),
+            ("About && Credits", "info", self._open_about_dialog),
+        ):
+            btn = icon_button(label, icon_name)
+            btn.setObjectName("secondaryBtn")
+            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            btn.clicked.connect(slot)
+            row.addWidget(btn)
 
-        btn_proj_row = QHBoxLayout()
-        btn_proj_row.setSpacing(8)
-        btn_new = QPushButton("+ New Project")
-        btn_new.setObjectName("secondaryBtn")
-        btn_new.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        themed(btn_new, """
-            QPushButton {{
-                background-color: {SURFACE_CARD};
-                color: {TEXT_PRIMARY};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 6px;
-                padding: {SPACE_1} {SPACE_3};
-                font-size: {TEXT_XS};
-                font-weight: {WEIGHT_MEDIUM};
-                min-height: 26px;
-            }}
-            QPushButton:hover {{
-                border-color: {BRAND_TEAL};
-                color: {BRAND_TEAL};
-            }}
-        """)
-        btn_new.clicked.connect(self._create_new_project)
-        btn_proj_row.addWidget(btn_new)
+        self.update_project_display(self.project_dir)
+        return bar
 
-        btn_open = QPushButton("Open .gtproj")
-        btn_open.setObjectName("secondaryBtn")
-        btn_open.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        themed(btn_open, """
-            QPushButton {{
-                background-color: {SURFACE_CARD};
-                color: {TEXT_PRIMARY};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 6px;
-                padding: {SPACE_1} {SPACE_3};
-                font-size: {TEXT_XS};
-                font-weight: {WEIGHT_MEDIUM};
-                min-height: 26px;
-            }}
-            QPushButton:hover {{
-                border-color: {BRAND_TEAL};
-                color: {BRAND_TEAL};
-            }}
-        """)
-        btn_open.clicked.connect(self._open_bundle)
-        btn_proj_row.addWidget(btn_open)
-        proj_layout.addLayout(btn_proj_row)
+    def _build_credit_line(self) -> QLabel:
+        """Names the open source projects GeneTool stands on, in the open."""
+        from genetool.credits import summary_line
 
-        right_panel.addWidget(proj_card)
-
-        # Environment & Health Card
-        sys_card = QFrame()
-        sys_card.setObjectName("homeSysCard")
-        themed(sys_card, """
-            QFrame#homeSysCard {{
-                background-color: {SURFACE_CARD};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 12px;
-                padding: {SPACE_4} {SPACE_4};
-            }}
-            QFrame#homeSysCard QLabel {{
-                background: transparent;
-                border: none;
-            }}
-        """)
-        sys_layout = QVBoxLayout(sys_card)
-        sys_layout.setContentsMargins(0, 0, 0, 0)
-        sys_layout.setSpacing(8)
-
-        lbl_s_title = QLabel("Workstation Diagnostics")
-        themed(lbl_s_title, "font-size: {TEXT_BASE}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
-        sys_layout.addWidget(lbl_s_title)
-
-        ram_row = QHBoxLayout()
-        lbl_ram_title = QLabel("System Memory:")
-        themed(lbl_ram_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
-        lbl_ram_val = QLabel("Normal")
-        themed(lbl_ram_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {BRAND_TEAL};")
-        ram_row.addWidget(lbl_ram_title)
-        ram_row.addStretch()
-        ram_row.addWidget(lbl_ram_val)
-        sys_layout.addLayout(ram_row)
-
-        db_row = QHBoxLayout()
-        lbl_db_title = QLabel("Storage Engine:")
-        themed(lbl_db_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
-        lbl_db_val = QLabel("SQLite + WAL")
-        themed(lbl_db_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
-        db_row.addWidget(lbl_db_title)
-        db_row.addStretch()
-        db_row.addWidget(lbl_db_val)
-        sys_layout.addLayout(db_row)
-
-        cache_row = QHBoxLayout()
-        lbl_cache_title = QLabel("Entrez / UniProt:")
-        themed(lbl_cache_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
-        lbl_cache_val = QLabel("REST API Online")
-        themed(lbl_cache_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {SUCCESS_TEXT_DEEP};")
-        cache_row.addWidget(lbl_cache_title)
-        cache_row.addStretch()
-        cache_row.addWidget(lbl_cache_val)
-        sys_layout.addLayout(cache_row)
-
-        sys_layout.addSpacing(6)
-
-        # Quick action: Open Local Library
-        btn_quick_lib = icon_button("Open Central Library", "library", role="on-dark")
-        themed(btn_quick_lib, """
-            QPushButton {{
-                background-color: {PRIMARY_FILL};
-                color: {TEXT_ON_DARK};
-                border-radius: 6px;
-                padding: {SPACE_2} {SPACE_3};
-                font-weight: {WEIGHT_STRONG};
-                font-size: {TEXT_SM};
-                min-height: 28px;
-            }}
-            QPushButton:hover {{
-                background-color: {PRIMARY_FILL_HOVER};
-            }}
-        """)
-        btn_quick_lib.clicked.connect(lambda: self.navigate_to.emit("library"))
-        sys_layout.addWidget(btn_quick_lib)
-
-        btn_about = icon_button("About && Developer Credits", "info")
-        themed(btn_about, """
-            QPushButton {{
-                background-color: {SURFACE_SAGE};
-                color: {TEXT_BRAND};
-                border: 1px solid {BORDER_DEFAULT};
-                border-radius: 6px;
-                padding: {SPACE_2} {SPACE_3};
-                font-weight: {WEIGHT_MEDIUM};
-                font-size: {TEXT_XS};
-                min-height: 26px;
-            }}
-            QPushButton:hover {{
-                background-color: {BORDER_SOFT};
-            }}
-        """)
-        btn_about.clicked.connect(self._open_about_dialog)
-        sys_layout.addWidget(btn_about)
-
-        right_panel.addWidget(sys_card)
-        right_panel.addStretch()
-
-        body_layout.addLayout(right_panel, stretch=2)
-        main_layout.addLayout(body_layout)
-
-        scroll.setWidget(content)
-        outer_layout.addWidget(scroll)
-
-        self._refresh_stats()
-
-    def _create_section_label(self, text: str) -> QLabel:
-        lbl = QLabel(text)
-        themed(lbl, """
-            font-size: {TEXT_XS};
-            font-weight: {WEIGHT_STRONG};
-            color: {TEXT_MUTED};
-            letter-spacing: 0.8px;
-            padding-top: {SPACE_1};
-            padding-bottom: {SPACE_1};
-        """)
+        lbl = QLabel(summary_line() + ".  Full licences under About & Credits.")
+        lbl.setObjectName("homeCreditLine")
+        lbl.setWordWrap(True)
+        lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        themed(lbl, "color: {TEXT_MUTED}; background: transparent;")
         return lbl
 
-    def _refresh_stats(self) -> None:
-        try:
-            cnt = LibraryService().count_records()
-            self.lbl_stat_seqs.setText(f"{cnt} Stored Sequence{'s' if cnt != 1 else ''}")
-        except Exception as e:
-            # Harmless during early startup before library initialization
-            logging.getLogger(__name__).debug("Failed to refresh library count: %s", e)
+    # ------------------------------------------------------------- behaviour
 
-        try:
-            running = len(AppTaskManager().get_running())
-            self.lbl_stat_tasks.setText(f"{running} Active Task{'s' if running != 1 else ''}")
-        except Exception as e:
-            # Harmless during early startup before task manager initialization
-            logging.getLogger(__name__).debug("Failed to refresh task count: %s", e)
+    @staticmethod
+    def _is_dark() -> bool:
+        from genetool.gui.theme import active_theme
+        return active_theme() == "dark"
 
-    def _handle_quick_search(self) -> None:
-        query = self.txt_search.text().strip().lower()
-        if not query:
+    def _run_query(self) -> None:
+        """Send the query to whichever tool answers it."""
+        raw = self.txt_search.text().strip()
+        if not raw:
             return
-        if any(w in query for w in ("fetch", "download", "ncbi", "uniprot")):
+        query = raw.lower()
+
+        if any(h in query for h in ACCESSION_HINTS) or self._looks_like_sequence(raw):
+            self._hand_off_to_fetcher(raw)
             self.navigate_to.emit("fetcher")
-        elif any(w in query for w in ("library", "record", "store", "save")):
-            self.navigate_to.emit("library")
-        elif any(w in query for w in ("align", "msa", "clustal", "mafft")):
-            self.navigate_to.emit("phylo")
-        elif any(w in query for w in ("tree", "phylo", "nj", "upgma", "ml")):
-            self.navigate_to.emit("phylo")
-        elif any(w in query for w in ("primer3", "design primer", "probe", "amplicon", "pcr")):
-            self.navigate_to.emit("primer_design")
-        elif any(w in query for w in ("primer", "specificity", "in-silico", "off-target", "screening")):
-            self.navigate_to.emit("specificity")
-        elif any(w in query for w in ("translat", "orf", "exon", "codon", "protein")):
-            self.navigate_to.emit("tools")
-        elif any(w in query for w in ("setting", "key", "config", "appearance")):
-            self.navigate_to.emit("settings")
-        elif any(w in query for w in ("task", "progress", "cancel")):
-            self.navigate_to.emit("tasks")
-        elif any(w in query for w in ("about", "credit", "developer", "author", "shuvo", "tafsirul")):
-            self._open_about_dialog()
-        else:
-            self.navigate_to.emit("workspace")
+            return
+
+        for words, target in ROUTES:
+            if any(w in query for w in words):
+                self.navigate_to.emit(target)
+                return
+        # Nothing matched: the workspace is the general-purpose view.
+        self.navigate_to.emit("workspace")
+
+    @staticmethod
+    def _looks_like_sequence(text: str) -> bool:
+        letters = [c for c in text.upper() if not c.isspace()]
+        if len(letters) < 12:
+            return False
+        return all(c in "ACGTUNRYKMSWBDHV" for c in letters)
+
+    def _hand_off_to_fetcher(self, raw: str) -> None:
+        """Put the query into the fetcher's accession box, when reachable."""
+        fetcher = getattr(self.window(), "view_fetcher", None)
+        box = getattr(fetcher, "txt_accessions", None)
+        if box is not None:
+            box.setPlainText(raw)
+            self.txt_search.clear()
 
     def _open_about_dialog(self) -> None:
         from genetool.gui.dialogs.about_dialog import AboutCreditsDialog
-        dlg = AboutCreditsDialog(self)
-        dlg.exec()
+        AboutCreditsDialog(self).exec()
 
     def _create_new_project(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "Select Directory for New Project")
@@ -718,11 +504,11 @@ class HomeScreen(QWidget):
             self.project_opened.emit(Path(folder))
 
     def _open_bundle(self) -> None:
-        file_path, _ = QFileDialog.getOpenFileName(self, "Open GeneTool Project Bundle", "", "GeneTool Project (*.gtproj)")
+        file_path, _ = QFileDialog.getOpenFileName(
+            self, "Open GeneTool Project Bundle", "", "GeneTool Project (*.gtproj)")
         if file_path:
             self.project_opened.emit(Path(file_path))
 
     def update_project_display(self, project_path: Path) -> None:
         self.project_dir = project_path
-        self.lbl_active_proj.setText(f"{self.project_dir.name}\n{self.project_dir}")
-        self._refresh_stats()
+        self.lbl_active_proj.setText(f"Project: {project_path.name}  ·  {project_path}")

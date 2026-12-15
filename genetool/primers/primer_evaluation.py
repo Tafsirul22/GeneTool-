@@ -5,6 +5,7 @@ thermodynamic models and IUPAC sequence rules.
 """
 
 from __future__ import annotations
+import logging
 import re
 from typing import List, Optional, Tuple
 
@@ -12,6 +13,8 @@ from genetool.primers.models import (
     PairEvaluationResult,
     PrimerThermodynamics,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class PrimerEvaluator:

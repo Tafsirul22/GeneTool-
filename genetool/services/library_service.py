@@ -2,11 +2,14 @@
 Never hold large sequences in memory across modules - pass record IDs."""
 
 from __future__ import annotations
+import logging
 import threading
 from pathlib import Path
 from typing import Callable, List, Optional
 from genetool.core.models import SequenceRecord
 from genetool.storage.library import LibraryManager
+
+logger = logging.getLogger(__name__)
 
 
 class LibraryService:

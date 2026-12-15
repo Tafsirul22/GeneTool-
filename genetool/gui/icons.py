@@ -234,6 +234,45 @@ def retint_all() -> None:
             pass
     _TRACKED = alive
 
+    global _TRACKED_LABELS
+    live_labels = []
+    for ref, name, token, size in _TRACKED_LABELS:
+        label = ref()
+        if label is None:
+            continue
+        live_labels.append((ref, name, token, size))
+        try:
+            _paint_icon_label(label, name, token, size)
+        except RuntimeError:
+            pass
+    _TRACKED_LABELS = live_labels
+
+
+_TRACKED_LABELS: list = []
+
+
+def icon_label(name: str, token: str, size: int = 20):
+    """A QLabel holding an icon drawn in the colour of a named theme token.
+
+    Buttons take their icon colour from their text, but a bare pixmap has no
+    text to follow, so the label is registered here and repainted whenever the
+    theme changes.
+    """
+    from PySide6.QtWidgets import QLabel
+
+    label = QLabel()
+    label.setStyleSheet("background: transparent;")
+    _TRACKED_LABELS.append((weakref.ref(label), name, token, size))
+    _paint_icon_label(label, name, token, size)
+    return label
+
+
+def _paint_icon_label(label, name: str, token: str, size: int) -> None:
+    from genetool.gui.theme import active_tokens
+
+    colour = active_tokens().get(token, "#333333")
+    label.setPixmap(_render(name, colour, 32, 1.7).pixmap(size, size))
+
 
 def set_icon_text(widget, name: str, text: str, *, role: str = "default") -> None:
     """Updates a control's icon and label together, for state changes."""

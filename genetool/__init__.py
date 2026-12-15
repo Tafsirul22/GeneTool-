@@ -1,4 +1,4 @@
 """GeneTool: Sequence Fetcher and Local Derivation Workstation."""
 
-__version__ = "1.3.1"
+__version__ = "1.0.0"
 __author__ = "Tafsirul Sharif Shuvo"

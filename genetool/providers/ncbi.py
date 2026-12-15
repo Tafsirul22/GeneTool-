@@ -17,6 +17,7 @@ from genetool.core.models import (
 from genetool.core.parsers import GenBankParser
 from genetool.providers.base import BaseProvider, FetchResult, TokenBucketRateLimiter
 from genetool.providers.credentials import get_ncbi_api_key, get_ncbi_email
+from genetool.providers.redact import redact_secrets
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +93,16 @@ class NCBIProvider(BaseProvider):
         data: Optional[Dict[str, Any]] = None,
         max_retries: int = 4
     ) -> httpx.Response:
-        """Executes HTTP request respecting rate limits and exponential backoff with jitter."""
+        """Executes HTTP request respecting rate limits and exponential backoff with jitter.
+
+        ``endpoint`` is the E-utility name ("efetch", "esearch", ...). A full
+        URL or a name ending in ".fcgi" is accepted too: several callers once
+        passed the full address, which produced ".../eutils/https://.../efetch.fcgi.fcgi"
+        and a 400 from NCBI.
+        """
+        endpoint = endpoint.strip().rstrip("/").rsplit("/", 1)[-1]
+        if endpoint.endswith(".fcgi"):
+            endpoint = endpoint[: -len(".fcgi")]
         url = f"{NCBI_BASE_URL}/{endpoint}.fcgi"
         all_params = {**self._get_base_params(), **params}
 
@@ -122,9 +132,12 @@ class NCBIProvider(BaseProvider):
                     time.sleep(sleep_time)
                     continue
 
-                # Non-retryable HTTP error
-                resp.raise_for_status()
-                return resp
+                # Non-retryable HTTP error. httpx's own message contains the full
+                # URL, including the API key and e-mail, so build our own.
+                detail = " ".join(resp.text.split())[:300] if resp.text else ""
+                msg = (f"NCBI rejected the {endpoint} request (HTTP {resp.status_code}). "
+                       + (f"NCBI said: {detail}" if detail else "Check the accession and try again."))
+                raise httpx.HTTPStatusError(redact_secrets(msg), request=resp.request, response=resp)
 
             except (httpx.ConnectError, httpx.ConnectTimeout) as e:
                 if attempt == max_retries:
