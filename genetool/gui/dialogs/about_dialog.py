@@ -199,7 +199,7 @@ class AboutCreditsDialog(QDialog):
         themed(lbl_app, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY};")
         lbl_ver = QLabel(f"v{self.profile.app_version}")
         themed(lbl_ver, """
-            background-color: {BRAND_TEAL};
+            background-color: {PRIMARY_FILL};
             color: {TEXT_ON_DARK};
             font-size: {TEXT_XS};
             font-weight: {WEIGHT_STRONG};
@@ -292,7 +292,7 @@ class AboutCreditsDialog(QDialog):
         btn_close = QPushButton("Close")
         themed(btn_close, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_5};
@@ -301,7 +301,7 @@ class AboutCreditsDialog(QDialog):
                 min-width: 80px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_close.clicked.connect(self.accept)

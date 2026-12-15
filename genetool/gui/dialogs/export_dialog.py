@@ -237,7 +237,7 @@ class SequenceExportDialog(QDialog):
         btn_export = icon_button("Export Sequences", "check", role="on-dark")
         themed(btn_export, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 font-weight: {WEIGHT_STRONG};
                 padding: {SPACE_2} {SPACE_5};
@@ -245,7 +245,7 @@ class SequenceExportDialog(QDialog):
                 min-height: 32px;
             }}
             QPushButton:hover {{
-                background-color: {BRAND_EMERALD};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_export.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))

@@ -32,6 +32,9 @@ def main() -> int:
 
     window = MainWindow()
     window.show()
+    # After the window is on screen: offer the learning examples once per install.
+    from PySide6.QtCore import QTimer
+    QTimer.singleShot(900, window.offer_examples_on_first_run)
 
     return app.exec()
 

@@ -184,14 +184,16 @@ class PanelImporter:
                 res.errors.append("Input file is empty.")
                 return res
 
-            # Determine dialect
-            try:
-                sniffer = csv.Sniffer()
-                dialect = sniffer.sniff(sample)
-                delimiter = dialect.delimiter
-            except Exception as e:
-                # Harmless fallback to extension-derived delimiter when Sniffer cannot infer dialect
-                logger.debug("CSV Sniffer fallback to default delimiter for %s: %s", path.name, e)
+            # Determine dialect. The extension's delimiter wins when the header
+            # row uses it: the sniffer can mistake punctuation inside a notes
+            # column (";" or ",") for the separator.
+            header_line = sample.splitlines()[0] if sample.splitlines() else ""
+            if delimiter not in header_line:
+                try:
+                    dialect = csv.Sniffer().sniff(sample, delimiters=",\t;|")
+                    delimiter = dialect.delimiter
+                except csv.Error as e:
+                    logger.debug("CSV Sniffer fallback to default delimiter for %s: %s", file_path.name, e)
 
             reader = csv.DictReader(f, delimiter=delimiter)
             if not reader.fieldnames:

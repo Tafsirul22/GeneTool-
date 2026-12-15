@@ -11,7 +11,27 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLayout, QScrollArea, QSizePolicy, QWidget
 
-__all__ = ["pill_strip", "scrollable", "select_tab"]
+__all__ = ["compact_combos", "fit_cell_widget", "pill_strip", "scrollable", "select_tab"]
+
+
+def compact_combos(root: QWidget, *, chars: int = 16) -> None:
+    """Stops every combo under root from sizing itself to its longest entry.
+
+    By default a combo is as wide as its longest item, so one long option
+    ("4: Mold, Protozoan, Coelenterate Mitochondrial") sets the minimum width
+    of its whole column and pushes the panel beside it off-screen. Compact
+    combos still grow when there is room and show every item in full in the
+    drop-down; they just no longer demand that width.
+    """
+    from PySide6.QtWidgets import QComboBox
+
+    for combo in root.findChildren(QComboBox):
+        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(chars)
+        view = combo.view()
+        if view is not None:
+            # The open list is still as wide as its longest item.
+            view.setMinimumWidth(view.sizeHintForColumn(0) + 24)
 
 
 def scrollable(content: QWidget, *, object_name: str = "panelScroll") -> QScrollArea:
@@ -72,3 +92,23 @@ def pill_strip(row: QLayout, *, height: int = 62) -> QScrollArea:
     holder.setAutoFillBackground(False)
     area.setWidget(holder)
     return area
+
+
+# QTableView::item carries {SPACE_2} (8px) of padding above and below and
+# {SPACE_3} (12px) at each side. Qt applies that padding to widgets embedded in
+# cells too, so a badge in a 28px row is handed 12px and drawn crushed. Rows
+# and columns that hold widgets have to be sized for the widget plus this.
+CELL_PADDING_Y = 2 * 8 + 2
+CELL_PADDING_X = 2 * 12 + 2
+
+
+def fit_cell_widget(table, column: int, widget) -> None:
+    """Grows a table's rows, and one column, so an embedded widget fits whole."""
+    hint = widget.sizeHint()
+    header = table.verticalHeader()
+    need_h = hint.height() + CELL_PADDING_Y
+    if header.defaultSectionSize() < need_h:
+        header.setDefaultSectionSize(need_h)
+    need_w = hint.width() + CELL_PADDING_X
+    if table.columnWidth(column) < need_w:
+        table.setColumnWidth(column, need_w)

@@ -1,0 +1,760 @@
+{
+  "schema": 1,
+  "version": "2026.12.1",
+  "about": "Learning examples for GeneTool. The app downloads this folder on request; nothing here is part of the installer. Run packaging/update_examples_manifest.py after changing any file so the checksums below stay correct.",
+  "examples": [
+    {
+      "id": "fetch-tp53-insulin",
+      "title": "Download TP53 and insulin records from NCBI and UniProt",
+      "tool": "fetcher",
+      "tool_label": "Sequence Fetcher",
+      "level": "Beginner",
+      "minutes": 3,
+      "needs_internet": true,
+      "summary": "Paste a mixed list of accessions and let GeneTool work out which database each one belongs to.",
+      "learn": [
+        "How nucleotide (NM_), protein (NP_) and UniProt (P01308) accessions are told apart",
+        "Why NCBI asks for your own contact e-mail, and where to set it",
+        "Saving downloaded records to your local library"
+      ],
+      "steps": [
+        "The accession box now holds four accessions: TP53 mRNA, p53 protein, insulin mRNA and insulin from UniProt.",
+        "Leave the target on Auto and press Start Download. The first time, GeneTool asks for your NCBI contact e-mail.",
+        "Watch each row turn green as its record arrives.",
+        "Press Add All Successful to Library, then open Local Library to see them."
+      ],
+      "files": [
+        "data/fetch_accessions.txt"
+      ],
+      "action": {
+        "fill": {
+          "txt_accessions": {
+            "text_of": "data/fetch_accessions.txt"
+          }
+        }
+      },
+      "source": "Accessions: NCBI RefSeq NM_000546.6, NP_000537.3, NM_000207.3; UniProt P01308."
+    },
+    {
+      "id": "library-browse",
+      "title": "Browse and search a local sequence library",
+      "tool": "library",
+      "tool_label": "Local Library",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "Load four example records into the project and explore them without going online.",
+      "learn": [
+        "Searching by accession, organism or description",
+        "Filtering by molecule type",
+        "Reading the sequence, annotation and metadata previews"
+      ],
+      "steps": [
+        "Four records were added: TP53 mRNA, the insulin gene, TMEM43 mRNA and a pET-28a vector.",
+        "Type insulin in the search box: only the INS record stays.",
+        "Select a record and switch between Sequence View, Annotations and Metadata below.",
+        "Use Send to Tools on the insulin record to continue in Transcript & Protein."
+      ],
+      "files": [
+        "data/TP53_mRNA_NM_000546.6.gb",
+        "data/INS_gene_NG_007114.1.gb",
+        "data/TMEM43_mRNA_NM_024334.gb",
+        "data/pET28a_derivative_OL989372.gb"
+      ],
+      "action": {
+        "import": [
+          "data/TP53_mRNA_NM_000546.6.gb",
+          "data/INS_gene_NG_007114.1.gb",
+          "data/TMEM43_mRNA_NM_024334.gb",
+          "data/pET28a_derivative_OL989372.gb"
+        ],
+        "library": true
+      },
+      "source": "NCBI RefSeq NM_000546.6, NG_007114.1, NM_024334.3; GenBank OL989372.1."
+    },
+    {
+      "id": "workspace-tp53",
+      "title": "Inspect the TP53 mRNA: composition, strands and features",
+      "tool": "workspace",
+      "tool_label": "Alignment & Workspace",
+      "level": "Beginner",
+      "minutes": 4,
+      "summary": "Open the human TP53 transcript and read its statistics, complement and annotated features.",
+      "learn": [
+        "GC content and base composition of a real human mRNA",
+        "Reverse complement and DNA to RNA conversion",
+        "Where the coding sequence sits inside the transcript"
+      ],
+      "steps": [
+        "NM_000546.6 is open. Read Length, GC Content and the A/T/G/C counts on the left.",
+        "Press Reverse Complement, then press it again to get back the original strand.",
+        "Press Toggle DNA ↔ RNA and watch T become U.",
+        "Open Annotations & Features: the CDS runs from 143 to 1324, which is 1,182 nt or 393 amino acids plus a stop codon."
+      ],
+      "files": [
+        "data/TP53_mRNA_NM_000546.6.gb"
+      ],
+      "action": {
+        "import": [
+          "data/TP53_mRNA_NM_000546.6.gb"
+        ],
+        "open_record": "NM_000546.6"
+      },
+      "source": "NCBI RefSeq NM_000546.6 (Homo sapiens TP53, transcript variant 1)."
+    },
+    {
+      "id": "tools-splice-ins",
+      "title": "Splice the human insulin gene into its mature mRNA",
+      "tool": "tools",
+      "tool_label": "Transcript & Protein",
+      "level": "Intermediate",
+      "minutes": 5,
+      "summary": "Join the three exons of INS, separate the coding sequence and check the splice sites.",
+      "learn": [
+        "How exons are joined into a mature transcript",
+        "The difference between the mRNA and its coding sequence (CDS)",
+        "Checking the GT-AG rule at each intron boundary"
+      ],
+      "steps": [
+        "The insulin RefSeqGene NG_007114.1 is selected as the reference sequence. Its 8.4 kb region also holds the neighbouring TH gene and an INS-IGF2 read-through, so the table lists 8 transcripts.",
+        "The filter is set to INS. Select the INS row (NM_000207.3, 3 exons).",
+        "Mature mRNA (Spliced) shows 465 nt built from 3 exons.",
+        "Coding Sequence (CDS) shows 333 nt: 110 amino acids of preproinsulin plus the stop codon.",
+        "Open Splice Junctions and press Validate Splice Sites: both introns follow the GT-AG rule."
+      ],
+      "files": [
+        "data/INS_gene_NG_007114.1.gb"
+      ],
+      "action": {
+        "import": [
+          "data/INS_gene_NG_007114.1.gb"
+        ],
+        "tabs": [
+          "Transcript & CDS Extraction"
+        ],
+        "select": {
+          "exon_combo_rec": "NG_007114.1"
+        },
+        "fill": {
+          "txt_filter_isoforms": "INS"
+        }
+      },
+      "source": "NCBI RefSeqGene NG_007114.1 (Homo sapiens INS); mRNA join(4986..5027,5207..5410,6198..6416)."
+    },
+    {
+      "id": "tools-translate-tp53",
+      "title": "Translate TP53 into the p53 protein",
+      "tool": "tools",
+      "tool_label": "Transcript & Protein",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "Translate the TP53 transcript, first in the wrong frame and then from its annotated coding sequence.",
+      "learn": [
+        "Reading frames: why translating from base 1 of an mRNA gives nonsense",
+        "Translating just the annotated coding sequence",
+        "Choosing a genetic code table"
+      ],
+      "steps": [
+        "NM_000546.6 is selected on Transcript & CDS Extraction.",
+        "Select the TP53 row in the transcript table, then press Auto-Translate CDS.",
+        "The Translation Engine opens with the protein: it starts MEEPQSDPSV and is 393 amino acids long.",
+        "For contrast, press Translate to Protein there: frame +1 of the whole mRNA starts in the 5' untranslated region, so the result is full of stops (*)."
+      ],
+      "files": [
+        "data/TP53_mRNA_NM_000546.6.gb"
+      ],
+      "action": {
+        "import": [
+          "data/TP53_mRNA_NM_000546.6.gb"
+        ],
+        "tabs": [
+          "Transcript & CDS Extraction"
+        ],
+        "select": {
+          "exon_combo_rec": "NM_000546.6",
+          "trn_combo_rec": "NM_000546.6"
+        },
+        "fill": {
+          "txt_filter_isoforms": ""
+        }
+      },
+      "source": "NCBI RefSeq NM_000546.6; protein NP_000537.3."
+    },
+    {
+      "id": "tools-orf-tp53",
+      "title": "Find the open reading frames of the TP53 transcript",
+      "tool": "tools",
+      "tool_label": "Transcript & Protein",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "Scan all six frames and see that the longest ORF is the annotated p53 coding sequence.",
+      "learn": [
+        "Six-frame translation on both strands",
+        "Why the longest ORF is usually the real protein, and when it is not",
+        "Comparing a predicted ORF with the annotated CDS"
+      ],
+      "steps": [
+        "NM_000546.6 is selected for ORF prediction.",
+        "Press Find ORFs.",
+        "Sort by length: the top ORF is 1,182 nt on the forward strand, matching the annotated CDS (143..1324).",
+        "Select it to read its protein translation."
+      ],
+      "files": [
+        "data/TP53_mRNA_NM_000546.6.gb"
+      ],
+      "action": {
+        "import": [
+          "data/TP53_mRNA_NM_000546.6.gb"
+        ],
+        "tabs": [
+          "Six-Frame ORF Prediction"
+        ],
+        "select": {
+          "orf_combo_rec": "NM_000546.6"
+        }
+      },
+      "source": "NCBI RefSeq NM_000546.6."
+    },
+    {
+      "id": "tools-gff-ins",
+      "title": "Read a GFF3 gene model for insulin",
+      "tool": "tools",
+      "tool_label": "Transcript & Protein",
+      "level": "Intermediate",
+      "minutes": 4,
+      "summary": "Apply a GFF3 annotation to the insulin gene and send the transcript to the extractor.",
+      "learn": [
+        "The GFF3 columns: seqid, type, start, end, strand, phase",
+        "How gene, mRNA, exon and CDS lines link through Parent",
+        "Why the seqid must match the genomic record"
+      ],
+      "steps": [
+        "NG_007114.1 is the matching genomic record and the GFF3 text is filled in.",
+        "Press Parse GFF: the report finds 1 transcript (INS-201) with 3 exons.",
+        "Press Send to Extractor to splice it in Transcript & CDS Extraction."
+      ],
+      "files": [
+        "data/INS_gene_NG_007114.1.gb",
+        "data/INS_gene_NG_007114.1.gff3"
+      ],
+      "action": {
+        "import": [
+          "data/INS_gene_NG_007114.1.gb"
+        ],
+        "tabs": [
+          "GFF3 / GTF Annotation Mode"
+        ],
+        "select": {
+          "gff_combo_rec": "NG_007114.1"
+        },
+        "fill": {
+          "txt_gff": {
+            "text_of": "data/INS_gene_NG_007114.1.gff3"
+          }
+        }
+      },
+      "source": "Gene model copied from the INS features of NCBI RefSeqGene NG_007114.1."
+    },
+    {
+      "id": "phylo-msa-cytb",
+      "title": "Align cytochrome b from six mammals",
+      "tool": "phylo",
+      "tool_label": "Phylogenetic Trees",
+      "level": "Beginner",
+      "minutes": 4,
+      "summary": "Build a multiple sequence alignment of the mitochondrial CYTB gene from five primates and the mouse.",
+      "learn": [
+        "What a multiple sequence alignment shows",
+        "Reading the consensus and per-column conservation",
+        "Why closely related species differ at only a few sites"
+      ],
+      "steps": [
+        "Six CYTB sequences are loaded and selected.",
+        "Press Run Alignment.",
+        "Compare Human and Chimpanzee in the Alignment View: they differ at far fewer sites than Human and Mouse.",
+        "Open Consensus and Conservation & Metrics."
+      ],
+      "files": [
+        "data/primate_CYTB_6species.fasta"
+      ],
+      "action": {
+        "import": [
+          "data/primate_CYTB_6species.fasta"
+        ],
+        "tabs": [
+          "Multiple Alignment"
+        ],
+        "select_list": {
+          "seq_list": [
+            "Human_CYTB",
+            "Chimpanzee_CYTB",
+            "Gorilla_CYTB",
+            "Orangutan_CYTB",
+            "Macaque_CYTB",
+            "Mouse_CYTB"
+          ]
+        }
+      },
+      "source": "CYTB coding sequences from NCBI RefSeq mitochondrial genomes NC_012920.1, NC_001643.1, NC_011120.1, NC_002083.1, NC_005943.1, NC_005089.1."
+    },
+    {
+      "id": "phylo-nj-cytb",
+      "title": "Build a neighbour-joining tree with bootstrap support",
+      "tool": "phylo",
+      "tool_label": "Phylogenetic Trees",
+      "level": "Intermediate",
+      "minutes": 5,
+      "summary": "Reconstruct the primate tree from cytochrome b and test each branch with bootstrap replicates.",
+      "learn": [
+        "Neighbour-joining from a distance model",
+        "What bootstrap percentages mean on a branch",
+        "Using a distant species (the mouse) as an outgroup"
+      ],
+      "steps": [
+        "Six CYTB sequences are loaded and selected.",
+        "Keep Neighbor-Joining and Bootstrap with 100 replicates, then press Build Tree.",
+        "Human and Chimpanzee join first; Mouse sits on the longest branch, outside all primates.",
+        "Try the Cladogram layout and export the tree as Newick or PNG."
+      ],
+      "files": [
+        "data/primate_CYTB_6species.fasta"
+      ],
+      "action": {
+        "import": [
+          "data/primate_CYTB_6species.fasta"
+        ],
+        "tabs": [
+          "Phylogenetic Analysis"
+        ],
+        "select_list": {
+          "seq_list": [
+            "Human_CYTB",
+            "Chimpanzee_CYTB",
+            "Gorilla_CYTB",
+            "Orangutan_CYTB",
+            "Macaque_CYTB",
+            "Mouse_CYTB"
+          ]
+        }
+      },
+      "source": "As the alignment example."
+    },
+    {
+      "id": "phylo-distance-cytb",
+      "title": "Compare species with a distance matrix",
+      "tool": "phylo",
+      "tool_label": "Phylogenetic Trees",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "See the pairwise evolutionary distances between the six CYTB sequences that a tree is built from.",
+      "learn": [
+        "p-distance versus model-corrected distance (Jukes-Cantor)",
+        "Reading a symmetric distance matrix"
+      ],
+      "steps": [
+        "Six CYTB sequences are loaded and selected.",
+        "Press Build Tree. The distances are computed first, then the tree.",
+        "Open the Distance Matrix tab: Human to Chimpanzee is the smallest distance, and every primate is furthest from Mouse.",
+        "Change the Distance Model and build again to compare the numbers."
+      ],
+      "files": [
+        "data/primate_CYTB_6species.fasta"
+      ],
+      "action": {
+        "import": [
+          "data/primate_CYTB_6species.fasta"
+        ],
+        "tabs": [
+          "Phylogenetic Analysis"
+        ],
+        "select_list": {
+          "seq_list": [
+            "Human_CYTB",
+            "Chimpanzee_CYTB",
+            "Gorilla_CYTB",
+            "Orangutan_CYTB",
+            "Macaque_CYTB",
+            "Mouse_CYTB"
+          ]
+        }
+      },
+      "source": "As the alignment example."
+    },
+    {
+      "id": "phylo-ml-cytb",
+      "title": "Score a tree by maximum likelihood",
+      "tool": "phylo",
+      "tool_label": "Phylogenetic Trees",
+      "level": "Advanced",
+      "minutes": 6,
+      "summary": "Measure how well the neighbour-joining tree explains the alignment: log-likelihood, AIC and BIC under the JC69 model.",
+      "learn": [
+        "What a log-likelihood score is",
+        "Comparing trees with AIC and BIC (lower is better)"
+      ],
+      "steps": [
+        "Six CYTB sequences are loaded and selected.",
+        "Press Build Tree with Neighbor-Joining.",
+        "Open the Maximum Likelihood (ML) tab and note ln L, AIC and BIC.",
+        "Switch the method to UPGMA, build again and compare the scores."
+      ],
+      "files": [
+        "data/primate_CYTB_6species.fasta"
+      ],
+      "action": {
+        "import": [
+          "data/primate_CYTB_6species.fasta"
+        ],
+        "tabs": [
+          "Phylogenetic Analysis"
+        ],
+        "select_list": {
+          "seq_list": [
+            "Human_CYTB",
+            "Chimpanzee_CYTB",
+            "Gorilla_CYTB",
+            "Orangutan_CYTB",
+            "Macaque_CYTB",
+            "Mouse_CYTB"
+          ]
+        }
+      },
+      "source": "As the alignment example."
+    },
+    {
+      "id": "primer-design-tp53",
+      "title": "Design PCR primers on the TP53 coding sequence",
+      "tool": "primer_design",
+      "tool_label": "Primer Design & PCR",
+      "level": "Beginner",
+      "minutes": 4,
+      "summary": "Run Primer3 on the 1,182 nt TP53 CDS and read the ranked primer pairs.",
+      "learn": [
+        "Primer length, melting temperature (Tm) and GC% targets",
+        "Product size range and the Primer3 penalty score",
+        "Passing a chosen pair on to evaluation and in-silico PCR"
+      ],
+      "steps": [
+        "The TP53 CDS is in the template box.",
+        "Set Product Size to 120 to 250 bp, then press Design Primers with Primer3.",
+        "The best pairs have both primers near 60 °C. GeneTool's own run found TGAAGCTCCCAGAATGCCAG / GGGAGTACGTGCAAGTCACA (200 bp).",
+        "Select a pair and press Send to Evaluation, or open Reports to export them."
+      ],
+      "files": [
+        "data/TP53_CDS_NM_000546.6.fasta"
+      ],
+      "action": {
+        "tabs": [
+          "Primer Design"
+        ],
+        "fill": {
+          "txt_template": {
+            "text_of": "data/TP53_CDS_NM_000546.6.fasta"
+          }
+        }
+      },
+      "source": "CDS 143..1324 of NCBI RefSeq NM_000546.6."
+    },
+    {
+      "id": "primer-eval-tp53",
+      "title": "Check a primer pair for dimers and hairpins",
+      "tool": "primer_design",
+      "tool_label": "Primer Design & PCR",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "Evaluate a TP53 primer pair and an internal probe for Tm balance and secondary structure.",
+      "learn": [
+        "Tm difference between the two primers",
+        "Self-dimers, cross-dimers and hairpins (ΔG)",
+        "What makes a pair rate Excellent or Poor"
+      ],
+      "steps": [
+        "Forward, reverse and probe sequences are filled in.",
+        "Press Evaluate and read the rating and each ΔG value.",
+        "Change the last three bases of the forward primer to GGG and evaluate again to see the 3' end penalised."
+      ],
+      "files": [],
+      "action": {
+        "tabs": [
+          "Evaluation"
+        ],
+        "fill": {
+          "txt_eval_fwd": "TGAAGCTCCCAGAATGCCAG",
+          "txt_eval_rev": "GGGAGTACGTGCAAGTCACA",
+          "txt_eval_probe": "GGCCCCTGTCATCTTCTGTCCC"
+        }
+      },
+      "source": "Primer pair designed by GeneTool's Primer3 engine on NM_000546.6 CDS; probe taken from the centre of its 200 bp amplicon."
+    },
+    {
+      "id": "primer-pcr-tp53",
+      "title": "Simulate PCR on the TP53 transcript",
+      "tool": "primer_design",
+      "tool_label": "Primer Design & PCR",
+      "level": "Beginner",
+      "minutes": 3,
+      "summary": "Run in-silico PCR with a TP53 primer pair against the full TP53 mRNA.",
+      "learn": [
+        "Where each primer binds and on which strand",
+        "Predicting the amplicon and its size",
+        "Reading the amplicon sequence"
+      ],
+      "steps": [
+        "The target FASTA and the primer pair are filled in.",
+        "Press Run In-Silico PCR Simulation.",
+        "Expect one 200 bp product; open it in the Amplicon Sequence Inspector."
+      ],
+      "files": [
+        "data/TP53_mRNA_NM_000546.6.fasta"
+      ],
+      "action": {
+        "tabs": [
+          "In-Silico PCR"
+        ],
+        "fill": {
+          "txt_pcr_fasta_path": {
+            "path": "data/TP53_mRNA_NM_000546.6.fasta"
+          },
+          "txt_pcr_pair_name": "TP53_pair1",
+          "txt_pcr_fwd": "TGAAGCTCCCAGAATGCCAG",
+          "txt_pcr_rev": "GGGAGTACGTGCAAGTCACA"
+        }
+      },
+      "source": "NCBI RefSeq NM_000546.6."
+    },
+    {
+      "id": "primer-cohort-sars2",
+      "title": "Screen SARS-CoV-2 primers against a target and an off-target genome",
+      "tool": "primer_design",
+      "tool_label": "Primer Design & PCR",
+      "level": "Intermediate",
+      "minutes": 5,
+      "summary": "Check that an N-gene primer pair amplifies SARS-CoV-2 (inclusion) and not dengue virus (exclusion).",
+      "learn": [
+        "Inclusion and exclusion genome sets",
+        "Sensitivity (hits in targets) and specificity (no hits in off-targets)"
+      ],
+      "steps": [
+        "The pair, the inclusion folder (SARS-CoV-2) and the exclusion folder (dengue virus 1) are filled in.",
+        "Press Run Multi-Genome Cohort Screening.",
+        "Expect 100% sensitivity on SARS-CoV-2 and no product in dengue."
+      ],
+      "files": [
+        "data/cohort/include/NC_045512.2.fasta",
+        "data/cohort/exclude/NC_001477.1.fasta"
+      ],
+      "action": {
+        "tabs": [
+          "Cohorts"
+        ],
+        "fill": {
+          "txt_pcr_pair_name": "SARS2_N_pair1",
+          "txt_pcr_fwd": "GCAGTCAAGCCTCTTCTCGT",
+          "txt_pcr_rev": "CAAGCAGCAGCAAAGCAAGA",
+          "txt_inc_dir": {
+            "dir": "data/cohort/include"
+          },
+          "txt_exc_dir": {
+            "dir": "data/cohort/exclude"
+          }
+        }
+      },
+      "source": "NCBI RefSeq NC_045512.2 and NC_001477.1; primers designed by GeneTool on the N gene (28274..29533)."
+    },
+    {
+      "id": "primer-probe-tp53",
+      "title": "Test a hybridisation probe against its amplicon",
+      "tool": "primer_design",
+      "tool_label": "Primer Design & PCR",
+      "level": "Intermediate",
+      "minutes": 3,
+      "summary": "Check where a 22-nt probe binds inside the TP53 amplicon and how well it matches.",
+      "learn": [
+        "Probe identity and coverage",
+        "Probe Tm relative to the primers"
+      ],
+      "steps": [
+        "The probe and its 200 bp target amplicon are filled in.",
+        "Evaluate the probe: it binds once with full identity.",
+        "Change one base in the middle of the probe and evaluate again."
+      ],
+      "files": [
+        "data/TP53_amplicon_pair1.fasta"
+      ],
+      "action": {
+        "tabs": [
+          "Probe Binding"
+        ],
+        "fill": {
+          "txt_probe_name": "TP53_probe1",
+          "txt_probe_seq": "GGCCCCTGTCATCTTCTGTCCC",
+          "txt_probe_target": {
+            "seq_of": "data/TP53_amplicon_pair1.fasta"
+          }
+        }
+      },
+      "source": "Amplicon of the GeneTool-designed TP53 pair on NM_000546.6."
+    },
+    {
+      "id": "specificity-sars2-panel",
+      "title": "Screen a primer panel against a reference genome",
+      "tool": "specificity",
+      "tool_label": "Primer Specificity",
+      "level": "Intermediate",
+      "minutes": 6,
+      "summary": "Register the SARS-CoV-2 genome as a reference, load a three-pair panel and find every binding site.",
+      "learn": [
+        "Registering a local reference and building a search index",
+        "Intended-target, off-target and no-product outcomes",
+        "How the product-size limit decides which amplicons are reported",
+        "Using a negative control pair"
+      ],
+      "steps": [
+        "The SARS-CoV-2 genome is being registered as a reference, and the three-pair panel is loaded on 2. Primer Panel.",
+        "On 1. Reference Genome, select the SARS-CoV-2 reference and press Build / Verify Search Index (the built-in k-mer engine needs no other software).",
+        "On 3. Search Configuration, press Run Genome-Wide Primer Specificity Screening.",
+        "In 4. Screening Results, pair 1 gives one 138 bp product at its intended locus (28809..28946), and the TP53 control binds nowhere.",
+        "Pair 2 binds but shows no product: its 281 bp amplicon is above the 250 bp Max Product Size. Raise it to 300 and run again to see it appear.",
+        "Export the audit report from 5. Audit and Export."
+      ],
+      "files": [
+        "data/SARS-CoV-2_NC_045512.2.fasta",
+        "data/SARS-CoV-2_primer_panel.csv"
+      ],
+      "action": {
+        "tabs": [
+          "2. Primer Panel"
+        ],
+        "call": [
+          {
+            "method": "register_reference_path",
+            "path": "data/SARS-CoV-2_NC_045512.2.fasta"
+          },
+          {
+            "method": "import_panel_path",
+            "path": "data/SARS-CoV-2_primer_panel.csv"
+          }
+        ]
+      },
+      "source": "NCBI RefSeq NC_045512.2; primers designed by GeneTool."
+    },
+    {
+      "id": "cloning-tmem43-pet28a",
+      "title": "Plan cloning TMEM43 into a pET-28a vector",
+      "tool": "cloning",
+      "tool_label": "Cloning Designer",
+      "level": "Intermediate",
+      "minutes": 6,
+      "summary": "Choose restriction enzymes, design tailed primers and get a full report for expressing TMEM43 in E. coli.",
+      "learn": [
+        "Picking two enzymes that cut the vector's MCS but not the insert",
+        "Keeping the insert in frame with the vector's tag",
+        "What the generated figures, tables and report contain"
+      ],
+      "steps": [
+        "The gene file, vector file and options are filled in on 1. Gene / Insert and 2. Vector & Hosts.",
+        "Leave both enzymes blank so the engine picks the best pair.",
+        "Go to 4. Run & Results and press Run Cloning Design.",
+        "Read Summary & Diagnostics, then browse Figures, Tables and Report & Deliverables."
+      ],
+      "files": [
+        "data/TMEM43_mRNA_NM_024334.gb",
+        "data/pET28a_derivative_OL989372.gb"
+      ],
+      "action": {
+        "step": 0,
+        "fill": {
+          "txt_project_name": "Example_TMEM43_pET28a",
+          "txt_gene_symbol": "TMEM43",
+          "txt_organism": "Homo sapiens",
+          "txt_accession": {
+            "path": "data/TMEM43_mRNA_NM_024334.gb"
+          },
+          "txt_vector_name": "pET-28a(+) derivative",
+          "txt_vector_file": {
+            "path": "data/pET28a_derivative_OL989372.gb"
+          },
+          "txt_fwd_enzyme": "",
+          "txt_rev_enzyme": ""
+        },
+        "check": {
+          "chk_keep_stop": false,
+          "chk_n_tag": true,
+          "chk_c_tag": false
+        }
+      },
+      "source": "NCBI RefSeq NM_024334.3; GenBank OL989372.1 (pET-28a derivative)."
+    }
+  ],
+  "files": [
+    {
+      "path": "data/INS_gene_NG_007114.1.gb",
+      "size": 36326,
+      "sha256": "380de3269d7a6788a995737aa54b87427ab9e423cb59d8d130350f0cfc695fb0"
+    },
+    {
+      "path": "data/INS_gene_NG_007114.1.gff3",
+      "size": 667,
+      "sha256": "05498cb58879e864f7b47e4c5c2deeac109475e6810ff9b7a52bdf1dceccadbc"
+    },
+    {
+      "path": "data/SARS-CoV-2_NC_045512.2.fasta",
+      "size": 30857,
+      "sha256": "c07585b926f3850478fbedc74cecf70236aa8b664c25f44c8712458c6682047e"
+    },
+    {
+      "path": "data/SARS-CoV-2_primer_panel.csv",
+      "size": 542,
+      "sha256": "de554707ffe0f5e49638da0e6dfe33ec4a5c00bbc4daca7af20cb4297a49f604"
+    },
+    {
+      "path": "data/TMEM43_mRNA_NM_024334.gb",
+      "size": 18761,
+      "sha256": "9039a08cf4832af4b3deaeca3d573e0a570291edaaca2b1382b5cfd2ceb9ea02"
+    },
+    {
+      "path": "data/TP53_CDS_NM_000546.6.fasta",
+      "size": 1267,
+      "sha256": "f51365a7f1ad81ff0d0e6464a9e5d04e77c8e08cd946af881dad396d45ae49a3"
+    },
+    {
+      "path": "data/TP53_amplicon_pair1.fasta",
+      "size": 267,
+      "sha256": "110d3a7ec56c9c521c09fd7ddf9963aa432f3a806dd784cda8f40ba104be5699"
+    },
+    {
+      "path": "data/TP53_mRNA_NM_000546.6.fasta",
+      "size": 2664,
+      "sha256": "b8edd19336df4268c3e22dd2f9ad52358414a71d6777e0f16f506e7b97ced2a2"
+    },
+    {
+      "path": "data/TP53_mRNA_NM_000546.6.gb",
+      "size": 37805,
+      "sha256": "c14355676c0755f9e552a398f2545c2a0c2ebe889a038f913858df7eebe92be7"
+    },
+    {
+      "path": "data/cohort/exclude/NC_001477.1.fasta",
+      "size": 11089,
+      "sha256": "cf3bacd47bb4dfea9d234edba7bc57dcd75651cb028a8807659350bf47638c42"
+    },
+    {
+      "path": "data/cohort/include/NC_045512.2.fasta",
+      "size": 30857,
+      "sha256": "c07585b926f3850478fbedc74cecf70236aa8b664c25f44c8712458c6682047e"
+    },
+    {
+      "path": "data/fetch_accessions.txt",
+      "size": 125,
+      "sha256": "02e6316d6175ab00e03f45656f4cdfa3d37c56df693d3a400ed1fd49bb25f1c5"
+    },
+    {
+      "path": "data/pET28a_derivative_OL989372.gb",
+      "size": 13141,
+      "sha256": "5ab2b01dc51a3c3fb4625155b587a33b6cd36b07de289d28fac9c2329ba360dd"
+    },
+    {
+      "path": "data/primate_CYTB_6species.fasta",
+      "size": 7424,
+      "sha256": "3cac974fe2f77ac476cce754a1ca125a25081b4d71a950cfef42388ac9edd1e6"
+    }
+  ]
+}

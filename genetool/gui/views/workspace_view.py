@@ -134,7 +134,7 @@ class WorkspaceView(QWidget):
         btn_validate.clicked.connect(self._on_validate_seq)
         tb_layout.addWidget(btn_validate)
 
-        btn_use_lib = icon_button("Use Local Library", "library")
+        btn_use_lib = icon_button("Use Local Library", "library", role="on-dark")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -257,20 +257,20 @@ class WorkspaceView(QWidget):
         self.lbl_stat_t = QLabel("T: -")
         self.lbl_stat_g = QLabel("G: -")
         self.lbl_stat_c = QLabel("C: -")
-        stat_badge_style = f"""
+        stat_badge_style = """
             QLabel {{
                 background-color: {SURFACE_APP};
                 border: 1px solid {BORDER_DEFAULT};
                 border-radius: 6px;
                 padding: 4px 8px;
-                font-size: 11px;
-                font-weight: 600;
+                font-size: {TEXT_XS};
+                font-weight: {WEIGHT_STRONG};
                 color: {TEXT_PRIMARY};
                 min-height: 22px;
             }}
         """
         for lbl in (self.lbl_stat_len, self.lbl_stat_gc, self.lbl_stat_a, self.lbl_stat_t, self.lbl_stat_g, self.lbl_stat_c):
-            lbl.setStyleSheet(stat_badge_style)
+            themed(lbl, stat_badge_style)
 
         metrics_grid = QGridLayout()
         metrics_grid.setSpacing(6)
@@ -285,7 +285,7 @@ class WorkspaceView(QWidget):
         # Validation pill status
         self.lbl_val_pill = QLabel("● Validated: Ready")
         themed(self.lbl_val_pill, """
-            color: {STATUS_SUCCESS};
+            color: {SUCCESS_TEXT_DEEP};
             background-color: {SELECTION_BG};
             font-size: {TEXT_XS};
             font-weight: {WEIGHT_STRONG};
@@ -351,14 +351,14 @@ class WorkspaceView(QWidget):
         btn_tools = QPushButton("Send to Tools →")
         themed(btn_tools, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
                 font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_tools.clicked.connect(self._on_send_to_tools)
@@ -522,7 +522,7 @@ class WorkspaceView(QWidget):
             valid, unknown = validate_iupac(seq, record.molecule_type)
             if valid:
                 self.lbl_val_pill.setText("● Validated: IUPAC Standard")
-                themed(self.lbl_val_pill, "color: {STATUS_SUCCESS}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")
+                themed(self.lbl_val_pill, "color: {SUCCESS_TEXT_DEEP}; background-color: {SELECTION_BG}; border: 1px solid {MINT_BG}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")
             else:
                 self.lbl_val_pill.setText(f"● Warning: {len(unknown)} Issues")
                 themed(self.lbl_val_pill, "color: {STATUS_WARNING}; background-color: {BORDER_PROTEIN}; border: 1px solid {WARN_BORDER_SOFT}; font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_1} {SPACE_3}; border-radius: 8px; min-height: 20px;")

@@ -78,6 +78,12 @@ BORDER_WIDTH = "1px"
 # ============================================================================
 
 LIGHT_TOKENS = {
+    # Fills that carry white text. Kept apart from BRAND_TEAL, which also
+    # draws focus rings and tab underlines, so text contrast can be held at
+    # 4.5:1 or better without darkening those accents.
+    "PRIMARY_FILL": "#0F766E",        # white text 5.47:1
+    "PRIMARY_FILL_HOVER": "#005644",  # white text 8.70:1
+    "NAV_ACTIVE_TEXT": "#052E25",     # on the emerald active-nav pill, 5.9:1
     # Brand
     "BRAND_FOREST": "#0B5D4B",
     "BRAND_TEAL": "#0F766E",
@@ -103,8 +109,8 @@ LIGHT_TOKENS = {
     # Sidebar / navigation
     "SIDEBAR_BORDER": "#052B26",
     "NAV_HOVER_BG": "#0B4F47",
-    "NAV_TEXT": "#A2CDC1",
-    "NAV_SECTION_TEXT": "#6C9E93",
+    "NAV_TEXT": "#B3D8CD",
+    "NAV_SECTION_TEXT": "#A6CEC3",
     # Controls
     "FIELD_FOCUS_BG": "#FFFFFF",
     "PRIMARY_HOVER": "#005644",
@@ -216,6 +222,11 @@ LIGHT_TOKENS = {
 }
 
 DARK_TOKENS = {
+    # White text needs a deeper teal than the dark theme's accent: #14A88C
+    # managed only 3.0:1, and its lighter hover 2.4:1.
+    "PRIMARY_FILL": "#0D7D68",        # white text 5.06:1
+    "PRIMARY_FILL_HOVER": "#0A6B59",  # white text 6.44:1
+    "NAV_ACTIVE_TEXT": "#052E25",     # on the emerald active-nav pill, 6.4:1
     # Brand -- lifted for contrast against dark surfaces
     "BRAND_FOREST": "#0A332C",
     "BRAND_TEAL": "#14A88C",
@@ -242,7 +253,7 @@ DARK_TOKENS = {
     "SIDEBAR_BORDER": "#061F1A",
     "NAV_HOVER_BG": "#13463C",
     "NAV_TEXT": "#9FC6B9",
-    "NAV_SECTION_TEXT": "#6E968A",
+    "NAV_SECTION_TEXT": "#7FA89C",
     # Controls
     "FIELD_FOCUS_BG": "#1A2C26",
     "PRIMARY_HOVER": "#17BE9C",
@@ -395,9 +406,11 @@ QPushButton.navBtn {{
     border-radius: {RADIUS_CONTROL};
     color: {NAV_TEXT};
     text-align: left;
-    padding: {SPACE_2} {SPACE_4};
+    padding: 5px {SPACE_3};
     font-size: {TEXT_BASE};
     font-weight: {WEIGHT_NORMAL};
+    /* Rows were 52 px apart, so the rail needed its own scrollbar at 790 px. */
+    min-height: 20px;
 }}
 
 QPushButton.navBtn:hover {{
@@ -407,7 +420,7 @@ QPushButton.navBtn:hover {{
 
 QPushButton.navBtn#activeNav {{
     background-color: {BRAND_EMERALD};
-    color: {TEXT_ON_DARK};
+    color: {NAV_ACTIVE_TEXT};
     font-weight: {WEIGHT_MEDIUM};
 }}
 
@@ -417,7 +430,7 @@ QLabel#navSectionHeader {{
     font-weight: {WEIGHT_STRONG};
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    padding: {SPACE_3} {SPACE_4} {SPACE_1} {SPACE_4};
+    padding: {SPACE_2} {SPACE_4} 2px {SPACE_4};
     background: transparent;
 }}
 
@@ -511,7 +524,7 @@ QHeaderView::section {{
 
 /* === Buttons === */
 QPushButton {{
-    background-color: {BRAND_TEAL};
+    background-color: {PRIMARY_FILL};
     color: {TEXT_ON_DARK};
     border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
@@ -522,7 +535,7 @@ QPushButton {{
 }}
 
 QPushButton:hover {{
-    background-color: {PRIMARY_HOVER};
+    background-color: {PRIMARY_FILL_HOVER};
 }}
 
 QPushButton:pressed {{
@@ -550,7 +563,7 @@ QPushButton#secondaryBtn:hover {{
 }}
 
 QPushButton#successBtn {{
-    background-color: {STATUS_SUCCESS};
+    background-color: {ACCENT_GREEN_FILL};
     border: 1px solid {SUCCESS_DEEP};
     color: {TEXT_ON_DARK};
     min-height: 32px;
@@ -583,7 +596,7 @@ QPushButton#warningBtn:hover {{
 }}
 
 QPushButton#useLibraryBtn {{
-    background-color: {BRAND_TEAL};
+    background-color: {PRIMARY_FILL};
     color: {TEXT_ON_DARK};
     border: 1px solid {PRIMARY_HOVER};
     border-radius: {RADIUS_CONTROL};
@@ -594,7 +607,7 @@ QPushButton#useLibraryBtn {{
 }}
 
 QPushButton#useLibraryBtn:hover {{
-    background-color: {BRAND_EMERALD};
+    background-color: {PRIMARY_FILL_HOVER};
     border-color: {BRAND_EMERALD};
 }}
 
@@ -767,7 +780,7 @@ QDialog QPushButton, QMessageBox QPushButton {{
 }}
 
 QDialog QPushButton:hover, QMessageBox QPushButton:hover {{
-    background-color: {BRAND_TEAL};
+    background-color: {PRIMARY_FILL};
     border: 1px solid {BRAND_TEAL};
 }}
 
@@ -795,7 +808,7 @@ QLabel#brandSubtitle {{
     color: {NAV_TEXT};
     font-size: {TEXT_2XS};
     font-weight: {WEIGHT_STRONG};
-    letter-spacing: 0.8px;
+    letter-spacing: 0.3px;
 }}
 
 QFrame#sidebarBottomBox {{
@@ -806,7 +819,7 @@ QFrame#sidebarBottomBox {{
 }}
 QLabel#sidebarBadge {{
     color: {TEXT_ON_DARK};
-    background-color: {STATUS_SUCCESS};
+    background-color: {ACCENT_GREEN_FILL};
     font-size: {TEXT_XS};
     font-weight: {WEIGHT_STRONG};
     padding: {SPACE_1} {SPACE_2};
@@ -1050,19 +1063,19 @@ class CircularGaugeWidget(QWidget):
         thickness = 12.0
 
         # Background circle (Sage track)
-        bg_pen = QPen(QColor(SURFACE_SAGE), thickness, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        bg_pen = QPen(QColor(active_tokens()['SURFACE_SAGE']), thickness, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
         p.setPen(bg_pen)
         p.drawArc(rect, 0, 360 * 16)
 
         # Foreground arc (Deep Teal / Emerald)
         span_angle = int(-(self.gc_pct / 100.0) * 360 * 16)
-        fg_pen = QPen(QColor(BRAND_TEAL), thickness, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        fg_pen = QPen(QColor(active_tokens()['BRAND_TEAL']), thickness, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
         p.setPen(fg_pen)
         # Start at 12 o'clock (90 degrees in Qt 16ths of a degree)
         p.drawArc(rect, 90 * 16, span_angle)
 
         # Center text: "GC" and "41.2%"
-        p.setPen(QColor(TEXT_PRIMARY))
+        p.setPen(QColor(active_tokens()['TEXT_PRIMARY']))
         f_label = QFont("Segoe UI", 9, QFont.Weight.Bold)
         p.setFont(f_label)
         p.drawText(QRectF(0, h * 0.28, w, 18), Qt.AlignmentFlag.AlignCenter, "GC")
@@ -1096,7 +1109,7 @@ class ExonDiagramWidget(QWidget):
         mid_y = h / 2.0
 
         # Draw connecting line (intron backbone)
-        intron_pen = QPen(QColor(BORDER_DEFAULT), 2, Qt.PenStyle.SolidLine)
+        intron_pen = QPen(QColor(active_tokens()['BORDER_DEFAULT']), 2, Qt.PenStyle.SolidLine)
         p.setPen(intron_pen)
         p.drawLine(15, int(mid_y), w - 15, int(mid_y))
 
@@ -1117,8 +1130,8 @@ class ExonDiagramWidget(QWidget):
 
             # Draw Exon box in Emerald Green (#0E8F72) with Mint border (#BCE8D7)
             rect = QRectF(x, top_y, box_w, box_h)
-            p.setBrush(QBrush(QColor(BRAND_EMERALD)))
-            p.setPen(QPen(QColor(BRAND_MINT), 1.5))
+            p.setBrush(QBrush(QColor(active_tokens()['BRAND_EMERALD'])))
+            p.setPen(QPen(QColor(active_tokens()['BRAND_MINT']), 1.5))
             p.drawRoundedRect(rect, 6, 6)
 
             # Exon label

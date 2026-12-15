@@ -1,0 +1,3 @@
+# Stored byte for byte: manifest.json carries a SHA-256 of every file, and
+# line-ending conversion would make downloads fail verification.
+* -text

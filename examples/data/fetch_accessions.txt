@@ -1,0 +1,5 @@
+# One accession per line. GeneTool works out which database each belongs to.
+NM_000546.6
+NP_000537.3
+NM_000207.3
+P01308

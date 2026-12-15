@@ -13,6 +13,7 @@ import uuid
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QCursor, QFont
 from PySide6.QtWidgets import (
+    QSizePolicy,
     QApplication,
     QCheckBox,
     QComboBox,
@@ -52,8 +53,8 @@ from genetool.core.splicing import (
 from genetool.core.translation import GeneticTranslator, TranslationResult
 from genetool.gui.dialogs.library_picker_dialog import LibraryPickerDialog
 from genetool.gui.icons import icon, icon_button
-from genetool.gui.layout_utils import pill_strip, scrollable
-from genetool.gui.theme import themed
+from genetool.gui.layout_utils import fit_cell_widget, pill_strip, scrollable
+from genetool.gui.theme import active_tokens, themed
 from genetool.gui.theme import (
     BRAND_FOREST,
     BRAND_TEAL,
@@ -191,7 +192,7 @@ class ToolsView(QWidget):
         hdr_row.addLayout(title_box)
         hdr_row.addStretch()
 
-        btn_use_lib = icon_button("Use Local Library", "library")
+        btn_use_lib = icon_button("Use Local Library", "library", role="brand")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         themed(btn_use_lib, """
@@ -302,7 +303,7 @@ class ToolsView(QWidget):
         lbl_seq = QLabel("Reference Sequence:")
         themed(lbl_seq, "font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_PRIMARY}; margin-top: {SPACE_1};")
         self.exon_combo_rec = QComboBox()
-        self.exon_combo_rec.setMinimumHeight(32)
+        self.exon_combo_rec.setMinimumHeight(38)
         self.exon_combo_rec.currentIndexChanged.connect(self._on_exon_rec_changed)
         left_layout.addWidget(lbl_seq)
         left_layout.addWidget(self.exon_combo_rec)
@@ -310,7 +311,7 @@ class ToolsView(QWidget):
         lbl_src = QLabel("Annotation Source:")
         themed(lbl_src, "font-size: {TEXT_SM}; font-weight: {WEIGHT_MEDIUM}; color: {TEXT_PRIMARY}; margin-top: {SPACE_1};")
         self.exon_combo_source = QComboBox()
-        self.exon_combo_source.setMinimumHeight(32)
+        self.exon_combo_source.setMinimumHeight(38)
         self.exon_combo_source.addItem("GenBank Features (Embedded)", "genbank")
         self.exon_combo_source.addItem("Import GFF3 / GTF File...", "gff")
         self.exon_combo_source.addItem("Retrieve RefSeq Transcript from NCBI...", "ncbi")
@@ -338,6 +339,7 @@ class ToolsView(QWidget):
         rd_layout.setContentsMargins(6, 4, 6, 4)
         self.lbl_rec_details = QLabel("Organism: - | Length: - bp | Features: -")
         themed(self.lbl_rec_details, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
+        self.lbl_rec_details.setWordWrap(True)
         rd_layout.addWidget(self.lbl_rec_details)
         left_layout.addWidget(self.rec_details_card)
 
@@ -426,7 +428,7 @@ class ToolsView(QWidget):
                 min-height: 40px;
             }}
             QPushButton:hover {{
-                background-color: {BRAND_EMERALD};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
             QPushButton:pressed {{
                 background-color: {BRAND_FOREST};
@@ -529,22 +531,23 @@ class ToolsView(QWidget):
         hdr_row.addWidget(btn_export)
         layout.addLayout(hdr_row)
 
-        # 6-Stat Metadata Row
-        stats_row = QHBoxLayout()
-        stats_row.setSpacing(8)
+        # Six metadata tiles in a 3 x 2 grid: in one row they were wider
+        # than the panel at 1536 px and the last ones scrolled out of sight.
+        stats_grid = QGridLayout()
+        stats_grid.setHorizontalSpacing(8)
+        stats_grid.setVerticalSpacing(8)
         self.pill_mrna_tx_id = self._make_stat_pill("TRANSCRIPT ID", "-")
         self.pill_mrna_gene = self._make_stat_pill("GENE", "-")
         self.pill_mrna_org = self._make_stat_pill("ORGANISM", "-")
         self.pill_mrna_len = self._make_stat_pill("LENGTH", "-")
         self.pill_mrna_exons = self._make_stat_pill("EXONS", "-")
         self.pill_mrna_strand = self._make_stat_pill("STRAND", "-")
-        stats_row.addWidget(self.pill_mrna_tx_id)
-        stats_row.addWidget(self.pill_mrna_gene)
-        stats_row.addWidget(self.pill_mrna_org)
-        stats_row.addWidget(self.pill_mrna_len)
-        stats_row.addWidget(self.pill_mrna_exons)
-        stats_row.addWidget(self.pill_mrna_strand)
-        layout.addWidget(pill_strip(stats_row))
+        for i, pill in enumerate((self.pill_mrna_tx_id, self.pill_mrna_gene, self.pill_mrna_org,
+                                  self.pill_mrna_len, self.pill_mrna_exons, self.pill_mrna_strand)):
+            stats_grid.addWidget(pill, i // 3, i % 3)
+        for col in range(3):
+            stats_grid.setColumnStretch(col, 1)
+        layout.addLayout(stats_grid)
 
         # Labels for backward compatibility
         self.lbl_tx_id = QLabel()
@@ -915,7 +918,7 @@ class ToolsView(QWidget):
         btn_run_trn = icon_button("Translate to Protein", "play", role="on-dark")
         themed(btn_run_trn, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 16px;
@@ -924,7 +927,7 @@ class ToolsView(QWidget):
                 min-height: 34px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_run_trn.clicked.connect(self._on_execute_translation)
@@ -987,7 +990,7 @@ class ToolsView(QWidget):
         btn_save_prot = icon_button("Add Protein to Local Library", "save", role="on-dark")
         themed(btn_save_prot, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_3};
@@ -995,7 +998,7 @@ class ToolsView(QWidget):
                 font-size: {TEXT_XS};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_save_prot.clicked.connect(self._on_save_prot_to_library)
@@ -1026,7 +1029,9 @@ class ToolsView(QWidget):
 
         ctrl_row.addWidget(QLabel("Sequence:"))
         self.orf_combo_rec = QComboBox()
-        self.orf_combo_rec.setMinimumWidth(220)
+        # Record names run to ~35 characters; a fixed 220px cut them off.
+        self.orf_combo_rec.setMinimumWidth(300)
+        self.orf_combo_rec.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         ctrl_row.addWidget(self.orf_combo_rec)
 
         ctrl_row.addWidget(QLabel("Min Length (nt):"))
@@ -1051,7 +1056,7 @@ class ToolsView(QWidget):
         btn_find_orf = icon_button("Predict ORFs (PREDICTED)", "play", role="on-dark")
         themed(btn_find_orf, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
@@ -1059,7 +1064,7 @@ class ToolsView(QWidget):
                 min-height: 28px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_find_orf.clicked.connect(self._on_execute_orf_search)
@@ -1119,7 +1124,7 @@ class ToolsView(QWidget):
         btn_save_orf = icon_button("Add Selected ORF to Local Library", "save", role="on-dark")
         themed(btn_save_orf, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_1} {SPACE_3};
@@ -1127,7 +1132,7 @@ class ToolsView(QWidget):
                 font-size: {TEXT_XS};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_save_orf.clicked.connect(self._on_save_selected_orf_to_library)
@@ -1168,7 +1173,8 @@ class ToolsView(QWidget):
         top_row.addWidget(QLabel("Matching Genomic Record:"))
         self.gff_combo_rec = QComboBox()
         self.gff_combo_rec.setMinimumWidth(260)
-        top_row.addWidget(self.gff_combo_rec)
+        # Takes the row's spare width so the record name is not cut short.
+        top_row.addWidget(self.gff_combo_rec, 1)
 
         btn_load_gff = QPushButton("Load GFF3/GTF File...")
         btn_load_gff.setObjectName("secondaryBtn")
@@ -1178,14 +1184,14 @@ class ToolsView(QWidget):
         btn_run_gff = icon_button("Parse && Validate Boundaries", "play", role="on-dark")
         themed(btn_run_gff, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
                 font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_run_gff.clicked.connect(self._on_execute_gff_extract)
@@ -1211,7 +1217,7 @@ class ToolsView(QWidget):
         gb_layout.addWidget(self.txt_gff)
         splitter.addWidget(gff_box)
 
-        rep_box = QGroupBox("Coordinate Validation & Transcript Assembly Report")
+        rep_box = QGroupBox("Coordinate Validation && Transcript Assembly Report")
         rb_layout = QVBoxLayout(rep_box)
         self.txt_gff_report = QPlainTextEdit()
         self.txt_gff_report.setReadOnly(True)
@@ -1335,6 +1341,7 @@ class ToolsView(QWidget):
             # Col 0: Type badge (mRNA)
             badge = make_type_badge("mRNA")
             self.list_genes.setCellWidget(row, 0, badge)
+            fit_cell_widget(self.list_genes, 0, badge)
             item_t = QTableWidgetItem("mRNA")
             item_t.setData(Qt.ItemDataRole.UserRole, tf.transcript_id)
             self.list_genes.setItem(row, 0, item_t)
@@ -1362,6 +1369,12 @@ class ToolsView(QWidget):
             return
 
         tf = self._transcripts[idx]
+        if tf is not self._selected_transcript:
+            # Results belong to the transcript they were extracted from. Keeping
+            # them made Auto-Translate CDS translate the previous transcript.
+            self._current_mrna = ""
+            self._current_cds = ""
+            self._current_protein = ""
         self._selected_transcript = tf
         rec = self._current_record
         org = rec.organism if rec else "Homo sapiens"
@@ -1582,9 +1595,9 @@ class ToolsView(QWidget):
             self.table_junctions.setItem(row, 6, QTableWidgetItem(j.acceptor_seq))
             status_item = QTableWidgetItem(j.motif)
             if j.is_canonical:
-                status_item.setForeground(QColor(BRAND_TEAL))
+                status_item.setForeground(QColor(active_tokens()['SUCCESS_TEXT_DEEP']))
             else:
-                status_item.setForeground(QColor(STATUS_WARNING))
+                status_item.setForeground(QColor(active_tokens()['WARN_TEXT_DEEP']))
             self.table_junctions.setItem(row, 7, status_item)
 
         report_lines = [
@@ -1966,7 +1979,7 @@ class ToolsView(QWidget):
         self.orf_table.setRowCount(len(orfs))
         for row, o in enumerate(orfs):
             item_tag = QTableWidgetItem("PREDICTED")
-            item_tag.setForeground(QColor(BRAND_TEAL))
+            item_tag.setForeground(QColor(active_tokens()['SUCCESS_TEXT_DEEP']))
             self.orf_table.setItem(row, 0, item_tag)
             self.orf_table.setItem(row, 1, QTableWidgetItem(o.orf_id))
             self.orf_table.setItem(row, 2, QTableWidgetItem("+" if o.strand == 1 else "-"))

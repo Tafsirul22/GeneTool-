@@ -10,7 +10,6 @@ store rather than on disk.
 
 from __future__ import annotations
 
-import re
 from typing import Optional
 
 from PySide6.QtCore import QUrl, Qt
@@ -30,6 +29,7 @@ from genetool.gui.theme import themed
 from genetool.providers.credentials import (
     get_ncbi_api_key,
     get_ncbi_email,
+    looks_like_email,
     set_ncbi_api_key,
     set_ncbi_email,
 )
@@ -40,7 +40,6 @@ ACCOUNT_URL = "https://account.ncbi.nlm.nih.gov/settings/"
 REGISTER_URL = "https://account.ncbi.nlm.nih.gov/signup/"
 POLICY_URL = "https://www.ncbi.nlm.nih.gov/books/NBK25497/"
 
-_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class NcbiAccessDialog(QDialog):
@@ -168,7 +167,7 @@ class NcbiAccessDialog(QDialog):
 
     def _on_save(self) -> None:
         email = self.txt_email.text().strip()
-        if not _EMAIL_RE.match(email):
+        if not looks_like_email(email):
             QMessageBox.warning(
                 self,
                 "Contact address needed",

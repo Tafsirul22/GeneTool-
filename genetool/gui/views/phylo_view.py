@@ -127,7 +127,7 @@ class PhyloView(QWidget):
         self.btn_species_gene.clicked.connect(self._on_species_gene_mode)
         hdr_row.addWidget(self.btn_species_gene)
 
-        btn_use_lib = icon_button("Use Local Library", "library")
+        btn_use_lib = icon_button("Use Local Library", "library", role="on-dark")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -250,7 +250,7 @@ class PhyloView(QWidget):
         self.btn_run_align = icon_button("Run Alignment", "play", role="on-dark")
         themed(self.btn_run_align, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 16px;
@@ -259,7 +259,7 @@ class PhyloView(QWidget):
                 min-height: 34px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
             QPushButton:disabled {{
                 background-color: {DISABLED_BG};
@@ -412,14 +412,14 @@ class PhyloView(QWidget):
         btn_send_tree = icon_button("Build Tree", "tree", role="on-dark")
         themed(btn_send_tree, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
                 font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_send_tree.clicked.connect(self._on_send_to_tree_tab)
@@ -487,7 +487,7 @@ class PhyloView(QWidget):
         btn_build = QPushButton("Build Tree")
         themed(btn_build, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: 9px 18px;
@@ -495,14 +495,16 @@ class PhyloView(QWidget):
                 font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_build.clicked.connect(self._on_build_tree_from_phylo_tab)
         left_layout.addWidget(btn_build)
         left_layout.addStretch()
 
-        layout.addWidget(left_card, stretch=2)
+        # Six controls do not need a third of the screen; the tree does.
+        left_card.setMaximumWidth(400)
+        layout.addWidget(left_card, stretch=1)
 
         # Right: Tree Viewer & Subtabs
         right_card = QFrame()
@@ -558,6 +560,11 @@ class PhyloView(QWidget):
         layout.setContentsMargins(10, 14, 10, 10)
         layout.setSpacing(10)
 
+        hint = QLabel("Filled in when you press Build Tree on the Phylogenetic Analysis tab.")
+        hint.setWordWrap(True)
+        themed(hint, "color: {TEXT_SECONDARY}; font-size: {TEXT_SM};")
+        layout.addWidget(hint)
+
         self.dist_table = QTableWidget()
         self.dist_table.setAlternatingRowColors(True)
         layout.addWidget(self.dist_table)
@@ -571,6 +578,9 @@ class PhyloView(QWidget):
 
         self.txt_ml_report = QPlainTextEdit()
         self.txt_ml_report.setReadOnly(True)
+        self.txt_ml_report.setPlaceholderText(
+            "Build a tree on the Phylogenetic Analysis tab. GeneTool then scores it here by maximum "
+            "likelihood (log-likelihood, AIC and BIC under the JC69 model).")
         themed(self.txt_ml_report, """
             background-color: {SURFACE_APP};
             border: 1px solid {BORDER_DEFAULT};

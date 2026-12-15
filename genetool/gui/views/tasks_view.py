@@ -38,63 +38,70 @@ from genetool.gui.theme import (
     STATUS_ERROR,
     STATUS_WARNING,
 )
+from genetool.gui.layout_utils import fit_cell_widget
 from genetool.services.task_manager import AppTaskManager, TaskProgress, TaskState
 from genetool.storage.project import Project
 
 
 def create_status_badge(state: TaskState) -> QWidget:
-    """Creates a visually distinct badge pill with icon and text for each task state."""
-    w = QWidget()
-    h = QHBoxLayout(w)
-    h.setContentsMargins(6, 4, 6, 4)
-    h.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    """A pill naming a task's state, tinted from the theme and led by an icon.
 
-    lbl = QLabel()
-    lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    The colours used to be fixed light hex values, which glared as pale pills
+    in dark mode, and the state was carried partly by emoji.
+    """
+    styles = {
+        TaskState.COMPLETED: ("Completed", "success", "success",
+                              ("SUCCESS_BG", "SUCCESS_TEXT_DEEP", "MINT_BORDER")),
+        TaskState.RUNNING: ("Running", "refresh", "brand",
+                            ("INFO_BG", "INFO_TEXT_DEEP", "BORDER_SOFT")),
+        TaskState.QUEUED: ("Queued", "timer", "muted",
+                           ("NEUTRAL_BG", "TEXT_SECONDARY", "NEUTRAL_BORDER2")),
+        TaskState.CANCELLED: ("Cancelled", "stop", "muted",
+                              ("NEUTRAL_BG", "TEXT_MUTED", "NEUTRAL_BORDER2")),
+        TaskState.FAILED: ("Failed", "error", "error",
+                           ("ERROR_BG", "ERROR_TEXT_DEEP", "ERROR_SOFT")),
+    }
+    text, icon_name, icon_role, (bg, fg, border) = styles.get(
+        state,
+        (str(getattr(state, "value", state)).title(), "dot", "muted",
+         ("NEUTRAL_BG", "TEXT_SECONDARY", "NEUTRAL_BORDER2")),
+    )
 
-    if state == TaskState.COMPLETED:
-        text = "✓ Completed"
-        bg = "#E1F3EA"
-        fg = "#006B55"
-        border = "#BCE8D7"
-    elif state == TaskState.RUNNING:
-        text = "⏳ Running"
-        bg = "#EDFAF7"
-        fg = "#078B83"
-        border = "#D2ECE6"
-    elif state == TaskState.QUEUED:
-        text = "⋯ Queued"
-        bg = "#E7F2EC"
-        fg = "#61766D"
-        border = "#D8E4DD"
-    elif state == TaskState.CANCELLED:
-        text = "⏹ Cancelled"
-        bg = "#F3F4F6"
-        fg = "#6B7280"
-        border = "#E5E7EB"
-    elif state == TaskState.FAILED:
-        text = "⚠ Failed"
-        bg = "#FEE2E2"
-        fg = "#B91C1C"
-        border = "#FECACA"
-    else:
-        text = str(state)
-        bg = "#F7F9F5"
-        fg = "#18332E"
-        border = "#D8E4DD"
+    holder = QWidget()
+    holder.setStyleSheet("background: transparent;")
+    outer = QHBoxLayout(holder)
+    outer.setContentsMargins(0, 0, 0, 0)
+    outer.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-    lbl.setText(text)
-    lbl.setStyleSheet(f"""
-        background-color: {bg};
-        color: {fg};
-        border: 1px solid {border};
-        border-radius: 10px;
-        padding: 4px 8px;
-        font-size: 11px;
-        font-weight: 700;
-    """)
-    h.addWidget(lbl)
-    return w
+    pill = QFrame()
+    pill.setObjectName("statusPill")
+    themed(
+        pill,
+        """
+        QFrame#statusPill {{
+            background-color: {%s};
+            border: 1px solid {%s};
+            border-radius: 10px;
+        }}
+        QFrame#statusPill QLabel {{
+            background: transparent;
+            border: none;
+            color: {%s};
+            font-size: {TEXT_XS};
+            font-weight: {WEIGHT_STRONG};
+        }}
+        """
+        % (bg, border, fg),
+    )
+    row = QHBoxLayout(pill)
+    row.setContentsMargins(8, 3, 10, 3)
+    row.setSpacing(5)
+    glyph = QLabel()
+    glyph.setPixmap(icon(icon_name, role=icon_role).pixmap(12, 12))
+    row.addWidget(glyph)
+    row.addWidget(QLabel(text))
+    outer.addWidget(pill)
+    return holder
 
 
 class TasksView(QWidget):
@@ -334,6 +341,8 @@ class TasksView(QWidget):
             self.table.setItem(r, 2, item2)
             badge = create_status_badge(t.state)
             self.table.setCellWidget(r, 2, badge)
+            fit_cell_widget(self.table, 2, badge)
+            fit_cell_widget(self.table, 1, pbar_box)
 
             # Column 3: Started / Elapsed / Stage
             started_str = t.started_at.strftime("%H:%M:%S") if t.started_at else "Just now"

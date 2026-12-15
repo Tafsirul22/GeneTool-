@@ -204,7 +204,7 @@ class FetcherView(QWidget):
         btn_example.clicked.connect(self._on_load_example)
         btn_row_left.addWidget(btn_example)
 
-        btn_use_lib = icon_button("Use Local Library", "library")
+        btn_use_lib = icon_button("Use Local Library", "library", role="on-dark")
         btn_use_lib.setObjectName("useLibraryBtn")
         btn_use_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn_use_lib.clicked.connect(self._on_use_library)
@@ -278,7 +278,7 @@ class FetcherView(QWidget):
         btn_fetch = icon_button("Fetch Sequences", "download", role="on-dark")
         themed(btn_fetch, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border: 1px solid {PRIMARY_HOVER};
                 border-radius: 6px;
@@ -287,7 +287,7 @@ class FetcherView(QWidget):
                 font-weight: {WEIGHT_STRONG};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_fetch.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -365,7 +365,8 @@ class FetcherView(QWidget):
         self.progress_bar = QProgressBar()
         self.progress_bar.setValue(0)
         self.progress_bar.setTextVisible(True)
-        self.progress_bar.setFixedHeight(14)
+        # Tall enough for the percentage it prints inside itself.
+        self.progress_bar.setFixedHeight(22)
         res_layout.addWidget(self.progress_bar)
 
         # Action Toolbar Row 1: Local Library & Workspace Integration
@@ -375,7 +376,7 @@ class FetcherView(QWidget):
         self.btn_add_selected_lib = icon_button("Add Selected to Local Library", "library", role="on-dark")
         themed(self.btn_add_selected_lib, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 font-weight: {WEIGHT_STRONG};
                 font-size: {TEXT_SM};
@@ -385,7 +386,7 @@ class FetcherView(QWidget):
                 min-height: 32px;
             }}
             QPushButton:hover {{
-                background-color: {BRAND_EMERALD};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         self.btn_add_selected_lib.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -843,7 +844,7 @@ class FetcherView(QWidget):
         box.setTextFormat(Qt.TextFormat.RichText)
         box.setText(msg + "<br>Would you like to open the Local Library now to inspect your saved records?")
         btn_open = box.addButton("📚 Open Local Library", QMessageBox.ButtonRole.AcceptRole)
-        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_open, "background-color: {PRIMARY_FILL}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_stay = box.addButton("Stay in Fetcher", QMessageBox.ButtonRole.RejectRole)
         btn_stay.setStyleSheet("padding: 8px 16px; border-radius: 6px;")
         box.setDefaultButton(btn_open)
@@ -954,7 +955,7 @@ class FetcherView(QWidget):
         for name, btn in self.provider_btns.items():
             if name == active_name:
                 themed(btn, """
-                    background-color: {BRAND_TEAL};
+                    background-color: {PRIMARY_FILL};
                     color: {TEXT_ON_DARK};
                     border: 1px solid {PRIMARY_HOVER};
                     border-radius: 14px;

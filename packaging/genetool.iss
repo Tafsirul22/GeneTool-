@@ -12,7 +12,7 @@
 
 #define AppName "GeneTool Workstation"
 #define AppShortName "GeneTool"
-#define AppVersion "1.3.0"
+#define AppVersion "1.3.1"
 #define AppPublisher "GeneTool"
 #define AppExeName "GeneTool.exe"
 #define SourceDir "..\genetool\dist\GeneTool"

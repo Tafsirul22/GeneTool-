@@ -281,6 +281,8 @@ class SpecificityView(QWidget):
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
+        # A slim track: too short to print a percentage inside it legibly.
+        self.progress_bar.setTextVisible(False)
         self.progress_bar.setFixedHeight(12)
         themed(self.progress_bar, """
             QProgressBar {{
@@ -355,7 +357,7 @@ class SpecificityView(QWidget):
         row_actions.setSpacing(8)
 
         btn_browse = icon_button("Browse Local FASTA...", "folder", role="on-dark")
-        themed(btn_browse, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
+        themed(btn_browse, "background: {PRIMARY_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_3}; border-radius: 6px; font-size: {TEXT_XS};")
         btn_browse.clicked.connect(self._on_browse_local_reference)
         row_actions.addWidget(btn_browse)
 
@@ -441,7 +443,7 @@ class SpecificityView(QWidget):
         act_row.setSpacing(10)
 
         btn_import = icon_button("Import Panel (CSV / TSV / FASTA)...", "folder", role="on-dark")
-        themed(btn_import, "background: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_import, "background: {PRIMARY_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_MEDIUM}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_import.clicked.connect(self._on_import_panel_file)
         act_row.addWidget(btn_import)
 
@@ -516,7 +518,7 @@ class SpecificityView(QWidget):
         # Step navigation
         nav_row = QHBoxLayout()
         btn_back = icon_button("Back to Reference", "arrow-left", role="on-dark")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_back, "background: transparent; color: {TEXT_PRIMARY}; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(0))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
@@ -681,7 +683,7 @@ class SpecificityView(QWidget):
                 border-radius: 8px;
             }}
             QPushButton:hover {{
-                background-color: {BRAND_EMERALD};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         self.btn_run_screening.clicked.connect(self._on_start_screening)
@@ -693,7 +695,7 @@ class SpecificityView(QWidget):
         # Step navigation
         nav_row = QHBoxLayout()
         btn_back = icon_button("Back to Primer Panel", "arrow-left", role="on-dark")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_back, "background: transparent; color: {TEXT_PRIMARY}; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(1))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
@@ -771,7 +773,7 @@ class SpecificityView(QWidget):
                 padding: {SPACE_2} {SPACE_4};
             }}
             QTabBar::tab:selected {{
-                background: {BRAND_TEAL};
+                background: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
             }}
         """)
@@ -841,7 +843,7 @@ class SpecificityView(QWidget):
         # Step navigation
         nav_row = QHBoxLayout()
         btn_back = icon_button("Back to Search Config", "arrow-left", role="on-dark")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_back, "background: transparent; color: {TEXT_PRIMARY}; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(2))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
@@ -888,7 +890,7 @@ class SpecificityView(QWidget):
         row_dest.addWidget(self.txt_export_dir)
 
         btn_ch_dir = QPushButton("Browse...")
-        themed(btn_ch_dir, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
+        themed(btn_ch_dir, "background: transparent; color: {TEXT_PRIMARY}; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_1} {SPACE_3}; border-radius: 6px;")
         btn_ch_dir.clicked.connect(self._on_browse_export_dir)
         row_dest.addWidget(btn_ch_dir)
 
@@ -915,13 +917,13 @@ class SpecificityView(QWidget):
         # Step navigation
         nav_row = QHBoxLayout()
         btn_back = icon_button("Back to Screening Results", "arrow-left", role="on-dark")
-        themed(btn_back, "background: transparent; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
+        themed(btn_back, "background: transparent; color: {TEXT_PRIMARY}; border: 1px solid {BORDER_DEFAULT}; padding: {SPACE_2} {SPACE_4}; border-radius: 6px;")
         btn_back.clicked.connect(lambda: self.stage_tabs.setCurrentIndex(3))
         nav_row.addWidget(btn_back)
         nav_row.addStretch()
 
         btn_open_folder = icon_button("Open Export Folder in Explorer", "folder", role="on-dark")
-        themed(btn_open_folder, "background: {BRAND_TEAL_BRIGHT}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
+        themed(btn_open_folder, "background: {PRIMARY_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px;")
         btn_open_folder.clicked.connect(self._on_open_export_folder)
         nav_row.addWidget(btn_open_folder)
         layout.addLayout(nav_row)
@@ -1026,8 +1028,11 @@ class SpecificityView(QWidget):
         )
         if not path:
             return
+        self.register_reference_path(Path(path))
 
-        fpath = Path(path)
+    def register_reference_path(self, fpath: Path) -> None:
+        """Registers a local FASTA as a reference genome (used by the file picker and by examples)."""
+        fpath = Path(fpath)
         name = f"Local Reference ({fpath.stem})"
 
         self._start_task(
@@ -1240,6 +1245,10 @@ class SpecificityView(QWidget):
         )
         if not path:
             return
+        self.import_panel_path(Path(path))
+
+    def import_panel_path(self, path: Path) -> None:
+        """Loads a primer panel file (used by the file picker and by examples)."""
         res = PanelImporter.import_file(Path(path))
         self._apply_panel_result(res)
 

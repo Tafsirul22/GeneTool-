@@ -129,7 +129,7 @@ class ClickableModuleRow(QFrame):
                 min-height: 24px;
             }}
             QPushButton:hover {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border: 1px solid {BRAND_TEAL};
             }}
@@ -203,7 +203,7 @@ class HomeScreen(QWidget):
         themed(lbl_title, "font-size: {TEXT_LG}; font-weight: {WEIGHT_STRONG}; color: {TEXT_PRIMARY}; letter-spacing: -0.4px;")
         lbl_ver = QLabel(f"v{__version__}")
         themed(lbl_ver, """
-            background-color: {BRAND_TEAL};
+            background-color: {PRIMARY_FILL};
             color: {TEXT_ON_DARK};
             font-size: {TEXT_XS};
             font-weight: {WEIGHT_STRONG};
@@ -246,7 +246,7 @@ class HomeScreen(QWidget):
         lbl_online = QLabel("● Ready")
         themed(lbl_online, """
             background-color: {SELECTION_BG};
-            color: {STATUS_SUCCESS};
+            color: {SUCCESS_TEXT_DEEP};
             border: 1px solid {MINT_BG};
             font-size: {TEXT_XS};
             font-weight: {WEIGHT_STRONG};
@@ -286,7 +286,7 @@ class HomeScreen(QWidget):
         btn_go = QPushButton("Go →")
         themed(btn_go, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
@@ -294,7 +294,7 @@ class HomeScreen(QWidget):
                 font-size: {TEXT_SM};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_go.clicked.connect(self._handle_quick_search)
@@ -596,7 +596,7 @@ class HomeScreen(QWidget):
         lbl_cache_title = QLabel("Entrez / UniProt:")
         themed(lbl_cache_title, "font-size: {TEXT_XS}; color: {TEXT_SECONDARY};")
         lbl_cache_val = QLabel("REST API Online")
-        themed(lbl_cache_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {STATUS_SUCCESS};")
+        themed(lbl_cache_val, "font-size: {TEXT_XS}; font-weight: {WEIGHT_STRONG}; color: {SUCCESS_TEXT_DEEP};")
         cache_row.addWidget(lbl_cache_title)
         cache_row.addStretch()
         cache_row.addWidget(lbl_cache_val)
@@ -608,7 +608,7 @@ class HomeScreen(QWidget):
         btn_quick_lib = icon_button("Open Central Library", "library", role="on-dark")
         themed(btn_quick_lib, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_3};
@@ -617,7 +617,7 @@ class HomeScreen(QWidget):
                 min-height: 28px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_quick_lib.clicked.connect(lambda: self.navigate_to.emit("library"))

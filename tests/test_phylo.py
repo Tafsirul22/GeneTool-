@@ -210,3 +210,37 @@ class TestAlignmentAndPhylogenetics:
         assert ml_res["bic"] > 0.0
         assert ml_res["num_taxa"] == 3
         assert ml_res["num_sites"] == 8
+
+
+def test_newick_quoted_leaf_names_round_trip():
+    """Quoted labels (any name with "_") must lose their quotes when parsed.
+
+    The quotes used to stay in the leaf names, so no leaf matched its
+    alignment ID and the maximum-likelihood score was always 0.
+    """
+    from genetool.core.phylogenetics import PhyloNode
+
+    tree = PhyloNode.from_newick("(('NM_000546.6':0.1,'O''Brien_seq':0.2)80:0.05,Plain:0.3);")
+    names = sorted(leaf.name for leaf in tree.get_leaves())
+    assert names == ["NM_000546.6", "O'Brien_seq", "Plain"]
+    again = PhyloNode.from_newick(tree.to_newick())
+    assert sorted(leaf.name for leaf in again.get_leaves()) == names
+
+
+def test_log_likelihood_is_negative_for_real_alignment():
+    from genetool.core.alignment import AlignmentResult  # noqa: F401  (import path check)
+    from genetool.core.parsers import FastaParser
+    from genetool.core.phylo_adapter import align, build_trees, compute_distance_matrix
+    from genetool.core.phylogenetics import PhylogeneticsEngine
+
+    fasta = (
+        ">seq_A\nATGACCAACATCCGAAAATCACACCCACTAATAAAAATTATCAACCACTCATTCATCGACCTCCCCACCCCATCCAAC\n"
+        ">seq_B\nATGACCAACATCCGAAAAACCCACCCACTAATAAAAATTATCAACCACTCATTCATCGACCTCCCCACCCCATCCAAC\n"
+        ">seq_C\nATGACCCCAATACGCAAAACCAACCCCCTAATAAAATTAATTAACCACTCATTCATCGACCTCCCCACCCCATCCAAC\n"
+        ">seq_D\nATGACAAACATTCGAAAAACCCACCCCCTAATAAAAATTGTAAACAACTCATTTATTGACCTCCCAGCCCCATCTAAT\n"
+    )
+    aln = align(FastaParser.parse_string(fasta))
+    tree = build_trees(compute_distance_matrix(aln, metric="jc69").matrix, methods=("nj",))["nj"]
+    assert {leaf.name for leaf in tree.get_leaves()} == set(aln.ids)
+    lnl = PhylogeneticsEngine.calculate_tree_log_likelihood(tree, aln)["log_likelihood"]
+    assert lnl < -10.0

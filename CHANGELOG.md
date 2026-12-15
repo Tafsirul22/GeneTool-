@@ -2,6 +2,23 @@
 
 All notable changes to the GeneTool workstation are documented in this file.
 
+## [1.3.1] - 2026-12-15
+
+### Added
+- **Learn by Example.** 18 worked examples covering every tool, using small real public datasets (RefSeq, GenBank). Each one opens its tool with the inputs filled in; the learner presses Run.
+  - Examples are not bundled with the installer. They are downloaded on request from the `examples/` folder of the GitHub repository, verified against SHA-256 checksums in `examples/manifest.json`, and stored in `%LOCALAPPDATA%\GeneTool\examples`.
+  - New sidebar page, an Examples button in the top bar of every window, a first-run offer to download, offline "Install from folder", and an Examples address under Settings > Network.
+  - `packaging/update_examples_manifest.py` regenerates the manifest's file list and checksums.
+
+### Fixed
+- Maximum-likelihood scoring returned ln L = 0 for any tree whose leaf names contained `_` or other punctuation (every RefSeq accession), because quoted Newick labels kept their quote marks. Newick export now quotes such names.
+- Auto-Translate CDS could translate the previously selected transcript after switching to another one.
+- Probe evaluation crashed on every use.
+- Primer-panel CSV import crashed when a notes column contained commas or semicolons.
+- The cloning presets loaded files from the test suite, so they did not work in the installed application. They now use the downloaded example data.
+- Settings rows overlapped; the page is now split into tabs (NCBI Access, Network, Appearance, Storage & Logs, About).
+- Pages squeezed below their minimum size now scroll instead of overlapping. Drop-downs no longer widen whole panels to fit their longest item. Text contrast meets WCAG AA in both themes. Several dark-theme colours were frozen to their light-theme values.
+
 ## [1.1.0] - 2026-10-19
 
 ### Added

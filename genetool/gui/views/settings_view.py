@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QFrame,
     QGroupBox,
+    QTabWidget,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -24,6 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from genetool.gui.icons import icon, icon_button
+from genetool.gui.layout_utils import scrollable
+from genetool.gui.theme import active_tokens
 from genetool.gui.theme import themed
 from genetool.gui.theme import (
     BRAND_FOREST,
@@ -39,6 +42,7 @@ from genetool.gui.theme import (
 from genetool.providers.credentials import (
     get_ncbi_api_key,
     get_ncbi_email,
+    looks_like_email,
     set_ncbi_api_key,
     set_ncbi_email,
 )
@@ -97,8 +101,13 @@ class SettingsView(QWidget):
         hdr_row.addStretch()
         layout.addLayout(hdr_row)
 
+        # One topic per tab. Five dense groups stacked on a single page were
+        # taller than a laptop screen and got crushed into each other.
+        self.settings_tabs = QTabWidget()
+        self.settings_tabs.setDocumentMode(True)
+
         # 1. NCBI Credentials & Policy Group
-        grp_ncbi = QGroupBox("NCBI Entrez Credentials & Rate Limits")
+        grp_ncbi = QGroupBox("NCBI Entrez Credentials && Rate Limits")
         form_ncbi = QFormLayout(grp_ncbi)
 
         # The contact address is NCBI's requirement, not an optional extra:
@@ -116,29 +125,36 @@ class SettingsView(QWidget):
         if existing_key:
             self.txt_api_key.setText(existing_key)
 
-        form_ncbi.addRow("Contact e-mail:", self.txt_email)
+        form_ncbi.setVerticalSpacing(12)
+        form_ncbi.setHorizontalSpacing(16)
 
-        btn_guide = icon_button("Set up NCBI access\u2026", "globe")
-        btn_guide.setToolTip(
-            "Opens NCBI so you can sign in and create your own API key."
+        intro = QLabel(
+            "NCBI requires a contact e-mail address on every request, so they can reach "
+            "you before restricting heavy traffic. An API key is optional: it raises your "
+            "limit from 3 to 10 requests per second. Both are stored in Windows "
+            "Credential Manager and sent only to NCBI."
         )
-        btn_guide.clicked.connect(self._on_open_ncbi_guide)
-        form_ncbi.addRow("", btn_guide)
+        intro.setWordWrap(True)
+        themed(intro, "color: {TEXT_SECONDARY}; font-size: {TEXT_SM};")
+        form_ncbi.addRow(intro)
+
+        form_ncbi.addRow("Contact e-mail:", self.txt_email)
 
         key_row = QHBoxLayout()
         key_row.addWidget(self.txt_api_key)
 
-        btn_save_key = QPushButton("Save Key to Windows Credential Manager")
+        btn_save_key = icon_button("Save", "save", role="on-dark")
+        btn_save_key.setToolTip("Saves your e-mail and key to Windows Credential Manager")
         themed(btn_save_key, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_3};
                 font-weight: {WEIGHT_MEDIUM};
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_save_key.clicked.connect(self._on_save_key)
@@ -149,21 +165,25 @@ class SettingsView(QWidget):
         btn_clear_key.clicked.connect(self._on_clear_key)
         key_row.addWidget(btn_clear_key)
 
-        form_ncbi.addRow("NCBI API Key:", key_row)
+        form_ncbi.addRow("API key (optional):", key_row)
 
         self.lbl_rate_limit = QLabel()
         self._update_rate_limit_label()
-        form_ncbi.addRow("Active Rate Limit:", self.lbl_rate_limit)
+        form_ncbi.addRow("Active rate limit:", self.lbl_rate_limit)
 
-        self.txt_email = QLineEdit(str(get_setting("ncbi/contact_email", "genetool@desktop.local")))
-        self.txt_email.editingFinished.connect(
-            lambda: set_setting("ncbi/contact_email", self.txt_email.text().strip() or "genetool@desktop.local")
-        )
-        form_ncbi.addRow("Contact Email (sent to NCBI):", self.txt_email)
-        layout.addWidget(grp_ncbi)
+        guide_row = QHBoxLayout()
+        btn_guide = icon_button("Get an API key from NCBI\u2026", "globe")
+        btn_guide.setObjectName("secondaryBtn")
+        btn_guide.setToolTip("Walks you through signing in to NCBI and creating your own key")
+        btn_guide.clicked.connect(self._on_open_ncbi_guide)
+        guide_row.addWidget(btn_guide)
+        guide_row.addStretch()
+        form_ncbi.addRow("", guide_row)
+
+        self.settings_tabs.addTab(self._settings_page(grp_ncbi), "NCBI Access")
 
         # 2. Network & Storage Controls
-        grp_net = QGroupBox("Network & Offline Policy")
+        grp_net = QGroupBox("Network && Offline Policy")
         form_net = QFormLayout(grp_net)
 
         self.chk_offline = QCheckBox("Enable Strict Offline Mode (Disables all remote network calls)")
@@ -183,10 +203,30 @@ class SettingsView(QWidget):
             lambda val: set_setting("network/large_record_threshold_mb", int(val))
         )
         form_net.addRow("Large Record Guard Threshold:", self.spin_threshold)
-        layout.addWidget(grp_net)
+
+        # Where Learn by Example downloads from: a fork or mirror can replace it.
+        from genetool.gui.views.learn_view import SETTINGS_BASE_URL
+        from genetool.services.examples_service import DEFAULT_BASE_URL
+        self.txt_examples_url = QLineEdit(get_setting(SETTINGS_BASE_URL, DEFAULT_BASE_URL, str) or DEFAULT_BASE_URL)
+        self.txt_examples_url.setPlaceholderText(DEFAULT_BASE_URL)
+        self.txt_examples_url.setToolTip(
+            "The folder that holds manifest.json. Must start with https://. Leave empty for the default.")
+
+        def _save_examples_url() -> None:
+            url = self.txt_examples_url.text().strip() or DEFAULT_BASE_URL
+            if not url.lower().startswith("https://"):
+                QMessageBox.warning(self, "Examples address", "The examples address must start with https://")
+                self.txt_examples_url.setText(get_setting(SETTINGS_BASE_URL, DEFAULT_BASE_URL, str) or DEFAULT_BASE_URL)
+                return
+            set_setting(SETTINGS_BASE_URL, url)
+            self.txt_examples_url.setText(url)
+
+        self.txt_examples_url.editingFinished.connect(_save_examples_url)
+        form_net.addRow("Examples address:", self.txt_examples_url)
+        self.settings_tabs.addTab(self._settings_page(grp_net), "Network")
 
         # 3. Preferences & Visual Theme
-        grp_pref = QGroupBox("Visual Styling & Theme")
+        grp_pref = QGroupBox("Visual Styling && Theme")
         form_pref = QFormLayout(grp_pref)
 
         self.combo_theme = QComboBox()
@@ -208,10 +248,10 @@ class SettingsView(QWidget):
             lambda idx: set_setting("ui/rna_display_index", int(idx))
         )
         form_pref.addRow("Transcript Display Preference:", self.combo_rna_pref)
-        layout.addWidget(grp_pref)
+        self.settings_tabs.addTab(self._settings_page(grp_pref), "Appearance")
 
         # 4. Storage Locations & Application Logs
-        grp_paths = QGroupBox("Workstation Directories & Diagnostics (Windows 11)")
+        grp_paths = QGroupBox("Workstation Directories && Diagnostics (Windows 11)")
         form_paths = QFormLayout(grp_paths)
 
         lbl_appdata = QLabel(str(get_appdata_dir()))
@@ -236,10 +276,10 @@ class SettingsView(QWidget):
         self.btn_show_log.clicked.connect(self._on_show_log)
         log_row.addWidget(self.btn_show_log)
         form_paths.addRow("Application Log:", log_row)
-        layout.addWidget(grp_paths)
+        self.settings_tabs.addTab(self._settings_page(grp_paths), "Storage && Logs")
 
         # 5. About & Developer Credits
-        grp_about = QGroupBox("Application & Developer Credits")
+        grp_about = QGroupBox("Application && Developer Credits")
         about_layout = QVBoxLayout(grp_about)
         about_layout.setSpacing(8)
 
@@ -253,7 +293,7 @@ class SettingsView(QWidget):
         btn_about = icon_button("About GeneTool, Developer Profile && Credits...", "info", role="on-dark")
         themed(btn_about, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
@@ -262,14 +302,24 @@ class SettingsView(QWidget):
                 min-height: 32px;
             }}
             QPushButton:hover {{
-                background-color: {PRIMARY_HOVER};
+                background-color: {PRIMARY_FILL_HOVER};
             }}
         """)
         btn_about.clicked.connect(self._on_open_about)
         about_layout.addWidget(btn_about)
-        layout.addWidget(grp_about)
+        self.settings_tabs.addTab(self._settings_page(grp_about), "About")
 
-        layout.addStretch()
+        layout.addWidget(self.settings_tabs, 1)
+
+    def _settings_page(self, group) -> QWidget:
+        """Puts one settings group on its own roomy, scrollable tab page."""
+        page = QWidget()
+        col = QVBoxLayout(page)
+        col.setContentsMargins(4, 16, 4, 8)
+        col.setSpacing(12)
+        col.addWidget(group)
+        col.addStretch()
+        return scrollable(page, object_name="settingsPageScroll")
 
     def _on_open_about(self) -> None:
         from genetool.gui.dialogs.about_dialog import AboutCreditsDialog
@@ -277,22 +327,36 @@ class SettingsView(QWidget):
         dlg.exec()
 
     def _update_rate_limit_label(self) -> None:
-        key = get_ncbi_api_key()
-        if key:
-            self.lbl_rate_limit.setText("<b style='color:#059669;'>10 requests / second</b> (Authenticated with API Key)")
+        tok = active_tokens()
+        if get_ncbi_api_key():
+            self.lbl_rate_limit.setText(
+                f"<b style='color:{tok['SUCCESS_TEXT_DEEP']};'>10 requests / second</b> (with your API key)"
+            )
         else:
-            self.lbl_rate_limit.setText("<b style='color:#D97706;'>3 requests / second</b> (Unauthenticated default)")
+            self.lbl_rate_limit.setText(
+                f"<b style='color:{tok['WARN_TEXT_DEEP']};'>3 requests / second</b> (no API key)"
+            )
 
     def _on_save_key(self) -> None:
-        k = self.txt_api_key.text().strip()
-        set_ncbi_api_key(k)
-        set_ncbi_email(self.txt_email.text().strip() or None)
+        email = self.txt_email.text().strip()
+        if not looks_like_email(email):
+            QMessageBox.warning(
+                self,
+                "Contact address needed",
+                "Enter an e-mail address that reaches you, for example you@university.edu.\n\n"
+                "NCBI uses it to contact you about your traffic and refuses requests without one.",
+            )
+            self.txt_email.setFocus()
+            return
+        key = self.txt_api_key.text().strip()
+        set_ncbi_email(email)
+        set_ncbi_api_key(key or None)
         self._update_rate_limit_label()
+        limit = "10 requests per second (with your API key)" if key else "3 requests per second (no API key)"
         QMessageBox.information(
             self,
-            "Key Saved",
-            "NCBI API Key has been saved to the Windows Credential Manager.\n"
-            "Rate limit upgraded to 10 requests / second."
+            "Saved",
+            f"Your NCBI details are saved in Windows Credential Manager.\n\nRate limit: {limit}.",
         )
         self.settings_changed.emit()
 
@@ -312,6 +376,8 @@ class SettingsView(QWidget):
         set_setting("ui/theme", theme_name)
         if self.on_theme_changed:
             self.on_theme_changed(theme_name)
+        # The rate label is rich text coloured at build time; recolour it.
+        self._update_rate_limit_label()
 
     def _on_show_log(self) -> None:
         log_path = get_log_file_path()

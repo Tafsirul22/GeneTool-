@@ -50,6 +50,10 @@ class PhyloNode:
         """Serializes tree to standard Newick format."""
         if self.is_leaf:
             res = self.name or ""
+            # Quote labels other programs would misread: unquoted "_" means a
+            # space in Newick, and ":,;()[]'" or spaces would break the file.
+            if res and not all(c.isalnum() or c in ".-" for c in res):
+                res = "'" + res.replace("'", "''") + "'"
         else:
             sub = ",".join(ch.to_newick(include_branch_lengths, include_bootstrap) for ch in self.children)
             res = f"({sub})"
@@ -71,10 +75,29 @@ class PhyloNode:
     def _parse_newick_token(cls, token: str) -> PhyloNode:
         token = token.strip()
         if not token.startswith("("):
-            # Leaf node: e.g. "TaxonA:0.123"
-            parts = token.split(":")
-            name = parts[0].strip()
-            bl = float(parts[1]) if len(parts) > 1 else 0.0
+            # Leaf node: e.g. "TaxonA:0.123" or "'NM_000546.6':0.123".
+            # Newick quotes labels that contain underscores or punctuation
+            # ('' is an escaped quote). Keeping the quotes made every leaf
+            # name differ from its alignment ID, so likelihoods came out 0.
+            if token.startswith("'"):
+                i, name_chars = 1, []
+                while i < len(token):
+                    if token[i] == "'":
+                        if token[i + 1:i + 2] == "'":
+                            name_chars.append("'")
+                            i += 2
+                            continue
+                        break
+                    name_chars.append(token[i])
+                    i += 1
+                name = "".join(name_chars)
+                rest = token[i + 1:].strip()
+                bl_text = rest[1:].strip() if rest.startswith(":") else ""
+            else:
+                parts = token.split(":")
+                name = parts[0].strip()
+                bl_text = parts[1].strip() if len(parts) > 1 else ""
+            bl = float(bl_text) if bl_text else 0.0
             return PhyloNode(name=name, branch_length=bl)
 
         # Internal node: e.g. "(A:0.1, B:0.2)95:0.05"

@@ -1,0 +1,4 @@
+pair_id,gene,forward_sequence,reverse_sequence,product_size,expected_chromosome,expected_start,expected_end,note
+SARS2_N_pair1,N,GCAGTCAAGCCTCTTCTCGT,CAAGCAGCAGCAAAGCAAGA,138,NC_045512.2,28809,28946,Designed on the SARS-CoV-2 N gene; expect one amplicon
+SARS2_N_pair2,N,ATGGGTTGCAACTGAGGGAG,CAAGCAGCAGCAAAGCAAGA,281,NC_045512.2,28666,28946,Second N-gene pair; its 281 bp product is above the default 250 bp maximum
+TP53_control,TP53,TGAAGCTCCCAGAATGCCAG,GGGAGTACGTGCAAGTCACA,200,,,,Human TP53 pair; negative control; expect no viral amplicon

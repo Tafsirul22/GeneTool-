@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from genetool.core.phylogenetics import PhyloNode
+from genetool.gui.icons import icon_button
 
 
 class TreeGraphicsView(QGraphicsView):
@@ -57,52 +58,62 @@ class TreeViewerWidget(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
 
-        # Control Bar
-        ctrl_bar = QHBoxLayout()
-
-        ctrl_bar.addWidget(QLabel("Layout:"))
+        # Two rows rather than one: nine controls in a single row were each
+        # squeezed to ~127px, which cut "Show Branch Lengths" to "Show Branc".
+        display_row = QHBoxLayout()
+        display_row.setSpacing(12)
+        display_row.addWidget(QLabel("Layout:"))
         self.combo_layout = QComboBox()
-        self.combo_layout.addItem("Phylogram (Branch lengths)", True)
-        self.combo_layout.addItem("Cladogram (Equal spacing)", False)
+        self.combo_layout.addItem("Phylogram (branch lengths)", True)
+        self.combo_layout.addItem("Cladogram (equal spacing)", False)
+        self.combo_layout.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.combo_layout.currentIndexChanged.connect(self._on_layout_changed)
-        ctrl_bar.addWidget(self.combo_layout)
+        display_row.addWidget(self.combo_layout)
 
-        self.chk_bl = QCheckBox("Show Branch Lengths")
+        self.chk_bl = QCheckBox("Branch lengths")
         self.chk_bl.setChecked(True)
         self.chk_bl.toggled.connect(self._on_toggle_bl)
-        ctrl_bar.addWidget(self.chk_bl)
+        display_row.addWidget(self.chk_bl)
 
-        self.chk_boot = QCheckBox("Show Bootstrap (%)")
+        self.chk_boot = QCheckBox("Bootstrap (%)")
         self.chk_boot.setChecked(True)
         self.chk_boot.toggled.connect(self._on_toggle_boot)
-        ctrl_bar.addWidget(self.chk_boot)
+        display_row.addWidget(self.chk_boot)
+        display_row.addStretch()
+        layout.addLayout(display_row)
 
-        btn_zoom_in = QPushButton("Zoom In (+)")
-        btn_zoom_in.setObjectName("secondaryBtn")
-        btn_zoom_in.clicked.connect(lambda: self.view.scale(1.2, 1.2))
-        ctrl_bar.addWidget(btn_zoom_in)
-
-        btn_zoom_out = QPushButton("Zoom Out (-)")
+        view_row = QHBoxLayout()
+        view_row.setSpacing(8)
+        btn_zoom_out = QPushButton("Zoom out")
         btn_zoom_out.setObjectName("secondaryBtn")
+        btn_zoom_out.setToolTip("Zoom out (shrink the tree)")
         btn_zoom_out.clicked.connect(lambda: self.view.scale(0.8, 0.8))
-        ctrl_bar.addWidget(btn_zoom_out)
+        view_row.addWidget(btn_zoom_out)
 
-        btn_fit = QPushButton("Fit to Window")
+        btn_zoom_in = QPushButton("Zoom in")
+        btn_zoom_in.setObjectName("secondaryBtn")
+        btn_zoom_in.setToolTip("Zoom in (enlarge the tree)")
+        btn_zoom_in.clicked.connect(lambda: self.view.scale(1.2, 1.2))
+        view_row.addWidget(btn_zoom_in)
+
+        btn_fit = QPushButton("Fit to window")
         btn_fit.setObjectName("secondaryBtn")
         btn_fit.clicked.connect(self._fit_view)
-        ctrl_bar.addWidget(btn_fit)
+        view_row.addWidget(btn_fit)
+        view_row.addStretch()
 
-        btn_export_png = QPushButton("Export PNG Image...")
+        btn_export_png = icon_button("Export PNG", "upload")
+        btn_export_png.setObjectName("secondaryBtn")
+        btn_export_png.setToolTip("Save the tree as a PNG image")
         btn_export_png.clicked.connect(self._on_export_png)
-        ctrl_bar.addWidget(btn_export_png)
+        view_row.addWidget(btn_export_png)
 
-        btn_export_nwk = QPushButton("Export Newick...")
+        btn_export_nwk = icon_button("Export Newick", "upload")
         btn_export_nwk.setObjectName("secondaryBtn")
+        btn_export_nwk.setToolTip("Save the tree in Newick format")
         btn_export_nwk.clicked.connect(self._on_export_nwk)
-        ctrl_bar.addWidget(btn_export_nwk)
-
-        ctrl_bar.addStretch()
-        layout.addLayout(ctrl_bar)
+        view_row.addWidget(btn_export_nwk)
+        layout.addLayout(view_row)
 
         # Tree Graphics View
         self.view = TreeGraphicsView(self)

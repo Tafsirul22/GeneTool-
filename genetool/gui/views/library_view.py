@@ -293,7 +293,7 @@ class LibraryView(QWidget):
         act_bar.setSpacing(10)
 
         btn_open = icon_button("Open in Workspace →", "check")
-        themed(btn_open, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
+        themed(btn_open, "background-color: {PRIMARY_FILL}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
         btn_open.clicked.connect(self._on_open_workspace)
         act_bar.addWidget(btn_open)
 

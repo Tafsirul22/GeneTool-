@@ -156,9 +156,9 @@ class CloningDesignerView(QWidget):
         self.step_buttons: List[QPushButton] = []
         step_names = [
             "1. Gene / Insert",
-            "2. Vector & Hosts",
+            "2. Vector && Hosts",
             "3. Cloning Intent",
-            "4. Run & Results",
+            "4. Run && Results",
         ]
         for idx, sname in enumerate(step_names):
             btn = QPushButton(sname)
@@ -190,7 +190,7 @@ class CloningDesignerView(QWidget):
         self.btn_next = QPushButton("Next →")
         themed(self.btn_next, """
             QPushButton {{
-                background-color: {BRAND_TEAL};
+                background-color: {PRIMARY_FILL};
                 color: {TEXT_ON_DARK};
                 border-radius: 6px;
                 padding: {SPACE_2} {SPACE_4};
@@ -210,7 +210,7 @@ class CloningDesignerView(QWidget):
                 padding: {SPACE_2} {SPACE_5};
                 font-weight: {WEIGHT_STRONG};
             }}
-            QPushButton:hover {{ background-color: {BRAND_TEAL}; }}
+            QPushButton:hover {{ background-color: {PRIMARY_FILL}; }}
         """)
         self.btn_run.clicked.connect(self._on_run_cloning)
         nav_row.addWidget(self.btn_run)
@@ -261,7 +261,7 @@ class CloningDesignerView(QWidget):
     def _build_step2_vector(self) -> QWidget:
         page = QWidget()
         vbox = QVBoxLayout(page)
-        grp = QGroupBox("Step 2 — Destination Vector & Expression Hosts")
+        grp = QGroupBox("Step 2 — Destination Vector && Expression Hosts")
         form = QFormLayout(grp)
 
         self.txt_vector_name = QLineEdit("pET-28a(+) derivative")
@@ -300,7 +300,7 @@ class CloningDesignerView(QWidget):
     def _build_step3_intent(self) -> QWidget:
         page = QWidget()
         vbox = QVBoxLayout(page)
-        grp = QGroupBox("Step 3 — Cloning Intent, Tagging & Enzyme Constraints")
+        grp = QGroupBox("Step 3 — Cloning Intent, Tagging && Enzyme Constraints")
         form = QFormLayout(grp)
 
         self.combo_strategy = QComboBox()
@@ -439,11 +439,11 @@ class CloningDesignerView(QWidget):
         for i, btn in enumerate(self.step_buttons):
             btn.setChecked(i == idx)
             if i == idx:
-                themed(btn, "background-color: {BRAND_TEAL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; "
+                themed(btn, "background-color: {PRIMARY_FILL}; color: {TEXT_ON_DARK}; font-weight: {WEIGHT_STRONG}; "
                     "border-radius: 6px; padding: {SPACE_2} {SPACE_3};")
             else:
                 themed(btn, "background-color: {SURFACE_SAGE}; color: {TEXT_PRIMARY}; "
-                    f"border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: 8px 12px;")
+                    "border: 1px solid {BORDER_DEFAULT}; border-radius: 6px; padding: {SPACE_2} {SPACE_3};")
         self.btn_prev.setEnabled(idx > 0)
         self.btn_next.setEnabled(idx < len(self.step_buttons) - 1)
 
@@ -494,6 +494,24 @@ class CloningDesignerView(QWidget):
             vec_cand = fixtures / Path(vec).name
             if vec_cand.exists():
                 vec = str(vec_cand)
+        # The installed app has no tests/ folder. The same two GenBank files
+        # ship with the downloadable examples, so use those when present.
+        if not Path(acc).exists() or not Path(vec).exists():
+            from genetool.services.examples_service import examples_root
+            ex_data = examples_root() / "data"
+            alt = {"NM_024334.gb": "TMEM43_mRNA_NM_024334.gb",
+                   "OL989372_pET28a_derivative.gb": "pET28a_derivative_OL989372.gb"}
+            acc_alt = ex_data / alt.get(Path(acc).name, Path(acc).name)
+            vec_alt = ex_data / alt.get(Path(vec).name, Path(vec).name)
+            if acc_alt.exists() and vec_alt.exists():
+                acc, vec = str(acc_alt), str(vec_alt)
+            else:
+                QMessageBox.information(
+                    self, "Example files needed",
+                    "This preset uses the TMEM43 and pET-28a GenBank files from GeneTool's examples.\n\n"
+                    "Open Learn \u2192 Download examples (needs internet once), then load the preset again.",
+                )
+                return
 
         self.txt_project_name.setText(req.project_name)
         self.txt_gene_symbol.setText(req.gene_symbol)

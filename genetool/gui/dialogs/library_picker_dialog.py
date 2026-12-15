@@ -86,7 +86,7 @@ class LibraryPickerDialog(QDialog):
         # Buttons
         btn_box = QDialogButtonBox()
         btn_use = icon_button("Use Selected", "check")
-        themed(btn_use, "background-color: {BRAND_TEAL_DEEP}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
+        themed(btn_use, "background-color: {PRIMARY_FILL}; color: white; font-weight: {WEIGHT_STRONG}; padding: {SPACE_2} {SPACE_5}; border-radius: 6px; min-height: 32px;")
         btn_cancel = QPushButton("Cancel")
         btn_cancel.setStyleSheet("padding: 8px 16px; border-radius: 6px; min-height: 32px;")
         btn_box.addButton(btn_use, QDialogButtonBox.ButtonRole.AcceptRole)

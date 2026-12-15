@@ -23,9 +23,11 @@ from PySide6.QtWidgets import (
 )
 from genetool import __version__
 from genetool.gui.icons import icon, icon_button
+from genetool.gui.layout_utils import compact_combos, scrollable
 from genetool.gui.theme import DARK_STYLE, LIGHT_STYLE
 from genetool.gui.views.fetcher_view import FetcherView
 from genetool.gui.views.home_view import HomeScreen
+from genetool.gui.views.learn_view import LearnView
 from genetool.gui.views.library_view import LibraryView
 from genetool.gui.views.primer_design_view import PrimerDesignView
 from genetool.gui.views.settings_view import SettingsView
@@ -119,8 +121,8 @@ class MainWindow(QMainWindow):
         sidebar = QWidget()
         sidebar.setObjectName("sidebarContainer")
         side_layout = QVBoxLayout(sidebar)
-        side_layout.setContentsMargins(12, 16, 12, 16)
-        side_layout.setSpacing(4)
+        side_layout.setContentsMargins(12, 14, 12, 12)
+        side_layout.setSpacing(2)
 
         # Brand header with official DNA-leaf icon
         brand_box = QVBoxLayout()
@@ -161,6 +163,7 @@ class MainWindow(QMainWindow):
         nav_groups = [
             ("WORKFLOW", [
                 ("home", "home", "Home"),
+                ("learn", "bulb", "Learn by Example"),
                 ("fetcher", "download", "Sequence Fetcher"),
                 ("library", "library", "Local Library"),
             ]),
@@ -192,7 +195,7 @@ class MainWindow(QMainWindow):
                 self.nav_btns[key] = b
                 side_layout.addWidget(b)
 
-            side_layout.addSpacing(6)
+            side_layout.addSpacing(4)
 
         side_layout.addStretch()
 
@@ -201,7 +204,7 @@ class MainWindow(QMainWindow):
         bottom_box.setObjectName("sidebarBottomBox")
         bot_layout = QVBoxLayout(bottom_box)
         bot_layout.setContentsMargins(6, 6, 6, 6)
-        bot_layout.setSpacing(6)
+        bot_layout.setSpacing(4)
 
         # Status indicator pill in sidebar
         self.lbl_offline_badge = QLabel("● Local DB Connected")
@@ -257,6 +260,14 @@ class MainWindow(QMainWindow):
         top_bar_layout.addWidget(self.txt_global_search)
         top_bar_layout.addStretch()
 
+        # Examples for whichever tool is open; on other pages, all of them.
+        self.btn_top_examples = icon_button("Examples", "bulb")
+        self.btn_top_examples.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_top_examples.setProperty("class", "topBarBtn")
+        self.btn_top_examples.setToolTip("Worked examples with real data")
+        self.btn_top_examples.clicked.connect(self._on_top_examples)
+        top_bar_layout.addWidget(self.btn_top_examples)
+
         btn_top_settings = icon_button("Settings", "settings")
         btn_top_settings.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_top_settings.setProperty("class", "topBarBtn")
@@ -301,18 +312,30 @@ class MainWindow(QMainWindow):
         from genetool.gui.views.cloning_view import CloningDesignerView
         self.view_cloning = CloningDesignerView(self.project)
 
-        self.stack.addWidget(self.view_home)          # 0
-        self.stack.addWidget(self.view_fetcher)       # 1
-        self.stack.addWidget(self.view_library)       # 2
-        self.stack.addWidget(self.view_workspace)     # 3
-        self.stack.addWidget(self.view_tools)         # 4
-        self.stack.addWidget(self.view_phylo)         # 5
-        self.stack.addWidget(self.view_primer_design) # 6
-        self.stack.addWidget(self.view_specificity)   # 7
-        self.stack.addWidget(self.view_tasks)         # 8
-        self.stack.addWidget(self.view_settings)      # 9
-        self.stack.addWidget(self.view_cloning)       # 10
+        self.view_learn = LearnView()
+        self.view_learn.open_example = self._open_example
 
+        # Long combo items no longer dictate column widths (see compact_combos).
+        for _view in (self.view_learn, self.view_home, self.view_fetcher, self.view_library, self.view_tools,
+                      self.view_workspace, self.view_phylo, self.view_primer_design,
+                      self.view_specificity, self.view_cloning, self.view_tasks, self.view_settings):
+            compact_combos(_view)
+        self.stack.addWidget(scrollable(self.view_home, object_name="pageScroll"))          # 0
+        self.stack.addWidget(scrollable(self.view_fetcher, object_name="pageScroll"))       # 1
+        self.stack.addWidget(scrollable(self.view_library, object_name="pageScroll"))       # 2
+        self.stack.addWidget(scrollable(self.view_workspace, object_name="pageScroll"))     # 3
+        self.stack.addWidget(scrollable(self.view_tools, object_name="pageScroll"))         # 4
+        self.stack.addWidget(scrollable(self.view_phylo, object_name="pageScroll"))         # 5
+        self.stack.addWidget(scrollable(self.view_primer_design, object_name="pageScroll")) # 6
+        self.stack.addWidget(scrollable(self.view_specificity, object_name="pageScroll"))   # 7
+        self.stack.addWidget(scrollable(self.view_tasks, object_name="pageScroll"))         # 8
+        self.stack.addWidget(scrollable(self.view_settings, object_name="pageScroll"))      # 9
+        self.stack.addWidget(scrollable(self.view_cloning, object_name="pageScroll"))       # 10
+        self.stack.addWidget(scrollable(self.view_learn, object_name="pageScroll"))         # 11
+
+        # A page taller than the window used to be crushed: Qt shrank its
+        # rows below their minimum height until they drew on top of each
+        # other. Each page now keeps its natural height and scrolls instead.
         content_layout.addWidget(self.stack)
         body_layout.addWidget(content_container)
         main_layout.addLayout(body_layout)
@@ -343,9 +366,16 @@ class MainWindow(QMainWindow):
             "tasks": 8,
             "settings": 9,
             "cloning": 10,
+            "learn": 11,
         }
         idx = index_map.get(target, 0)
         self.stack.setCurrentIndex(idx)
+        self._current_page = target if target in index_map else "home"
+        if hasattr(self, "btn_top_examples"):
+            from genetool.gui.views.learn_view import TOOL_NAMES
+            name = TOOL_NAMES.get(self._current_page)
+            self.btn_top_examples.setToolTip(
+                f"Worked examples for {name}" if name else "Worked examples with real data")
 
         # Update button styles
         for k, btn in self.nav_btns.items():
@@ -508,6 +538,49 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Project Opened", f"Opened project: {self.project.project_dir}")
         except Exception as e:
             QMessageBox.critical(self, "Project Open Error", f"Failed to open project: {e}")
+
+    # ------------------------------------------------------------------ examples
+
+    def _on_top_examples(self) -> None:
+        tool = getattr(self, "_current_page", "home")
+        self.navigate_to("learn")
+        self.view_learn.show_tool(tool)
+
+    def _open_example(self, example) -> None:
+        from genetool.gui.examples_runner import ExampleRunner
+        from genetool.services.examples_service import ExamplesError
+
+        try:
+            notes = ExampleRunner(self).apply(example)
+        except (ExamplesError, OSError, ValueError) as e:
+            QMessageBox.warning(self, "Could not open the example", str(e))
+            return
+        msg = f"Example loaded: {example.title}. Follow its steps in Learn by Example."
+        if notes:
+            msg += "  " + " ".join(notes)
+        self.status_bar.showMessage(msg, 15000)
+
+    def offer_examples_on_first_run(self) -> None:
+        """Once per install: offer to download the examples."""
+        from genetool.services.examples_service import load_local_catalog
+
+        if get_setting("examples/offered", False, bool) or load_local_catalog() is not None:
+            return
+        set_setting("examples/offered", True)
+        box = QMessageBox(self)
+        box.setWindowTitle("Learn GeneTool with examples")
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setText("Download the learning examples?")
+        box.setInformativeText(
+            "Every tool has a worked example with small, real datasets (about 200 KB). "
+            "They are downloaded from GeneTool's GitHub page, so you need an internet connection now.\n\n"
+            "You can do this later from Learn by Example in the sidebar.")
+        yes = box.addButton("Download now", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is yes:
+            self.navigate_to("learn")
+            self.view_learn.start_download()
 
     def _on_open_about_dialog(self) -> None:
         from genetool.gui.dialogs.about_dialog import AboutCreditsDialog

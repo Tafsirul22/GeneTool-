@@ -1,0 +1,10 @@
+##gff-version 3
+##sequence-region NG_007114.1 1 8416
+# Human insulin (INS) gene model, copied from the INS mRNA and CDS features of RefSeqGene NG_007114.1
+NG_007114.1	RefSeq	gene	4986	6416	.	+	.	ID=gene-INS;Name=INS
+NG_007114.1	RefSeq	mRNA	4986	6416	.	+	.	ID=rna-INS-201;Parent=gene-INS;Name=INS-201
+NG_007114.1	RefSeq	exon	4986	5027	.	+	.	ID=exon-INS-1;Parent=rna-INS-201
+NG_007114.1	RefSeq	exon	5207	5410	.	+	.	ID=exon-INS-2;Parent=rna-INS-201
+NG_007114.1	RefSeq	exon	6198	6416	.	+	.	ID=exon-INS-3;Parent=rna-INS-201
+NG_007114.1	RefSeq	CDS	5224	5410	.	+	0	ID=cds-INS;Parent=rna-INS-201
+NG_007114.1	RefSeq	CDS	6198	6343	.	+	2	ID=cds-INS;Parent=rna-INS-201

@@ -19,8 +19,8 @@ from __future__ import annotations
 import functools
 import weakref
 
-from PySide6.QtCore import QByteArray, QSize, Qt
-from PySide6.QtGui import QIcon, QPainter, QPixmap
+from PySide6.QtCore import QByteArray, QEvent, QObject, QSize, Qt
+from PySide6.QtGui import QIcon, QPainter, QPalette, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QPushButton
 
@@ -135,6 +135,49 @@ def icon(name: str, *, role: str = "default", size: int = 32, width: float = 1.7
 
 _TRACKED: list = []
 
+# A button's icon is drawn in the button's own text colour. The stylesheet
+# already guarantees that text contrasts with the button's background, so the
+# icon inherits that guarantee across object names, fills and themes. Choosing
+# a tint by hand per button got it wrong 31 times: white icons on near-white
+# buttons, green icons on green ones.
+_ICON_NAME = "gtIconName"
+_ICON_COLOR = "gtIconColor"
+
+
+def _follow_text(button) -> None:
+    name = button.property(_ICON_NAME)
+    if not name:
+        return
+    color = button.palette().color(QPalette.ColorRole.ButtonText).name()
+    if button.property(_ICON_COLOR) == color:
+        return
+    button.setProperty(_ICON_COLOR, color)
+    button.setIcon(_render(name, color, 32, 1.7))
+
+
+class _TextColourFollower(QObject):
+    """Re-tints a button's icon whenever Qt re-styles the button."""
+
+    _EVENTS = (QEvent.Type.Polish, QEvent.Type.StyleChange, QEvent.Type.PaletteChange, QEvent.Type.Show)
+
+    def eventFilter(self, obj, event):  # noqa: N802 - Qt's name
+        if event.type() in self._EVENTS:
+            try:
+                _follow_text(obj)
+            except RuntimeError:
+                pass
+        return False
+
+
+_FOLLOWER: "_TextColourFollower | None" = None
+
+
+def _follower() -> _TextColourFollower:
+    global _FOLLOWER
+    if _FOLLOWER is None:
+        _FOLLOWER = _TextColourFollower()
+    return _FOLLOWER
+
 
 def icon_button(
     text: str,
@@ -144,10 +187,16 @@ def icon_button(
     icon_size: int = 16,
     parent=None,
 ) -> QPushButton:
-    """A button that carries a real icon instead of an emoji in its label."""
+    """A button that carries a real icon, drawn in the button's text colour.
+
+    ``role`` only tints the icon until the button is first styled; after that
+    the icon always matches the text the stylesheet gives the button.
+    """
     button = QPushButton(text, parent)
     button.setIcon(icon(name, role=role))
     button.setIconSize(QSize(icon_size, icon_size))
+    button.setProperty(_ICON_NAME, name)
+    button.installEventFilter(_follower())
     _TRACKED.append((weakref.ref(button), name, role))
     return button
 
@@ -176,6 +225,9 @@ def retint_all() -> None:
         try:
             if len(entry) == 4:
                 widget.setTabIcon(entry[3], icon(name, role=role))
+            elif widget.property(_ICON_NAME):
+                widget.setProperty(_ICON_COLOR, None)
+                _follow_text(widget)
             else:
                 widget.setIcon(icon(name, role=role))
         except RuntimeError:
@@ -186,4 +238,9 @@ def retint_all() -> None:
 def set_icon_text(widget, name: str, text: str, *, role: str = "default") -> None:
     """Updates a control's icon and label together, for state changes."""
     widget.setText(text)
-    widget.setIcon(icon(name, role=role))
+    if widget.property(_ICON_NAME):
+        widget.setProperty(_ICON_NAME, name)
+        widget.setProperty(_ICON_COLOR, None)
+        _follow_text(widget)
+    else:
+        widget.setIcon(icon(name, role=role))
