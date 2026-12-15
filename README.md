@@ -1,11 +1,34 @@
-# GeneTool Workstation — Release v1.3
-**Sequence Fetcher, Local Derivation, Phylogenetics & Computational Cloning Workstation (Apache-2.0)**
+# GeneTool Workstation
+**A Windows desktop bioinformatics workstation — sequence retrieval, transcript & protein derivation, alignment, phylogenetics, primer design with in-silico PCR, primer specificity, and cloning design.**
 
 GeneTool is a native Python/PySide6 desktop workstation engineered for molecular biologists, bioinformaticians, and genetic researchers. It provides resilient background sequence retrieval from NCBI and UniProt, an offline local sequence repository, exact local feature extraction, CDS translation, ORF prediction, Primer3 + In-Silico PCR, scikit-bio phylogenetics, and computational cloning design.
 
+## Download
+
+**[➜ Download the latest release](https://github.com/Tafsirul22/GeneTool-/releases/latest)**
+
+1. On the release page, download `GeneTool-<version>-Windows-x64.zip`.
+2. Unzip it and read `README-FIRST.txt`.
+3. Run `GeneTool-Setup-<version>.exe`. The installer is not code-signed, so
+   Windows SmartScreen will warn — the release page lists the installer's
+   SHA-256 so you can verify the download first.
+
+Worked examples for every tool are downloaded from this repository the first
+time you open **Learn by Example** (one-time internet connection).
+
+## Screenshots
+
+| Home — one query box for the whole workstation | Cloning Designer — guided, with "what you'll need" |
+| --- | --- |
+| ![Home screen](docs/screenshots/home.png) | ![Cloning Designer](docs/screenshots/cloning_wizard.png) |
+
+| Phylogenetics & alignment | Primer design & in-silico PCR |
+| --- | --- |
+| ![Phylogenetics](docs/screenshots/phylogenetics.png) | ![Primer design](docs/screenshots/primer_design.png) |
+
 ---
 
-## Key Highlights (v1.3)
+## Key Highlights
 
 - **Resilient Sequence Retrieval:**
   - Batch downloads from NCBI Entrez E-utilities (`esearch`, `esummary`, `efetch`, `elink`) and UniProt REST behind a unified interface.
