@@ -30,6 +30,11 @@ hiddenimports = (
     # skbio.io.format.* at runtime, so static analysis never sees them and the
     # frozen app failed with "No module named 'skbio.io.format'".
     + collect_submodules('skbio')
+    # matplotlib loads an output backend lazily the first time a figure is saved
+    # in that format. Only Agg is referenced in code, so saving SVG, PDF or EPS
+    # failed with "No module named 'matplotlib.backends.backend_svg'". Collect
+    # every backend so no export format can be missing.
+    + collect_submodules('matplotlib.backends')
     + ['defusedxml', 'keyring.backends.Windows', 'keyring.backends.chainer']
     + [
         'primer3',

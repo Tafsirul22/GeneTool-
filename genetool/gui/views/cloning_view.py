@@ -28,12 +28,15 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
+    QDialog,
+    QDialogButtonBox,
     QScrollArea,
     QSpinBox,
     QStackedWidget,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
@@ -91,6 +94,128 @@ class CloningWorker(QThread):
             self.finished_signal.emit(None, str(e))
 
 
+# Every input the wizard asks for, in the order the steps present it. Each entry
+# says in plain words what the data is and exactly where to obtain it, so that
+# someone who has only a gene name can still gather everything a run needs.
+# (label, what it is, where to get it). A short form of "what" also appears as an
+# inline caption under the matching field.
+CLONING_INPUTS = [
+    ("Step 1 — Gene / Insert", [
+        ("Project Name",
+         "A name for this run. It labels the output folder and the report.",
+         "Your choice. Anything that identifies the experiment, e.g. TMEM43_pET28a."),
+        ("Gene Symbol",
+         "The official short name of the gene you are cloning.",
+         "NCBI Gene (ncbi.nlm.nih.gov/gene) or genenames.org. Example: TMEM43."),
+        ("Organism",
+         "The species the gene comes from. It disambiguates the accession.",
+         "The source of your gene, e.g. Homo sapiens, Escherichia coli."),
+        ("Accession or GenBank File",
+         "The actual insert sequence — the DNA you want in the vector.",
+         "NCBI Nucleotide (ncbi.nlm.nih.gov/nuccore). Search the gene, pick a "
+         "RefSeq mRNA (starts with NM_) or CDS, and copy its accession. Or load a "
+         "local .gb / .gbk map exported from SnapGene, Benchling or Addgene."),
+        ("CDS Span",
+         "Which bases of that record are the coding region (start..end).",
+         "Usually left blank — the GenBank record already annotates its CDS. Fill "
+         "it only if your record has no CDS feature; read the coordinates from the "
+         "record's CDS line, 1-based, e.g. 143..1345."),
+        ("Author / Course",
+         "Metadata printed on the DOCX report. Optional.",
+         "Your own name and project or course tag."),
+    ]),
+    ("Step 2 — Vector & Hosts", [
+        ("Vector Name",
+         "The backbone plasmid the insert goes into.",
+         "The plasmid you plan to use, e.g. pET-28a(+). Named on the Addgene or "
+         "manufacturer page you got it from."),
+        ("Vector GenBank File",
+         "The vector's full sequence map, so the tool can find its cloning site "
+         "and reading frame. Without it, vector checks are skipped (BLOCK).",
+         "Addgene (addgene.org) — each plasmid page has a 'Download GenBank' / "
+         "SnapGene map. For catalogue vectors like pET-28a, the manufacturer "
+         "(e.g. Merck/Novagen) provides the sequence. Save it as .gb and browse to it."),
+        ("Expression Host",
+         "The strain that will express the protein. Sets codon expectations.",
+         "Your lab's expression strain, e.g. E. coli BL21(DE3) for T7 vectors."),
+        ("Cloning Host",
+         "The strain used to propagate the plasmid during cloning.",
+         "A standard cloning strain, e.g. E. coli DH5-alpha."),
+        ("Output Directory",
+         "Where the figures, tables and report are written.",
+         "Any folder you can write to. A default under your projects folder is "
+         "filled in already."),
+    ]),
+    ("Step 3 — Cloning Intent", [
+        ("Cloning Strategy",
+         "How the insert joins the vector: restriction-enzyme cloning, or a "
+         "seamless/overlap method like Gibson.",
+         "Decide from your protocol. Restriction cloning needs compatible sites; "
+         "Gibson/overlap needs no shared sites."),
+        ("N- / C-terminal Tag",
+         "Whether to keep the reading frame of a fusion tag (His, GST…) at each end.",
+         "From your vector's map: if the tag you want is 5' of the insert, keep the "
+         "N-terminal frame; if 3', keep the C-terminal frame."),
+        ("Keep native stop codon",
+         "Leaving the insert's own stop in place blocks read-through into a "
+         "C-terminal tag.",
+         "Tick it for an untagged C-terminus; untick it to translate into a "
+         "C-terminal tag."),
+        ("Require directional cloning",
+         "Forces two different ends so the insert can only go in one orientation.",
+         "Leave on for expression constructs; it prevents backwards inserts."),
+        ("Forward / Reverse Enzyme",
+         "Pin the restriction enzymes to cut with, instead of letting the engine "
+         "choose.",
+         "From your vector's multiple cloning site (its map lists the enzymes). "
+         "Check sites and buffers at REBASE (rebase.neb.com) or the NEB catalogue. "
+         "Leave blank to let the engine pick a compatible pair."),
+        ("Primer Candidates / 5' Leader Bases",
+         "How many primers to propose per direction, and extra bases added 5' of "
+         "the site so the enzyme can cut near the fragment end.",
+         "Defaults are fine to start. Leader length is a user choice, not a "
+         "validated recommendation (see the G-07 notice on that step)."),
+    ]),
+]
+
+
+class CloningDataGuideDialog(QDialog):
+    """A window that lists every input the wizard needs and where to get it."""
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setWindowTitle("What you'll need — and where to get it")
+        self.setMinimumSize(640, 560)
+        layout = QVBoxLayout(self)
+
+        intro = QLabel(
+            "The Cloning Designer walks through four steps. Here is every piece of "
+            "data it asks for, what it means, and where to obtain it. You can start "
+            "from nothing more than a gene name."
+        )
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+
+        browser = QTextBrowser()
+        browser.setOpenExternalLinks(True)
+        html = []
+        for step, rows in CLONING_INPUTS:
+            html.append(f"<h3>{step}</h3>")
+            for label, what, where in rows:
+                html.append(
+                    f"<p style='margin:6px 0'><b>{label}</b><br>"
+                    f"{what}<br>"
+                    f"<span style='color:#6a8a76'><i>Where:</i> {where}</span></p>"
+                )
+        browser.setHtml("\n".join(html))
+        layout.addWidget(browser, stretch=1)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(self.accept)
+        layout.addWidget(buttons)
+
+
 class CloningDesignerView(QWidget):
     """4-step PySide6 Wizard and Results Browser for Computational Cloning Designer."""
 
@@ -137,6 +262,13 @@ class CloningDesignerView(QWidget):
         title_col.addWidget(lbl_title)
         title_col.addWidget(lbl_sub)
         hdr.addLayout(title_col, stretch=1)
+
+        self.btn_data_guide = icon_button("What you'll need", "info")
+        self.btn_data_guide.setObjectName("secondaryBtn")
+        self.btn_data_guide.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.btn_data_guide.setToolTip("What each input is, and where to get it")
+        self.btn_data_guide.clicked.connect(self._open_data_guide)
+        hdr.addWidget(self.btn_data_guide)
 
         self.btn_preset_corrected = QPushButton("Load BTE401-Corrected Preset")
         self.btn_preset_corrected.setObjectName("secondaryBtn")
@@ -218,9 +350,26 @@ class CloningDesignerView(QWidget):
         main_layout.addLayout(nav_row)
         self._set_step(0)
 
+    def _open_data_guide(self) -> None:
+        CloningDataGuideDialog(self).exec()
+
+    def _caption(self, text: str) -> QLabel:
+        """A small helper line placed under a field: what it is, where to get it."""
+        lbl = QLabel(text)
+        lbl.setWordWrap(True)
+        themed(lbl, "color: {TEXT_MUTED}; font-size: {TEXT_SM}; background: transparent;")
+        return lbl
+
     def _build_step1_gene(self) -> QWidget:
         page = QWidget()
         vbox = QVBoxLayout(page)
+        banner = QLabel(
+            "Fill in the insert you want to clone. Not sure what a field means or "
+            "where to find it? Use <b>What you'll need</b> at the top right."
+        )
+        banner.setWordWrap(True)
+        themed(banner, "color: {TEXT_SECONDARY}; background: transparent;")
+        vbox.addWidget(banner)
         grp = QGroupBox("Step 1 — Target Gene / Insert Sequence")
         form = QFormLayout(grp)
 
@@ -242,10 +391,16 @@ class CloningDesignerView(QWidget):
         btn_browse_acc.clicked.connect(self._on_browse_insert)
         acc_row.addWidget(btn_browse_acc)
         form.addRow("Accession or GenBank File:", acc_row)
+        form.addRow("", self._caption(
+            "The insert sequence. From NCBI Nucleotide: search the gene and copy a "
+            "RefSeq accession (NM_… for mRNA), or browse to a local .gb map."))
 
         self.txt_cds_span = QLineEdit("")
         self.txt_cds_span.setPlaceholderText("Optional 1-based span (e.g. 143..1345); blank = use GenBank CDS annotation")
         form.addRow("CDS Span (optional):", self.txt_cds_span)
+        form.addRow("", self._caption(
+            "Usually blank — the GenBank record annotates its own CDS. Fill only if "
+            "it does not; read start..end from the record's CDS line."))
 
         self.txt_author = QLineEdit("")
         self.txt_author.setPlaceholderText("Author name for DOCX report")
@@ -276,6 +431,10 @@ class CloningDesignerView(QWidget):
         btn_browse_vec.clicked.connect(self._on_browse_vector)
         vec_row.addWidget(btn_browse_vec)
         form.addRow("Vector GenBank File:", vec_row)
+        form.addRow("", self._caption(
+            "The vector's sequence map, so the tool can find its cloning site. From "
+            "Addgene — each plasmid page has 'Download GenBank' — or the vector's "
+            "manufacturer. Without it, vector checks are skipped."))
 
         self.txt_expr_host = QLineEdit("Escherichia coli BL21(DE3)")
         form.addRow("Expression Host:", self.txt_expr_host)
@@ -331,6 +490,10 @@ class CloningDesignerView(QWidget):
         self.txt_rev_enzyme = QLineEdit("")
         self.txt_rev_enzyme.setPlaceholderText("Leave blank to let engine select optimal pair")
         form.addRow("Reverse Enzyme (optional):", self.txt_rev_enzyme)
+        form.addRow("", self._caption(
+            "Restriction enzymes from your vector's cloning site (listed on its map). "
+            "Check recognition sites at REBASE (rebase.neb.com). Leave blank to let "
+            "the engine choose a compatible pair."))
 
         self.spin_candidates = QSpinBox()
         self.spin_candidates.setRange(1, 20)

@@ -2,6 +2,23 @@
 
 All notable changes to the GeneTool workstation are documented in this file.
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+- **Cloning and figure export in the installed app.** matplotlib loads an
+  output backend lazily the first time a figure is saved in a given format, so
+  the packaged build could not write SVG, PDF or EPS and the Cloning Designer
+  failed at "drawing figures" with "No module named
+  'matplotlib.backends.backend_svg'". All matplotlib backends are now bundled;
+  verified by saving every format inside the frozen executable.
+
+### Added
+- **Guidance throughout the Cloning Designer.** A "What you'll need" window
+  lists every input the wizard asks for, what each one means, and exactly where
+  to obtain it (NCBI Nucleotide, Addgene, REBASE and so on), and each key field
+  now carries a short where-to-get-it caption. You can start from nothing more
+  than a gene name.
+
 ## [1.0.0] - 2026-12-15
 
 First public release. The version was reset from the 1.3.x development line,
