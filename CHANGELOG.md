@@ -26,6 +26,13 @@ All notable changes to the GeneTool workstation are documented in this file.
   now carries a short where-to-get-it caption. You can start from nothing more
   than a gene name.
 
+### Packaging
+- The installer now bundles `THIRD_PARTY_NOTICES.md` alongside `LICENSE` and
+  `NOTICE`, so the installed application carries the full credits for every
+  bundled library (including Primer3, which is GPL-2.0-or-later) and the
+  resulting combined-work licensing. The installer's `README-FIRST.txt` now
+  states the build's GPL-3.0 licensing instead of only Apache-2.0.
+
 ## [1.0.0] - 2026-12-15
 
 First public release. The version was reset from the 1.3.x development line,
