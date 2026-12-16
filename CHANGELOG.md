@@ -11,6 +11,13 @@ All notable changes to the GeneTool workstation are documented in this file.
   failed at "drawing figures" with "No module named
   'matplotlib.backends.backend_svg'". All matplotlib backends are now bundled;
   verified by saving every format inside the frozen executable.
+- **A misleading construct-validation message.** When a construct's reading
+  frame begins downstream of the insert, the "open reading frame" check printed
+  a self-contradictory detail ("0 bp short of insert end" even though the stop
+  lay past the insert). That case is now reported truthfully — it states that no
+  in-frame start was found upstream of the insert, which is the real finding.
+  The verdicts themselves are unchanged: a genuinely broken construct still
+  fails, as it must.
 
 ### Added
 - **Guidance throughout the Cloning Designer.** A "What you'll need" window

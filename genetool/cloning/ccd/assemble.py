@@ -150,10 +150,19 @@ def validate(c: Construct, *, insert: str, vector: str,
         if stop < 0:
             orf_verdict = "FAIL"
             orf_detail = "no stop codon reached downstream"
+        elif orf_start > c.insert_start:
+            orf_verdict = "FAIL"
+            stop_pos = orf_start + 3 * len(coding)
+            orf_detail = (
+                f"the reading frame's start codon (at {orf_start:,}) lies downstream "
+                f"of the insert ({c.insert_start:,}..{c.insert_end:,}) — no in-frame start "
+                f"was found upstream of it (the RBS/start may have been removed by the digest; "
+                f"downstream ORF truncated at {len(coding)} aa, stop at {stop_pos:,})"
+            )
         elif not spans:
             orf_verdict = "FAIL"
             stop_pos = orf_start + 3 * len(coding)
-            short_bp = max(0, c.insert_end - stop_pos)
+            short_bp = c.insert_end - stop_pos
             orf_detail = (
                 f"truncated at {len(coding)} aa (stop at {stop_pos:,}, "
                 f"{short_bp:,} bp short of insert end at {c.insert_end:,})"
@@ -168,7 +177,9 @@ def validate(c: Construct, *, insert: str, vector: str,
         c.add("insert translated in frame", "PASS" if spans else "FAIL",
               "the reading frame runs through the entire insert"
               if spans else
-              "the reading frame terminates before the end of the insert")
+              ("no in-frame start codon was found upstream of the insert"
+               if orf_start > c.insert_start else
+               "the reading frame terminates before the end of the insert"))
         # The ligated fragment deliberately begins mid-codon (it starts inside
         # the regenerated recognition site), so comparing insert_start to
         # orf_start is meaningless. What must hold is that the insert's own
